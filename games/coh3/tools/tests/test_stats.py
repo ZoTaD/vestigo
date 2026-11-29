@@ -54,7 +54,10 @@ def test_inicio_del_parche():
     from datetime import datetime, timezone
     # La 3.0 salió el 5/11 a las 17:00 UTC: ahí aparecen de golpe sus mapas nuevos.
     assert stats.inicio_parche("3.0.0") == datetime(2026, 11, 5, 17, tzinfo=timezone.utc)
-    assert stats.inicio_parche("9.9.9") is None
+    # Un arreglo que no está en PARCHES sigue desde el último parche anterior, no deja la ventana sin cortar.
+    assert stats.inicio_parche("3.0.2") == datetime(2026, 11, 5, 17, tzinfo=timezone.utc)
+    assert stats.parche_de_corte("3.0.4") == "3.0.0"
+    assert stats.inicio_parche("2.9.0") is None
     assert stats.inicio_parche(None) is None
 
 

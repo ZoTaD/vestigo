@@ -138,6 +138,11 @@ a.c3-gsel-i:hover { color: var(--c3-brass); }
 a.c3-tab:hover { color: var(--c3-brass); }
 .c3-tab.is-on { color: var(--c3-text); border-bottom-color: var(--c3-brass); }
 .c3-tab.is-soon { opacity: 0.38; cursor: default; }
+/* Con 14 pestañas, a ~1064 px las últimas (Logros, Final Stand) quedaban fuera, con el scroll escondido. Desde tableta
+   la barra pasa a dos renglones; en el teléfono sigue deslizándose de costado (29/11). */
+@media (min-width: 640px) {
+  .c3-tabs { flex-wrap: wrap; overflow-x: visible; }
+}
 
 .c3-wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
 .c3-main { display: grid; gap: 22px; padding-top: 26px; min-width: 0; }

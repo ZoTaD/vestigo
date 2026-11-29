@@ -142,6 +142,25 @@
   to = "/en/cs2"
   status = 301
 
+# AoE2 y Company of Heroes (2026-11-29): `/aoe2`, `/coh3`, `/coh2` y `/coh1` sin idioma son carpetas de imágenes y
+# contestaban 404. Igual que `/cs2`, sólo la raíz va a la portada en inglés; los archivos de adentro se sirven tal cual.
+[[redirects]]
+  from = "/aoe2"
+  to = "/en/aoe2"
+  status = 301
+[[redirects]]
+  from = "/coh3"
+  to = "/en/coh3"
+  status = 301
+[[redirects]]
+  from = "/coh2"
+  to = "/en/coh2"
+  status = 301
+[[redirects]]
+  from = "/coh1"
+  to = "/en/coh1"
+  status = 301
+
 # Granadas de CS2 (publicada el 2026-11-04, sacada el 2026-11-05): cada dirección va a la portada de CS2 de su idioma.
 [[redirects]]
   from = "/en/cs2/grenades"
