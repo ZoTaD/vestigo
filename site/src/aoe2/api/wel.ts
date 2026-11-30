@@ -12,7 +12,7 @@ import { paisDe } from "./pais";
 export const AOE2_API = { apiBase: "https://aoe-api.worldsedgelink.com/community/leaderboard", title: "age2" };
 
 export type Aoe2Mode = "rm1v1" | "rmteam" | "ew1v1" | "ewteam" | "dm1v1" | "dmteam";
-export type MatchMode = Aoe2Mode | "co" | "custom" | "other";
+export type MatchMode = Aoe2Mode | "qp" | "co" | "custom" | "other";
 
 /**
  * Los rankings (`getAvailableLeaderboards?title=age2`, 20/11). `co` son los de mando (consola). Los temporales
@@ -44,7 +44,8 @@ export const LEADERBOARD_OF: Record<Aoe2Mode, number> = { rm1v1: 3, rmteam: 4, e
 /**
  * `matchtype_id` → modo. Verificado el 20/11 con los historiales de 5 jugadores de cada ranking: los de RM 1v1 juegan
  * 6 (2 jugadores), los de equipos 7/8/9 (4/6/8); Empire Wars 26–29 con la misma escala; Death Match 2 (1v1) y 3–5 (el 4
- * con 6 jugadores); mando 66–69. 0 es personalizada; 18–21 (rápidas) y 122/124 (mapas de la semana) quedan como "other".
+ * con 6 jugadores); mando 66–69. 0 es personalizada; 18–21 son las partidas rápidas (Quick Play: 18 = 1v1 y 19 =
+ * equipos, verificado el 29/11; cambian ELO). 122/124 (mapas de la semana) quedan como "other".
  */
 export function modeOfMatchType(t: number): MatchMode {
   if (t === 6) return "rm1v1";
@@ -54,6 +55,7 @@ export function modeOfMatchType(t: number): MatchMode {
   if (t === 2) return "dm1v1";
   if (t >= 3 && t <= 5) return "dmteam";
   if (t >= 66 && t <= 69) return "co";
+  if (t >= 18 && t <= 21) return "qp";
   if (t === 0) return "custom";
   return "other";
 }

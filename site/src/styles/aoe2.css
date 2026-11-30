@@ -208,7 +208,7 @@
 /* Unidades entrenadas de la ficha de partida (2026-11-26). */
 .a2-trained { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .a2-trained > li { display: grid; gap: 6px; }
-.a2-trained ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.a2-trained ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, calc(50% - 3px)), 1fr)); gap: 6px; }
 .a2-trained ul li { display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 4px; border-radius: 4px; background: var(--a2-panel2); }
 .a2-trained ul li .a2-ico { grid-row: span 2; }
 .a2-trained ul li span { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -388,3 +388,19 @@
 .a2-bars li { display: grid; grid-template-columns: 7.5em 1fr 3.5em; align-items: center; gap: 8px; font-size: 13px; }
 .a2-bars i { display: block; height: 10px; border-radius: 3px; background: var(--a2-gold); opacity: 0.75; }
 .a2-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Ficha de partida (2026-11-29): color de cada jugador, ritmo de APM y tecnologías en orden. */
+.a2-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.a2-ritmo svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.a2-ritmo-grid { stroke: var(--a2-line); stroke-width: 1; }
+.a2-ritmo-eje { fill: var(--a2-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.a2-ritmo-cursor { stroke: var(--a2-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.a2-ritmo-ley { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+.a2-ritmo-ley li { display: flex; align-items: center; gap: 2px; }
+.a2-ritmo-ley b { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.a2-ritmo-ley .a2-ritmo-cuando { color: var(--a2-muted); font-size: 13px; margin-left: auto; }
+.a2-techline { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.a2-techline > li { display: grid; gap: 6px; }
+.a2-techline ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.a2-techline ol li { display: grid; justify-items: center; gap: 2px; width: 42px; }
+.a2-techline ol small { font-size: 11px; color: var(--a2-muted); font-variant-numeric: tabular-nums; }
