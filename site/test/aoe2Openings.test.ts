@@ -97,6 +97,12 @@ describe("grabación por la función", () => {
     expect(players[9423131].apm).toBeGreaterThan(20);
     expect(players[9423131].ages[0]).toBeGreaterThan(300);
     expect(players[9423131].units[0][0]).toBe(83); // lo que más se entrena son aldeanos
+    const v2 = (await (await handleAoe2(new URL("http://x/api/aoe2/analysis?id=521948686&p=9423131&v=2"), f)).json()) as { players: Record<string, { apmMin: number[]; techs: [number, number][]; buildings: [number, number][]; slot: number }> };
+    const yo = v2.players[9423131];
+    expect(yo.slot).toBe(1);
+    expect(yo.apmMin.length).toBeGreaterThan(5);
+    expect(yo.techs.length).toBeGreaterThan(0);
+    expect(yo.buildings.some(([id]) => id === 70)).toBe(true); // casas
   });
   it("si el servidor de grabaciones corta por pedidos (429), es una falla pasajera, no un 404", async () => {
     const hist = { result: { code: 0 }, matchHistoryStats: [{ id: 5, mapname: "x", matchtype_id: 6, startgametime: 1, completiontime: 2, slotinfo: Buffer.from(deflateSync(Buffer.from('2,[{"profileInfo.id":9,"stationID":1}]'))).toString("base64"), matchhistorymember: [] }], profiles: [] };
@@ -107,6 +113,8 @@ describe("grabación por la función", () => {
   it("parámetros de más (para saltear la caché) son 400", async () => {
     const f: typeof fetch = async () => new Response("no", { status: 500 });
     expect((await handleAoe2(new URL("http://x/api/aoe2/opening?id=5&p=9&z=123"), f)).status).toBe(400);
+    // La versión del análisis sólo puede ser la actual (otra sería una dirección nueva para la CDN).
+    expect((await handleAoe2(new URL("http://x/api/aoe2/analysis?id=5&p=9&v=99"), f)).status).toBe(400);
   });
   it("si el historial falla o no trae la partida, no se guarda un resultado vacío por 30 días", async () => {
     const conRec = (hist: Response): typeof fetch => async (input) => (String(input).includes("replay") ? new Response(zip("r.aoe2record", body)) : hist.clone());

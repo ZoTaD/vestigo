@@ -32,10 +32,10 @@ def test_band():
 
 def test_tipos_de_partida_iguales_a_los_del_sitio():
     """La tabla de `matchtype_id` es la misma que `modeOfMatchType` en `site/src/aoe2/api/wel.ts`."""
-    esperado = {6: "rm1v1", 7: "rmteam", 9: "rmteam", 26: "ew1v1", 27: "ewteam", 29: "ewteam", 2: "dm1v1", 4: "dmteam", 66: "co", 0: "custom", 18: "other", 122: "other"}
+    esperado = {6: "rm1v1", 7: "rmteam", 9: "rmteam", 26: "ew1v1", 27: "ewteam", 29: "ewteam", 2: "dm1v1", 4: "dmteam", 66: "co", 0: "custom", 18: "qp", 19: "qp", 122: "other"}
     assert {t: d.mode_of(t) for t in esperado} == esperado
     ts = (RAIZ / "site" / "src" / "aoe2" / "api" / "wel.ts").read_text(encoding="utf-8")
-    assert 'if (t === 6) return "rm1v1"' in ts and 'if (t >= 27 && t <= 29) return "ewteam"' in ts and 'if (t >= 66 && t <= 69) return "co"' in ts
+    assert 'if (t === 6) return "rm1v1"' in ts and 'if (t >= 27 && t <= 29) return "ewteam"' in ts and 'if (t >= 66 && t <= 69) return "co"' in ts and 'if (t >= 18 && t <= 21) return "qp"' in ts
 
 
 def test_map_slug_igual_al_del_sitio():

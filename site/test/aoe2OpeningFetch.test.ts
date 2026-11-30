@@ -22,13 +22,15 @@ describe("pedido de aperturas", () => {
 });
 
 describe("qué partidas tienen apertura", () => {
-  it("sólo ranking RM y EW de más de 5 minutos", async () => {
+  it("RM, EW, rápidas y personalizadas de más de 5 minutos; Deathmatch no", async () => {
     const { tieneApertura } = await import("../src/aoe2/players/useOpening");
     const m = (mode: string, dur: number) => ({ mode, start: 0, end: dur }) as never;
     expect(tieneApertura(m("rm1v1", 1200))).toBe(true);
     expect(tieneApertura(m("ewteam", 1200))).toBe(true);
     expect(tieneApertura(m("dm1v1", 1200))).toBe(false);
-    expect(tieneApertura(m("custom", 1200))).toBe(false);
+    expect(tieneApertura(m("qp", 1200))).toBe(true);
+    expect(tieneApertura(m("custom", 1200))).toBe(true);
+    expect(tieneApertura(m("dmteam", 1200))).toBe(false);
     expect(tieneApertura(m("rm1v1", 200))).toBe(false);
   });
 });

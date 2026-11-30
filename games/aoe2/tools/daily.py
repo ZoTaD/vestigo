@@ -91,6 +91,8 @@ def mode_of(t: int) -> str:
         return "dmteam"
     if 66 <= t <= 69:
         return "co"
+    if 18 <= t <= 21:
+        return "qp"  # partidas rápidas (29/11); no entran en las estadísticas
     if t == 0:
         return "custom"
     return "other"

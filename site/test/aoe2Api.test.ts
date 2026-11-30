@@ -58,9 +58,9 @@ describe("API de AoE2: normalización", () => {
     expect(m.players.find((p) => p.profileId === raro.matchHistoryStats[0].matchhistorymember[0].profile_id)!.result).toBe("other");
   });
 
-  it("los tipos de partida verificados el 20/11", () => {
-    expect([6, 7, 8, 9, 26, 27, 29, 2, 4, 66, 67, 0, 18, 122].map(modeOfMatchType)).toEqual([
-      "rm1v1", "rmteam", "rmteam", "rmteam", "ew1v1", "ewteam", "ewteam", "dm1v1", "dmteam", "co", "co", "custom", "other", "other",
+  it("los tipos de partida verificados el 20/11 (y las rápidas el 29/11)", () => {
+    expect([6, 7, 8, 9, 26, 27, 29, 2, 4, 66, 67, 0, 18, 19, 122].map(modeOfMatchType)).toEqual([
+      "rm1v1", "rmteam", "rmteam", "rmteam", "ew1v1", "ewteam", "ewteam", "dm1v1", "dmteam", "co", "co", "custom", "qp", "qp", "other",
     ]);
   });
 });

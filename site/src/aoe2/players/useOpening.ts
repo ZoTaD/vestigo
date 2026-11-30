@@ -7,10 +7,11 @@ import { useEffect, useState } from "react";
 import type { Analisis } from "../api/analysis";
 import type { Opening } from "../api/openings";
 import type { Aoe2Match, MatchMode } from "../api/wel";
+import { ANALISIS_V } from "../api/version";
 
-const CON_APERTURA = new Set<MatchMode>(["rm1v1", "rmteam", "ew1v1", "ewteam"]);
-/** Si vale la pena leer la apertura: en Deathmatch se arranca en Imperial, las personalizadas pueden ser cualquier cosa y
- * en menos de 5 minutos no hay apertura. */
+const CON_APERTURA = new Set<MatchMode>(["rm1v1", "rmteam", "ew1v1", "ewteam", "qp", "custom"]);
+/** Si vale la pena leer la grabación: en Deathmatch se arranca en Imperial y en menos de 5 minutos no hay apertura. Las
+ * rápidas y las personalizadas sí (desde el 29/11: antes las rápidas quedaban como "Otra" y la ficha venía vacía). */
 export const tieneApertura = (m: Pick<Aoe2Match, "mode" | "start" | "end">): boolean => CON_APERTURA.has(m.mode) && m.end - m.start > 300;
 
 type Res = Record<number, Analisis> | null;
@@ -36,7 +37,7 @@ export function fetchAnalysis(id: number, p: number): Promise<Res> {
   if (!pr) {
     pr = new Promise<Res>((ok) => {
       cola.push(() =>
-        fetch(`/api/aoe2/analysis?id=${id}&p=${p}`)
+        fetch(`/api/aoe2/analysis?id=${id}&p=${p}&v=${ANALISIS_V}`)
           .then((r) => {
             if (r.ok) return r.json() as Promise<{ players: Record<number, Analisis> }>;
             // 404 = no hay grabación (no va a aparecer); lo demás es una falla pasajera: se puede volver a pedir.

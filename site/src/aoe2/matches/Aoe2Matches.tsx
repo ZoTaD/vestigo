@@ -2,9 +2,9 @@
  * La ficha de partida de AoE2 (2026-11-20): `/aoe2/matches/<id>?p=<perfil>` (la API sólo encuentra la partida en el
  * historial de alguien). Equipos con jugador, civ, ELO y cambio; el ganador con la corona del juego; mapa, modo,
  * duración, fecha y espectadores. De la grabación (2026-11-26): apertura y APM de cada uno, clics de edad y unidades
- * entrenadas. Sin prerender, con `noindex` y fuera del sitemap.
+ * entrenadas. Desde el 29/11 también las rápidas, el formato (2 vs 2), el ritmo de APM minuto a minuto, las tecnologías en
+ * orden y los edificios (`Detalle.tsx`). Sin prerender, con `noindex` y fuera del sitemap.
  */
-import { useEffect, useState } from "react";
 import RouteLink from "../../RouteLink";
 import type { Route } from "../../route";
 import { useLang, useLocale } from "../../i18n";
@@ -16,8 +16,7 @@ import { mapName } from "../players/mapName";
 import { useModeName } from "../players/MatchHistory";
 import { tieneApertura, useAnalysis } from "../players/useOpening";
 import type { Analisis } from "../api/analysis";
-import { unidades, type Unidad } from "../encyclopedia/data";
-import { Icono } from "../encyclopedia/parts";
+import { Conteo, Punto, Ritmo, Tecnologias, colorDe, useCatalogo, type Jugador } from "./Detalle";
 
 /** El número de partida y el jugador de origen: del detalle (`123?p=9` al navegar) o de la dirección (`?p=9` al recargar). */
 function ids(detail: string | undefined): { id: string | null; p: string | null } {
@@ -48,14 +47,20 @@ function Ficha({ m, route, navigate, p }: { m: Aoe2Match; route: Route; navigate
   const locale = useLocale();
   const modo = useModeName();
   const equipos = [...new Set(m.players.map((p) => p.team))].sort((a, b) => a - b);
+  const cat = useCatalogo();
   const hechos: [string, string][] = [
     [t.match.facts.map, mapName(m.map, lang)],
     [t.match.facts.mode, modo(m.mode)],
+    [t.match.facts.format, equipos.map((eq) => m.players.filter((x) => x.team === eq).length).join(" vs ")],
     [t.match.facts.length, t.hist.min(m.end - m.start)],
     [t.match.facts.date, new Date(m.start * 1000).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })],
     ...(m.observers ? ([[t.match.facts.observers, String(m.observers)]] as [string, string][]) : []),
   ];
-  const con = an ? m.players.filter((x) => an[x.profileId]) : [];
+  // Los jugadores con grabación leída, ordenados por equipo (como se ven arriba).
+  const con: Jugador[] = an
+    ? equipos.flatMap((eq) => m.players.filter((x) => x.team === eq && an[x.profileId]).map((x) => ({ profileId: x.profileId, alias: x.alias, civ: x.civ, a: an[x.profileId] })))
+    : [];
+  const color = (profileId: number) => colorDe(an?.[profileId], m.players.findIndex((x) => x.profileId === profileId));
   return (
     <>
       <Panel h={`${mapName(m.map, lang)} · ${modo(m.mode)}`}>
@@ -97,6 +102,7 @@ function Ficha({ m, route, navigate, p }: { m: Aoe2Match; route: Route; navigate
                     return (
                       <tr key={p.profileId}>
                         <td>
+                          {an?.[p.profileId] && <Punto color={color(p.profileId)} />}
                           {p.profileId > 0 ? (
                             <RouteLink to={{ ...route, view: "aoe2", a2Section: "players", detail: String(p.profileId) }} onNavigate={navigate}>
                               {p.alias}
@@ -150,11 +156,12 @@ function Ficha({ m, route, navigate, p }: { m: Aoe2Match; route: Route; navigate
                   <tr key={x.profileId}>
                     <td>
                       <span className="a2-civ">
+                        <Punto color={color(x.profileId)} />
                         <CivShield civ={civById(x.civ)} size={22} />
                         {x.alias}
                       </span>
                     </td>
-                    {an[x.profileId].ages.map((s, i) => (
+                    {x.a.ages.map((s, i) => (
                       <td key={i} className="num">
                         {s == null ? "–" : t.match.clock(s)}
                       </td>
@@ -164,9 +171,28 @@ function Ficha({ m, route, navigate, p }: { m: Aoe2Match; route: Route; navigate
               </tbody>
             </table>
           </Panel>
-          <Panel h={t.match.unitsH} sub={t.match.unitsSub}>
-            <Unidades jugadores={con.map((x) => ({ alias: x.alias, civ: x.civ, a: an[x.profileId] }))} />
-          </Panel>
+          {con.some((x) => (x.a.apmMin?.length ?? 0) >= 3) && (
+            <Panel h={t.match.paceH} sub={t.match.paceSub}>
+              <Ritmo jugadores={con} />
+            </Panel>
+          )}
+          {cat && (
+            <>
+              <Panel h={t.match.unitsH} sub={t.match.unitsSub}>
+                <Conteo jugadores={con} cat={cat} k="u" />
+              </Panel>
+              {con.some((x) => x.a.techs?.length) && (
+                <Panel h={t.match.techsH} sub={t.match.techsSub}>
+                  <Tecnologias jugadores={con} cat={cat} />
+                </Panel>
+              )}
+              {con.some((x) => x.a.buildings?.length) && (
+                <Panel h={t.match.buildingsH} sub={t.match.buildingsSub}>
+                  <Conteo jugadores={con} cat={cat} k="b" />
+                </Panel>
+              )}
+            </>
+          )}
         </>
       )}
     </>
@@ -177,43 +203,4 @@ function OpCelda({ pide, a }: { pide: boolean; a: Analisis | null | undefined })
   const t = useAoe2Copy();
   const op = a?.opening;
   return <span className={`a2-op${op ? ` is-${op}` : ""}`}>{!pide ? "–" : a === undefined ? t.op.loading : op ? t.op.names[op] : "–"}</span>;
-}
-
-/** El juego encola los aldeanos como "aldeano (hombre)": se muestran como aldeanos a secas. */
-const NOMBRE: Record<number, Record<"es" | "en", string>> = { 83: { es: "Aldeano", en: "Villager" } };
-
-function Unidades({ jugadores }: { jugadores: { alias: string; civ: number; a: Analisis }[] }) {
-  const { lang } = useLang();
-  const [u, setU] = useState<Map<number, Unidad> | null>(() => {
-    const x = unidades.peek();
-    return x ? new Map(x.units.map((y) => [y.id, y])) : null;
-  });
-  useEffect(() => {
-    if (!u) void unidades.load().then((x) => setU(new Map(x.units.map((y) => [y.id, y]))));
-  }, [u]);
-  return (
-    <ul className="a2-trained">
-      {jugadores.map((j) => (
-        <li key={j.alias}>
-          <span className="a2-civ">
-            <CivShield civ={civById(j.civ)} size={22} />
-            <b>{j.alias}</b>
-          </span>
-          <ul>
-            {j.a.units.map(([id, n]) => {
-              const x = u?.get(id);
-              if (u && !x) return null;
-              return (
-                <li key={id} title={NOMBRE[id]?.[lang] ?? x?.name[lang]}>
-                  {x ? <Icono k="u" pic={x.pic} size={36} /> : <span className="a2-ico" style={{ width: 36, height: 36 }} />}
-                  <span>{n}</span>
-                  <small>{NOMBRE[id]?.[lang] ?? x?.name[lang] ?? ""}</small>
-                </li>
-              );
-            })}
-          </ul>
-        </li>
-      ))}
-    </ul>
-  );
 }

@@ -7,7 +7,13 @@
 export type Accion = { t: number; kind: "queue" | "research" | "build"; id: number; player: number; amount?: number };
 /** Una grabación leída: las acciones que interesan, cuántas acciones hizo cada jugador (todas, para el APM) y hasta dónde
  * se leyó, en segundos de juego. */
-export type Lectura = { acciones: Accion[]; cuenta: Record<number, number>; fin: number };
+export type Lectura = {
+  acciones: Accion[];
+  cuenta: Record<number, number>;
+  /** Acciones de cada jugador en cada minuto de juego (para el ritmo de la ficha; 2026-11-29). */
+  porMinuto: Record<number, number[]>;
+  fin: number;
+};
 
 const RESEARCH = 101;
 const BUILD = 102;
@@ -49,6 +55,7 @@ export function readActions(data: Uint8Array, hasta = 25 * 60): Accion[] {
 export function leer(data: Uint8Array, hasta = Infinity): Lectura {
   const out: Accion[] = [];
   const cuenta: Record<number, number> = {};
+  const porMinuto: Record<number, number[]> = {};
   let ms = 0;
   try {
     const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
@@ -64,6 +71,10 @@ export function leer(data: Uint8Array, hasta = Infinity): Lectura {
         if (largo >= 4 && v.getInt16(i + 6, true) === largo - 4) {
           const j = v.getInt8(i + 5);
           cuenta[j] = (cuenta[j] ?? 0) + 1;
+          const m = Math.floor(ms / 60000);
+          const fila = (porMinuto[j] ??= []);
+          while (fila.length <= m) fila.push(0);
+          fila[m]++;
         }
         i += 4 + largo + 4;
         if (a) out.push({ t: ms / 1000, ...a });
@@ -83,5 +94,5 @@ export function leer(data: Uint8Array, hasta = Infinity): Lectura {
   } catch {
     // Se pasó del final: queda lo leído.
   }
-  return { acciones: out, cuenta, fin: Math.min(ms / 1000, hasta) };
+  return { acciones: out, cuenta, porMinuto, fin: Math.min(ms / 1000, hasta) };
 }

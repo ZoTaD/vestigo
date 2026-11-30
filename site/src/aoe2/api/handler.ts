@@ -36,6 +36,7 @@ import { decodeOptions, namedOptions } from "../matches/options";
 import { readActions } from "./replay";
 import { openings } from "./openings";
 import { analizarGrabacion } from "./analysis";
+import { ANALISIS_V } from "./version";
 import { slotsOf } from "./slots";
 import { MAX_GRABACION, unzipFirst } from "./zip";
 
@@ -114,8 +115,11 @@ async function analysis(p: URLSearchParams, f: typeof fetch) {
 
 /** La grabación de una partida y qué lugar ocupa cada perfil, o la respuesta de error que corresponde. */
 async function grabacion(p: URLSearchParams, f: typeof fetch): Promise<Response | { id: number; datos: Uint8Array; lugares: Record<string, number> }> {
-  // Sólo `id` y `p`: otro parámetro haría una dirección nueva para la CDN y una bajada de ~1 MB más.
-  if ([...p.keys()].some((k) => k !== "id" && k !== "p")) return bad("params");
+  // Sólo `id`, `p` y la versión del análisis (`v=2` desde el 29/11, que suma ritmo, tecnologías y edificios: las
+  // respuestas viejas siguen guardadas 30 días con la dirección sin `v`). Otro parámetro haría una dirección nueva para la
+  // CDN y una bajada de ~1 MB más.
+  if ([...p.keys()].some((k) => k !== "id" && k !== "p" && k !== "v")) return bad("params");
+  if (p.has("v") && p.get("v") !== ANALISIS_V) return bad("v");
   const id = entero(p.get("id"), null, 1, ID_MAX);
   const jugador = entero(p.get("p"), null, 1, ID_MAX);
   if (id == null || jugador == null) return bad("id");

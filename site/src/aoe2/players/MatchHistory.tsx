@@ -20,7 +20,7 @@ const PASO = 50;
 
 export function useModeName() {
   const t = useAoe2Copy();
-  return (m: MatchMode): string => (m === "custom" ? t.hist.custom : m === "co" ? t.hist.co : m === "other" ? t.hist.otherMode : t.modes[m]);
+  return (m: MatchMode): string => (m === "custom" ? t.hist.custom : m === "qp" ? t.hist.qp : m === "co" ? t.hist.co : m === "other" ? t.hist.otherMode : t.modes[m]);
 }
 
 export default function MatchHistory({ matches, id, route, navigate }: { matches: Aoe2Match[]; id: number; route: Route; navigate: Nav }) {

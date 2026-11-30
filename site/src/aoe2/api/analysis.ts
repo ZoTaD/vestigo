@@ -6,6 +6,8 @@
  * - Edades: el último clic de cada una (si canceló y volvió a hacer clic, cuenta el que quedó). Es el clic, no cuando
  *   llegó: el tiempo de investigación cambia por civ (los malayos pasan más rápido) y eso no está en los datos.
  * - Unidades: lo encolado (con cantidad); lo que se canceló cuenta igual, como en otros analizadores.
+ * - Desde el 29/11: APM de cada minuto, tecnologías (el último clic de cada una, menos las edades), edificios (órdenes de
+ *   construir: un cimiento cancelado cuenta igual) y el número de jugador de la grabación (`slot`, para el color).
  */
 import { openings, type Opening } from "./openings";
 import { leer, type Lectura } from "./replay";
@@ -19,6 +21,14 @@ export type Analisis = {
   ages: [number | null, number | null, number | null];
   /** `[unidad, cuántas]`, de la más entrenada a la menos. */
   units: [number, number][];
+  /** Acciones en cada minuto de juego (el último, incompleto, se deja afuera). */
+  apmMin?: number[];
+  /** `[tecnología, segundo del clic]`, en orden. Sin las edades (van en `ages`). */
+  techs?: [number, number][];
+  /** `[edificio, cuántos]`, de lo que más a lo que menos. */
+  buildings?: [number, number][];
+  /** El número de jugador en la partida (1–8). */
+  slot?: number;
 };
 
 const APERTURA_HASTA = 25 * 60;
@@ -35,12 +45,27 @@ export function analizar(l: Lectura): Record<number, Analisis> {
       return clics.length ? Math.round(clics[clics.length - 1].t) : null;
     }) as Analisis["ages"];
     const u = new Map<number, number>();
-    for (const a of mias) if (a.kind === "queue") u.set(a.id, (u.get(a.id) ?? 0) + (a.amount ?? 1));
+    const b = new Map<number, number>();
+    const tec = new Map<number, number>();
+    for (const a of mias) {
+      if (a.kind === "queue") u.set(a.id, (u.get(a.id) ?? 0) + (a.amount ?? 1));
+      else if (a.kind === "build") b.set(a.id, (b.get(a.id) ?? 0) + 1);
+      else if (!(EDADES as readonly number[]).includes(a.id)) {
+        // Un clic repetido (cancelar y volver a investigar) queda con el último.
+        tec.delete(a.id);
+        tec.set(a.id, Math.round(a.t));
+      }
+    }
+    const completos = Math.floor(l.fin / 60);
     out[j] = {
       opening: ops[j] ?? null,
       apm: minutos >= 2 ? Math.round((l.cuenta[j] ?? 0) / minutos) : null,
       ages,
       units: [...u].sort((a, b) => b[1] - a[1] || a[0] - b[0]),
+      apmMin: Array.from({ length: completos }, (_, m) => l.porMinuto?.[j]?.[m] ?? 0),
+      techs: [...tec].sort((a, b) => a[1] - b[1]),
+      buildings: [...b].sort((a, b) => b[1] - a[1] || a[0] - b[0]),
+      slot: j,
     };
   }
   return out;
