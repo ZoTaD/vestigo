@@ -5260,3 +5260,36 @@
   color: var(--good);
   font-variant-numeric: tabular-nums;
 }
+
+/* Quién te suma y quién te resta (2026-11-29): la misma fila que los compañeros, con los puntos al final. */
+[data-theme="codex"] .dl-peer-impacts {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(233, 224, 203, 0.12);
+}
+[data-theme="codex"] .dl-peer-impact-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  color: var(--vellum);
+}
+[data-theme="codex"] .dl-peer-impact-h {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vellum-dim);
+}
+[data-theme="codex"] .dl-peer.dl-peer-impact {
+  grid-template-columns: 28px minmax(0, 1fr) auto 4.2rem;
+}
+[data-theme="codex"] .dl-peer-delta {
+  justify-self: end;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="codex"] .dl-peer-delta.is-win {
+  color: rgb(140, 205, 150);
+}
+[data-theme="codex"] .dl-peer-delta.is-loss {
+  color: rgb(214, 128, 128);
+}

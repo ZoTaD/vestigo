@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { peersInScope, PEER_MIN, type PeerRaw } from "../src/deadlockPeers";
+import { peerImpact, peersInScope, PEER_MIN, type PeerRaw } from "../src/deadlockPeers";
 import { RANKED_MODE, RANKED_SINCE, type HistoryRow } from "../src/deadlockMatch";
 
 /** Una fila de historial de mentira, con lo mínimo y lo que cada prueba pida encima. */
@@ -91,5 +91,30 @@ describe("peersInScope", () => {
 
   it("sin historial no hay con quién, y no revienta", () => {
     expect(peersInScope([{ accountId: 7, matches: [10] }], [])).toEqual([]);
+  });
+});
+
+describe("peerImpact", () => {
+  // 20 partidas, 10 ganadas: base 50 %.
+  const rows = Array.from({ length: 20 }, (_, i) => fila({ matchId: i + 1, won: i < 10 }));
+  it("compara tu winrate con cada compañero contra tu winrate del modo", () => {
+    const peers: PeerRaw[] = [
+      { accountId: 1, matches: [1, 2, 3, 4, 5, 11] }, // 5-1 → 83 % → +33
+      { accountId: 2, matches: [6, 12, 13, 14, 15] }, // 1-4 → 20 % → −30
+      { accountId: 3, matches: [7, 8, 16, 17, 18, 19] }, // 2-4 → 33 % → −17
+    ];
+    const r = peerImpact(peers, rows);
+    expect(r.base).toBe(0.5);
+    expect(r.up.map((p) => [p.accountId, p.delta])).toEqual([[1, 33]]);
+    expect(r.down.map((p) => [p.accountId, p.delta])).toEqual([[2, -30], [3, -17]]);
+  });
+  it("menos de 5 partidas juntos o menos de 5 puntos de diferencia no entran", () => {
+    const peers: PeerRaw[] = [
+      { accountId: 1, matches: [1, 2, 3, 4] }, // 4-0 pero sólo 4
+      { accountId: 2, matches: [1, 2, 11, 12, 3, 13] }, // 3-3 → 0 puntos
+    ];
+    const r = peerImpact(peers, rows);
+    expect(r.up).toEqual([]);
+    expect(r.down).toEqual([]);
   });
 });

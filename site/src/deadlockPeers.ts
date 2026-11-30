@@ -75,6 +75,30 @@ export function peersInScope(peers: PeerRaw[], rows: HistoryRow[], min = PEER_MI
   return out.sort((a, b) => b.matches - a.matches || b.wins - a.wins);
 }
 
+/** Cuántas partidas juntos hacen falta para decir que alguien "te suma" o "te resta" (2026-11-29). Con dos, un 2-0
+ * sería "+50 puntos"; con cinco el récord ya dice algo y se muestra al lado para que se lea con su muestra. */
+export const IMPACT_MIN = 5;
+/** Lo mínimo que tiene que mover tu winrate para aparecer: menos que eso es ruido de pocas partidas. */
+export const IMPACT_PTS = 5;
+
+/** Un compañero con cuánto cambia tu winrate cuando juegan juntos, en puntos (+12 = ganás 12 puntos más con él). */
+export interface PeerImpact extends Peer {
+  delta: number;
+}
+
+/**
+ * Los compañeros que te suman y los que te restan (2026-11-29, como el "Better/Worse together" de Tracker.gg): tu
+ * winrate con cada uno contra tu winrate en todo el modo elegido. Sólo los de `IMPACT_MIN` partidas o más y los que
+ * mueven al menos `IMPACT_PTS` puntos; hasta `top` de cada lado, del que más mueve al que menos.
+ */
+export function peerImpact(peers: PeerRaw[], rows: HistoryRow[], top = 3): { base: number; up: PeerImpact[]; down: PeerImpact[] } {
+  const base = rows.length ? rows.filter((r) => r.won).length / rows.length : 0;
+  const con = peersInScope(peers, rows, IMPACT_MIN).map((p) => ({ ...p, delta: Math.round((p.wins / p.matches - base) * 100) }));
+  const up = con.filter((p) => p.delta >= IMPACT_PTS).sort((a, b) => b.delta - a.delta || b.matches - a.matches).slice(0, top);
+  const down = con.filter((p) => p.delta <= -IMPACT_PTS).sort((a, b) => a.delta - b.delta || b.matches - a.matches).slice(0, top);
+  return { base, up, down };
+}
+
 const API = "https://api.deadlock-api.com/v1";
 
 /** Cuál de las dos preguntas se está haciendo. */

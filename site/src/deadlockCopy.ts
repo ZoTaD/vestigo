@@ -869,6 +869,12 @@ const EN = {
         against: (n: string) => `${n} against`,
         rowTitle: (name: string, matches: number, wins: number, losses: number) =>
           `${name} · ${matches} matches · ${wins}W ${losses}L`,
+        impactTitle: "Who lifts you, who drags you",
+        impactLead: (base: string) => `Your win rate with each teammate (5+ games together) against your ${base} in this mode.`,
+        up: "You win more with",
+        down: "You win less with",
+        pts: (d: number) => `${d > 0 ? "+" : "−"}${Math.abs(d)} pts`,
+        impactTip: (name: string, wr: string, base: string) => `With ${name} you win ${wr}; overall ${base}`,
       },
       /**
        * La carrera por héroe, que **no sigue al filtro de modo**.
@@ -2727,6 +2733,12 @@ const ES: typeof EN = {
         against: (n: string) => `${n} en contra`,
         rowTitle: (name: string, matches: number, wins: number, losses: number) =>
           `${name} · ${matches} partidas · ${wins}V ${losses}D`,
+        impactTitle: "Quién te suma y quién te resta",
+        impactLead: (base: string) => `Tu porcentaje de victorias con cada compañero (5 partidas juntos o más) contra tu ${base} en este modo.`,
+        up: "Ganás más con",
+        down: "Ganás menos con",
+        pts: (d: number) => `${d > 0 ? "+" : "−"}${Math.abs(d)} pts`,
+        impactTip: (name: string, wr: string, base: string) => `Con ${name} ganás el ${wr}; en general, el ${base}`,
       },
       career: {
         title: "Tus héroes",

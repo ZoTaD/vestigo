@@ -1,6 +1,6 @@
 import { useLocale } from "./i18n";
 import { useCopy } from "./deadlockCopy";
-import { peersInScope, useSteamNames, type PeerRaw } from "./deadlockPeers";
+import { peerImpact, peersInScope, useSteamNames, type PeerImpact, type PeerRaw } from "./deadlockPeers";
 import type { HistoryRow } from "./deadlockMatch";
 
 /**
@@ -37,9 +37,40 @@ export default function DeadlockPeers({
   const c = copy.deadlock.report.peers;
 
   const lista = peersInScope(peers, rows).slice(0, TOP);
+  // Quién te suma y quién te resta: sólo en la de compañeros (contra un rival
+  // "ganás menos" es lo esperable y no dice nada de él).
+  const impacto = kind === "mates" ? peerImpact(peers, rows) : null;
   // Los nombres se piden sólo de los que se dibujan, y quedan cacheados: cambiar
   // de modo no vuelve a pedirlos.
-  const nombres = useSteamNames(lista.map((p) => p.accountId));
+  const nombres = useSteamNames([...lista, ...(impacto?.up ?? []), ...(impacto?.down ?? [])].map((p) => p.accountId));
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const fila = (p: PeerImpact) => {
+    const cuenta = nombres.get(p.accountId);
+    const nombre = cuenta?.name ?? String(p.accountId);
+    return (
+      <li key={p.accountId}>
+        <button
+          type="button"
+          className="dl-peer dl-peer-impact"
+          onClick={() => onOpenAccount(p.accountId)}
+          title={c.impactTip(nombre, pct(p.wins / p.matches), pct(impacto!.base))}
+        >
+          {cuenta?.avatar ? (
+            <img src={cuenta.avatar} alt="" width={28} height={28} loading="lazy" decoding="async" />
+          ) : (
+            <span className="dl-peer-face" aria-hidden="true" />
+          )}
+          <span className="dl-peer-name">{nombre}</span>
+          <span className="dl-peer-record">
+            <em className="is-win">{p.wins}</em>
+            <span aria-hidden="true">–</span>
+            <em className="is-loss">{p.losses}</em>
+          </span>
+          <span className={`dl-peer-delta ${p.delta > 0 ? "is-win" : "is-loss"}`}>{c.pts(p.delta)}</span>
+        </button>
+      </li>
+    );
+  };
 
   /**
    * **Sin filas no hay tarjeta.** Un cartel de "todavía no jugaste con nadie
@@ -92,6 +123,24 @@ export default function DeadlockPeers({
           );
         })}
       </ul>
+      {impacto && (impacto.up.length > 0 || impacto.down.length > 0) && (
+        <div className="dl-peer-impacts">
+          <h3 className="dl-peer-impact-title">{c.impactTitle}</h3>
+          <p className="detail-note dl-peers-note">{c.impactLead(pct(impacto.base))}</p>
+          {impacto.up.length > 0 && (
+            <>
+              <h4 className="dl-peer-impact-h">{c.up}</h4>
+              <ul className="dl-peers">{impacto.up.map(fila)}</ul>
+            </>
+          )}
+          {impacto.down.length > 0 && (
+            <>
+              <h4 className="dl-peer-impact-h">{c.down}</h4>
+              <ul className="dl-peers">{impacto.down.map(fila)}</ul>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
