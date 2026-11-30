@@ -203,13 +203,32 @@ def build_summary(days: list[date], days_dir: Path = DAYS) -> dict:
 # Cuándo salió cada parche (UTC): las estadísticas arrancan ahí, para no mezclar partidas de antes del cambio
 # (pedido de ZoTaD el 6/11 con la 3.0). La hora sale de los datos: la primera hora en que se juegan de golpe los
 # mapas nuevos del parche (la 3.0, el 5/11 a las 17; a las 16 hay un bajón por los servidores apagados).
-# **Un parche nuevo suma acá su momento**; si falta, la ventana no se corta.
+# **Un parche de balance suma acá su momento.** Los arreglos chicos que no están (3.0.2, 3.0.4…) no cortan la ventana:
+# siguen desde el último parche de la lista que no sea más nuevo que el vigente. Antes, un parche que faltaba dejaba la
+# ventana sin cortar y se mezclaban partidas de antes de la 3.0 (29/11, con la 3.0.2).
 PARCHES = {"3.0.0": "2026-11-05T17:00:00+00:00"}
 META = Path(__file__).resolve().parents[1] / "data" / "meta.json"
 
 
+def _version(patch: str) -> tuple[int, ...] | None:
+    try:
+        return tuple(int(x) for x in patch.split("."))
+    except ValueError:
+        return None
+
+
+def parche_de_corte(patch: str | None) -> str | None:
+    """El parche de `PARCHES` donde arranca la ventana: el más nuevo que no pase al vigente."""
+    v = _version(patch) if patch else None
+    if v is None:
+        return None
+    previos = [p for p in PARCHES if (_version(p) or ()) <= v]
+    return max(previos, key=lambda p: _version(p) or ()) if previos else None
+
+
 def inicio_parche(patch: str | None) -> datetime | None:
-    return datetime.fromisoformat(PARCHES[patch]) if patch in PARCHES else None
+    p = parche_de_corte(patch)
+    return datetime.fromisoformat(PARCHES[p]) if p else None
 
 
 def desde_hora(matches: list[dict], desde: datetime | None) -> list[dict]:
@@ -243,7 +262,7 @@ def main(argv: list[str]) -> None:
     summary = build_summary(window)
     if since is not None and window and window[0] == since.date():
         # La ventana arranca en el parche: la página lo dice.
-        summary["sincePatch"] = patch if not a.since else None
+        summary["sincePatch"] = parche_de_corte(patch) if not a.since else None
         summary["since"] = since.isoformat()
     STATS.mkdir(parents=True, exist_ok=True)
     (STATS / "summary.json").write_text(json.dumps(summary, separators=(",", ":")), encoding="utf-8")
