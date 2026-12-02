@@ -8,6 +8,8 @@
   // `node:zlib`: el análisis de grabaciones de AoE2 (`src/aoe2/api/zip.ts`).
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  // vestigo.gg apunta acá (la zona es de Cloudflare desde el 2/12). `www` lo redirige una Redirect Rule de la zona.
+  "routes": [{ "pattern": "vestigo.gg", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
