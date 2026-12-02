@@ -108,11 +108,68 @@
   to = "/es/project-zomboid"
   status = 301
 
-# `/terraria` sin idioma tampoco (2026-10-12): la carpeta `/terraria/...` es de assets (sprites y arte).
+# Rust y Terraria salieron del sitio el 2026-12-02 (congelados y escondidos desde el 2/11): cada dirección, con idioma
+# o sin él, va con 301 a la portada de su idioma, como TFT. `force` porque la regla manda aunque quede algún archivo.
+[[redirects]]
+  from = "/en/rust"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/rust/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/rust"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/rust/*"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/rust"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/rust/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/terraria"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/terraria/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/terraria"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/terraria/*"
+  to = "/es"
+  status = 301
+  force = true
 [[redirects]]
   from = "/terraria"
-  to = "/en/terraria"
+  to = "/en"
   status = 301
+  force = true
+[[redirects]]
+  from = "/terraria/*"
+  to = "/en"
+  status = 301
+  force = true
 
 # Stardew Valley (2026-10-22): `/stardew` sin idioma es la carpeta de assets (sprites, retratos y el menú), y
 # `/stardew-valley` sin idioma tampoco es una página. Los dos mandan con 301 a la portada en inglés.
@@ -163,13 +220,6 @@
   to = "/es/cs2"
   status = 301
   force = true
-
-# `/rust` sin idioma no es una página (2026-10-05): la carpeta `/rust/...` es de
-# assets (íconos, fondo). Manda con 301 a la portada en inglés, como `/zomboid`.
-[[redirects]]
-  from = "/rust"
-  to = "/en/rust"
-  status = 301
 
 # Un chunk que ya no existe (una pestaña abierta de antes de un deploy pide el
 # nombre viejo) contesta 404 y no la página: `/assets/*` se guarda como
