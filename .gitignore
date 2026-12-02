@@ -54,3 +54,6 @@ games/coh2/raw/
 
 # AoE2: las partidas ya contadas por el colector (viven en la caché de Actions, ver games/aoe2/tools/vistas.py)
 games/aoe2/.cache/
+
+# Lo arma scripts/cloudflare.mjs en cada publicación (las redirecciones para el Worker).
+site/worker/rules.json

@@ -228,77 +228,10 @@ function readSitemapData(): { data: OgData } {
   } catch {
     zb = undefined;
   }
-  // Rust (2026-10-05): el sello del extractor y las fichas de Objetos. Sin el sello, la sección queda afuera del sitemap;
-  // sin la lista (site_data.py sin correr), sin fichas. Los slugs en español se anotan antes de armar ninguna dirección:
-  // si no, `/es/rust/objetos/fusil-de-asalto` llega al prerender sin traducir y la ficha sale con la hoja de "cargando…".
-  let rs: SitemapData["rs"];
-  try {
-    const m = JSON.parse(readFileSync(`${rustDir}/meta.json`, "utf-8"));
-    let items: RustSitemapData["items"];
-    let list: { rows: NonNullable<RustSitemapData["items"]> } | undefined;
-    try {
-      list = JSON.parse(readFileSync(`${rustDir}/site/list.json`, "utf-8"));
-    } catch {
-      list = undefined; // sin site_data.py corrido: sin fichas, y está bien
-    }
-    if (list) {
-      try {
-        registerRustSlugs(JSON.parse(readFileSync(`${rustDir}/site/slugs-es.json`, "utf-8")));
-        items = list.rows.map(({ slug, en, es, c, s, l, r }) => ({ slug, en, es, c, s, l, r }));
-      } catch (e) {
-        // Con la lista pero sin los slugs en español, las fichas no entran (saldrían con la hoja de "cargando…"):
-        // se avisa para que no parezca que Rust simplemente no tiene fichas.
-        console.warn(`[rust] hay list.json pero slugs-es.json falta o no se pudo leer (${(e as Error).message}); el sitemap y el prerender salen sin fichas.`);
-        items = undefined;
-      }
-    }
-    // Etapa 2 (2026-10-09): las fichas de Granjas (y las pestañas que vengan), con sus slugs en español anotados antes.
-    const pages: RustPage[] = [];
-    try {
-      const farming = JSON.parse(readFileSync(`${rustDir}/farming.json`, "utf-8"));
-      registerRustSlugs(JSON.parse(readFileSync(`${rustDir}/site/farming-slugs-es.json`, "utf-8")));
-      pages.push(...farmingPages(farming));
-    } catch (e) {
-      console.warn(`[rust] sin las fichas de Granjas (${(e as Error).message})`);
-    }
-    try {
-      const mons = JSON.parse(readFileSync(`${rustDir}/monuments.json`, "utf-8"));
-      registerRustSlugs(JSON.parse(readFileSync(`${rustDir}/site/monuments-slugs-es.json`, "utf-8")));
-      pages.push(...monumentsPages(mons));
-    } catch (e) {
-      console.warn(`[rust] sin las fichas de Monumentos (${(e as Error).message})`);
-    }
-    try {
-      pages.push(...patchesPages(JSON.parse(readFileSync(`${rustDir}/patches/index.json`, "utf-8"))));
-    } catch (e) {
-      console.warn(`[rust] sin las ediciones de Parches (${(e as Error).message})`);
-    }
-    // Los circuitos listos de Electricidad (2026-10-09): sus slugs en español y su nombre (lo anota `circuits.ts`).
-    registerRustSlugs({ electricity: circuitSlugsEs() });
-    rs = { build: m.build, extractedAt: m.extractedAt, items, circuits: CIRCUITS.map((c) => c.slug), pages };
-  } catch {
-    rs = undefined;
-  }
-  // Terraria (2026-10-12): `meta.json` y las fichas de la lista con sus nombres. Los slugs en español se anotan acá
-  // para que el sitemap y el prerender escriban las direcciones en español.
-  let tr: SitemapData["tr"];
-  try {
-    const m = JSON.parse(readFileSync(`${terrariaDir}/meta.json`, "utf-8"));
-    const rows: [number, string, string, number, number, number, number, number][] = JSON.parse(readFileSync(`${terrariaDir}/site/list.json`, "utf-8"));
-    const en: string[] = JSON.parse(readFileSync(`${terrariaDir}/site/names-en.json`, "utf-8"));
-    const es: [string, string][] = JSON.parse(readFileSync(`${terrariaDir}/site/names-es.json`, "utf-8"));
-    registerTerrariaSlugs({ items: Object.fromEntries(rows.flatMap((r, i) => (es[i][1] !== r[1] ? [[r[1], es[i][1]]] : []))) });
-    let patches: { slug: string; v: string }[] | undefined;
-    try {
-      patches = (JSON.parse(readFileSync(`${terrariaDir}/patches/index.json`, "utf-8")) as { slug: string; v: string }[]).map(({ slug, v }) => ({ slug, v }));
-    } catch {
-      patches = undefined; // sin extras_data.py corrido: sin versiones, y está bien
-    }
-    tr = { version: m.version, generatedAt: m.generatedAt, items: rows.map((r, i) => ({ slug: r[1], en: en[i], es: es[i][0], has: r[7] })), patches };
-  } catch (e) {
-    console.warn(`[terraria] sin datos (${(e as Error).message}); el sitio sale sin la sección en el sitemap.`);
-    tr = undefined;
-  }
+  // Rust y Terraria salieron del sitio el 2026-12-02 (congelados desde el 2/11): sin datos no entran al sitemap ni al
+  // prerender, y sus direcciones van con 301 a la portada (`netlify.toml`). El código y los datos quedan en el repo.
+  const rs: SitemapData["rs"] = undefined;
+  const tr: SitemapData["tr"] = undefined;
   // Stardew Valley (2026-10-22): `meta.json`, la lista con sus nombres, los aldeanos y los monstruos. `stardewSitemapData`
   // anota los slugs en español (objetos, aldeanos y monstruos), igual que arriba Terraria.
   let sd: SitemapData["sd"];
@@ -447,8 +380,8 @@ function readSitemapData(): { data: OgData } {
         valheim: readVh("meta.json")?.extractedAt,
         d2r: d2?.extractedAt,
         zomboid: zb?.extractedAt,
-        rust: rs?.extractedAt,
-        terraria: tr?.generatedAt,
+        rust: undefined,
+        terraria: undefined,
         stardew: sd?.generatedAt,
         warframe: wf?.generatedAt,
         cs2: c2?.generatedAt,

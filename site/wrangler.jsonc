@@ -1,0 +1,23 @@
+// vestigo.gg en Cloudflare (2026-12-02, mudanza desde Netlify). Lo publica `.github/workflows/deploy.yml`, después
+// de `npm run build` y `node scripts/cloudflare.mjs` (que arma `worker/rules.json` y `dist/_headers`).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "vestigo-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  // `node:zlib`: el análisis de grabaciones de AoE2 (`src/aoe2/api/zip.ts`).
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // vestigo.gg apunta acá (la zona es de Cloudflare desde el 2/12). `www` lo redirige una Redirect Rule de la zona.
+  "routes": [{ "pattern": "vestigo.gg", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    // Sin `not_found_handling`: una dirección sin archivo va al Worker, que aplica las redirecciones o el 404.
+    "run_worker_first": ["/api/*"]
+  },
+  // Login, Deadlockdle, builds y seguidos: el Worker de `api/`, sin salir a internet.
+  "services": [{ "binding": "API", "service": "vestigo-api" }],
+  "observability": { "enabled": true }
+}

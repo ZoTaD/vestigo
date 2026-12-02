@@ -29,8 +29,11 @@ producción. Antes de publicar un juego o una pestaña nueva:
    `import()`; los archivos grandes van partidos (como las fichas de Zomboid en
    `store.ts`) para que una ficha baje sólo su pedazo.
 5. **Publicación**: desde el 2026-10-21 el sitio se compila en GitHub Actions
-   (`.github/workflows/deploy.yml`) y se sube a Netlify con su CLI; los builds
-   de Netlify están apagados. Sumar `games/<juego>/data` a los `paths` de
+   (`.github/workflows/deploy.yml`); desde el 2026-12-02 se sirve desde un
+   Worker de Cloudflare (`site/wrangler.jsonc`, ver
+   `docs/plans/2026-12-02-mudanza-cloudflare.md`). **Tope: 100 mil archivos en
+   `site/dist`** (86 mil el 2/12): un juego nuevo lo mide. Una función nueva va
+   en `site/worker/index.ts`, no en Netlify Functions. Sumar `games/<juego>/data` a los `paths` de
    `deploy.yml` (y al `ignore` de `netlify.toml`, por si se vuelve a compilar
    allá); si no, los cambios de datos no se publican. Si el juego tiene una
    Action de publicación, sumarla también a `workflow_run`.

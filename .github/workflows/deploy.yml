@@ -116,6 +116,23 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         # `--functions`: el intermediario del inventario de CS2 (`site/netlify/functions`, etapa 3 del 2026-11-03).
+        # `continue-on-error` (2026-12-02): con la cuenta de Netlify pausada, que no frene la publicación en Cloudflare.
+        continue-on-error: true
         run: |
           npx --yes netlify-cli@27.11.2 deploy --prod --no-build --dir site/dist --functions site/netlify/functions \
             --message "${{ github.event_name }} $(git rev-parse --short HEAD)"
+
+      # **Cloudflare** (2026-12-02): el 2/12 las Netlify Functions pasaron el tope del plan gratis en dos días y Netlify
+      # avisó que pausaba la cuenta. El sitio pasa a un Worker con archivos estáticos (`site/wrangler.jsonc`, plan
+      # Workers Paid: hasta 100 mil archivos, los estáticos no se cobran). Va después de Netlify porque
+      # `cloudflare.mjs` escribe un `_headers` en `dist/` que Netlify también leería (y duplicaría la CSP). Cuando el
+      # DNS de vestigo.gg apunte a Cloudflare, el paso de Netlify se borra.
+      - name: publish cloudflare
+        if: steps.guard.outputs.deploy == 'yes'
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node scripts/cloudflare.mjs
+          npx --yes wrangler@4.170.0 deploy --message "${{ github.event_name }} $(git rev-parse --short HEAD)"
