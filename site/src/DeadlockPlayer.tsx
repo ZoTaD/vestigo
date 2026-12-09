@@ -46,6 +46,7 @@ import { LUCK_MATCHES, useRankLuck } from "./deadlockRankLuck";
 import DeadlockHeroVsBandCard from "./DeadlockHeroVsBandCard";
 import DeadlockBuildVsBandCard from "./DeadlockBuildVsBandCard";
 import { useHeroVsBand } from "./deadlockHeroVsBand";
+import DeadlockMyCountersCard from "./DeadlockMyCountersCard";
 import { bandRangeOf } from "./deadlockVsBand";
 import { currentSeason, defaultSeason, inSeason, ladderSeason, seasonCounts, SEASONS, type SeasonPick } from "./deadlockSeasons";
 import DeadlockPeerCard from "./DeadlockPeerCard";
@@ -1192,6 +1193,8 @@ export default function DeadlockPlayer({
               <DeadlockCareerHeroes stats={carrera} season={temporada === "all" ? null : temporada} />
               <DeadlockHeroFitCard stats={carrera} badge={rango?.badge ?? 0} />
               <DeadlockHeroVsBandCard state={heroVs} band={bandaNombre} />
+              {/* Tus counters (2026-12-09): contra quién te va peor y mejor a vos. */}
+              {id !== null && <DeadlockMyCountersCard accountId={id} pick={temporada} />}
               <DeadlockBuildVsBandCard
                 accountId={id}
                 badge={rango?.badge ?? 0}
