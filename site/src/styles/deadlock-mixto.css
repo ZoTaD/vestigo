@@ -250,3 +250,232 @@
 [data-theme="codex"][data-game="deadlock"] .dl-perf-sub + .detail-note {
   margin-top: 0.15rem;
 }
+
+/* ---------- Partida: pestaña Daño ----------
+   Barras horizontales con ícono; el color dice el tipo (arma naranja, habilidad
+   violeta, objeto el color de su ranura). Sin bordes de color en las cajas. */
+[data-theme="codex"][data-game="deadlock"] .dl-dmg {
+  --lead-amber: #f0a34a;
+  --lead-sapphire: #6fa8e6;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-team {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.35rem 0.1rem 0.3rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font: 600 0.72rem/1 var(--font-data-narrow);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-team.is-amber .dl-dmg-chip { background: rgba(240, 163, 74, 0.1); }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-team.is-sapphire .dl-dmg-chip { background: rgba(111, 168, 230, 0.1); }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-chip:hover { background: var(--surface-2); color: var(--text); }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-team .dl-dmg-chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: #17130e;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-chip img { border-radius: 3px; }
+
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-head img { border-radius: 4px; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-who {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-hero { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-total {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-total b {
+  font: 700 1.9rem/1 var(--font-data-narrow);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-lit);
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-total span { font-size: 0.75rem; color: var(--text-dim); }
+
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-mix {
+  display: flex;
+  height: 1.1rem;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-mix span { display: block; height: 100%; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-mix span + span { box-shadow: inset 2px 0 0 rgba(0, 0, 0, 0.35); }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-legend i {
+  display: inline-block;
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-col { display: flex; flex-direction: column; gap: 1rem; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  [data-theme="codex"][data-game="deadlock"] :is(.dl-dmg-grid, .dl-dmg-trio) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-pick { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-list {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-row {
+  display: grid;
+  grid-template-columns: 28px minmax(7rem, 1.1fr) minmax(3rem, 1fr) 4.2rem;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 32px;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-list.is-small .dl-dmg-row { grid-template-columns: 28px minmax(6rem, 1.2fr) minmax(2.5rem, 1fr) 4.2rem; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-icon.is-blank { display: block; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-name { display: flex; flex-direction: column; min-width: 0; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-bar {
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-bar span { display: block; height: 100%; border-radius: 2px; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-val {
+  text-align: right;
+  font: 700 0.9rem/1 var(--font-data-narrow);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-split {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-split b { color: var(--dl-vitality); font-variant-numeric: tabular-nums; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-h3 {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-list.is-ranked { counter-reset: dmg; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-list.is-ranked .dl-dmg-row {
+  counter-increment: dmg;
+  grid-template-columns: 1.4rem 28px minmax(8rem, 1.2fr) minmax(3rem, 1.4fr) 4.2rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-list.is-ranked .dl-dmg-row::before {
+  content: counter(dmg);
+  font: 700 0.85rem/1 var(--font-data-narrow);
+  color: var(--text-faint);
+  text-align: right;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-head > div { min-width: 0; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-who { font-size: 1.05rem; }
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-total b { font-size: 1.45rem; }
+  /* En el celular la barra va debajo del nombre, a todo el ancho: así el nombre entra entero. */
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-list .dl-dmg-row,
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-list.is-small .dl-dmg-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-areas: "icon name val" "icon bar bar";
+    gap: 0.15rem 0.55rem;
+  }
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-list.is-ranked .dl-dmg-row {
+    grid-template-columns: 1.1rem 28px minmax(0, 1fr) auto;
+    grid-template-areas: "rank icon name val" "rank icon bar bar";
+  }
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-list.is-ranked .dl-dmg-row::before { grid-area: rank; }
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-row .dl-dmg-icon { grid-area: icon; }
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-row .dl-dmg-name { grid-area: name; }
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-row .dl-dmg-bar { grid-area: bar; height: 0.45rem; }
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-row .dl-dmg-val { grid-area: val; }
+}

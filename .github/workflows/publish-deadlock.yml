@@ -161,6 +161,13 @@ jobs:
         continue-on-error: true
         run: npm run build:hero-kit --prefix games/deadlock/pipeline
 
+      # Los nombres de cada fuente de la matriz de daño (pestaña "Daño" de la
+      # partida). Lee hero-kit, así que va después. Un pedido a los assets.
+      # **Perdona fallar**: queda el archivo commiteado.
+      - name: build damage sources
+        continue-on-error: true
+        run: npm run build:damage-sources --prefix games/deadlock/pipeline
+
       - name: build hero insights
         continue-on-error: true
         run: npm run build:hero-insights --prefix games/deadlock/pipeline

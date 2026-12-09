@@ -1,0 +1,570 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Lang } from "./i18n";
+import { text } from "./localized";
+import { fetchMatrix, type MatchPlayer, type MatrixRow, type ParsedMatch, type SteamAccount } from "./deadlockMatch";
+import { heroImg, heroName, itemOf } from "./deadlockReportData";
+import GameImg from "./GameImg";
+import sourcesJson from "@deadlock/damage-sources.json";
+
+/**
+ * La pestaña "Daño" de una partida: de dónde salió el daño de cada jugador,
+ * habilidad por habilidad y objeto por objeto, a quién se lo hizo, qué lo
+ * lastimó a él, cuánto curó, cuánto control metió y cuánto resistió.
+ *
+ * Va aparte del informe: es para mirar con lupa una partida, no para la nota.
+ * La matriz se pide al abrir la pestaña (ver `fetchMatrix`).
+ */
+
+type Source =
+  | ["a", number, string, string, string, 0 | 1]
+  | ["g", number]
+  | ["h", number]
+  | ["m", number]
+  | ["i", number];
+const SOURCES = sourcesJson as unknown as Record<string, Source>;
+
+type Kind = "gun" | "head" | "ability" | "item" | "melee" | "other";
+const KINDS: Kind[] = ["gun", "head", "ability", "item", "melee", "other"];
+
+interface Label {
+  kind: Kind;
+  name: string;
+  img: string | null;
+  /** La ranura del objeto, para su color. */
+  slot?: string;
+  ultimate?: boolean;
+}
+
+const COPY = {
+  en: {
+    loading: "Loading the damage of this match…",
+    error: "deadlock-api didn't send the damage breakdown for this match. Try again in a minute.",
+    pick: "Whose damage",
+    total: "Damage to heroes",
+    mixTitle: "Where the damage came from",
+    sourcesTitle: "Damage by ability and item",
+    sourcesLead: "Everything this player did to enemy heroes, one row per source.",
+    victimsTitle: "Who took it",
+    takenTitle: "What hurt them most",
+    takenLead: "The enemy abilities, guns and items that did the most damage to this player.",
+    healTitle: "Healing",
+    healSelf: "On themselves",
+    healAllies: "On allies",
+    ccTitle: "Crowd control on enemies",
+    ccUnit: (s: string) => `${s} s`,
+    mitTitle: "Damage resisted",
+    preventedTitle: "Healing denied to enemies",
+    matchTitle: "Biggest hitters of the match",
+    matchLead: "The ten sources that did the most hero damage, all twelve players together.",
+    none: "Nothing here in this match.",
+    kinds: { gun: "Gun", head: "Headshots", ability: "Abilities", item: "Items", melee: "Melee", other: "Other" } as Record<Kind, string>,
+    gun: "Gun",
+    head: "Gun · headshots",
+    melee: "Melee",
+    ult: "Ultimate",
+    other: "Other",
+    share: (p: string) => `${p} of their damage`,
+  },
+  es: {
+    loading: "Cargando el daño de esta partida…",
+    error: "deadlock-api no mandó el detalle de daño de esta partida. Probá de nuevo en un minuto.",
+    pick: "El daño de",
+    total: "Daño a héroes",
+    mixTitle: "De dónde salió el daño",
+    sourcesTitle: "Daño por habilidad y objeto",
+    sourcesLead: "Todo lo que este jugador les hizo a los héroes rivales, una fila por fuente.",
+    victimsTitle: "A quién se lo hizo",
+    takenTitle: "Lo que más lo lastimó",
+    takenLead: "Las habilidades, armas y objetos rivales que más daño le hicieron a este jugador.",
+    healTitle: "Curación",
+    healSelf: "A sí mismo",
+    healAllies: "A aliados",
+    ccTitle: "Control a rivales",
+    ccUnit: (s: string) => `${s} s`,
+    mitTitle: "Daño resistido",
+    preventedTitle: "Curación negada a rivales",
+    matchTitle: "Lo que más pegó en la partida",
+    matchLead: "Las diez fuentes que más daño a héroes hicieron, los doce jugadores juntos.",
+    none: "Nada de esto en esta partida.",
+    kinds: { gun: "Arma", head: "A la cabeza", ability: "Habilidades", item: "Objetos", melee: "Cuerpo a cuerpo", other: "Otros" } as Record<Kind, string>,
+    gun: "Arma",
+    head: "Arma · a la cabeza",
+    melee: "Cuerpo a cuerpo",
+    ult: "Definitiva",
+    other: "Otros",
+    share: (p: string) => `${p} de su daño`,
+  },
+};
+type Copy = (typeof COPY)["en"];
+
+/** El nombre legible de las fuentes de control y mitigación ("Citadel_Graph_CrowdControl_Stun"). */
+const GRAPH: Record<string, { en: string; es: string }> = {
+  Stun: { en: "Stun", es: "Aturdimiento" },
+  Slow: { en: "Slow", es: "Ralentización" },
+  Silence: { en: "Silence", es: "Silencio" },
+  Root: { en: "Root", es: "Inmovilizado" },
+  Immobilize: { en: "Immobilize", es: "Inmovilizado" },
+  Disarm: { en: "Disarm", es: "Desarme" },
+  Sleep: { en: "Sleep", es: "Sueño" },
+  Knockdown: { en: "Knockdown", es: "Derribo" },
+  Knockup: { en: "Knock-up", es: "Lanzamiento" },
+  Fear: { en: "Fear", es: "Miedo" },
+  Pull: { en: "Pull", es: "Atracción" },
+  Tether: { en: "Tether", es: "Atadura" },
+  DamageReduction: { en: "Damage reduction", es: "Reducción de daño" },
+  ItemsAndAbilities: { en: "Items & abilities", es: "Objetos y habilidades" },
+  BulletResist: { en: "Bullet resist", es: "Resistencia a balas" },
+  SpiritResist: { en: "Spirit resist", es: "Resistencia espiritual" },
+  MeleeResist: { en: "Melee resist", es: "Resistencia cuerpo a cuerpo" },
+  Barrier: { en: "Barriers", es: "Barreras" },
+  Immunity: { en: "Immunity", es: "Inmunidad" },
+  Evasion: { en: "Evasion", es: "Evasión" },
+};
+const graphName = (source: string, lang: Lang): string => {
+  const k = source.replace(/^Citadel_Graph_(CrowdControl|Mitigation)_/, "");
+  return GRAPH[k]?.[lang] ?? k.replace(/([a-z])([A-Z])/g, "$1 $2");
+};
+
+const KIND_COLOR: Record<Kind, string> = {
+  gun: "var(--dl-weapon)",
+  head: "#ffc266",
+  ability: "var(--dl-spirit)",
+  item: "#8fd3c7",
+  melee: "#d9cdb8",
+  other: "var(--line-strong)",
+};
+const SLOT_COLOR: Record<string, string> = {
+  weapon: "var(--dl-weapon)",
+  vitality: "var(--dl-vitality)",
+  spirit: "var(--dl-spirit)",
+};
+
+/** La fuente conocida: la misma, o la que queda al ir sacando `_algo` del final (`_dot`, `_crit`). */
+function resolve(source: string): Source | undefined {
+  if (SOURCES[source]) return SOURCES[source];
+  const partes = source.split("_");
+  for (let i = partes.length - 1; i > 1; i--) {
+    const s = SOURCES[partes.slice(0, i).join("_")];
+    if (s) return s[0] === "g" && source.endsWith("_crit") ? ["h", s[1]] : s;
+  }
+  return undefined;
+}
+
+function labelOf(source: string, lang: Lang, c: Copy): Label {
+  const s = resolve(source);
+  if (!s) return { kind: "other", name: c.other, img: null };
+  if (s[0] === "a") return { kind: "ability", name: lang === "es" ? s[3] : s[2], img: s[4] || null, ultimate: s[5] === 1 };
+  if (s[0] === "g") return { kind: "gun", name: c.gun, img: heroImg(s[1]) };
+  if (s[0] === "h") return { kind: "head", name: c.head, img: heroImg(s[1]) };
+  if (s[0] === "m") return { kind: "melee", name: c.melee, img: heroImg(s[1]) };
+  const it = itemOf(s[1]) as { name: { en: string; es: string }; img: string; slot: string } | null;
+  if (!it) return { kind: "other", name: c.other, img: null };
+  return { kind: "item", name: text(it.name, lang, ""), img: it.img, slot: it.slot };
+}
+
+const fmt = (v: number, lang: Lang) => Math.round(v).toLocaleString(lang);
+const pct = (v: number, lang: Lang) =>
+  `${(v * 100).toLocaleString(lang, { maximumFractionDigits: v < 0.1 ? 1 : 0 })}${lang === "es" ? " %" : "%"}`;
+
+/** Suma por clave. */
+function sumBy<T>(rows: T[], key: (r: T) => string, val: (r: T) => number): [string, number][] {
+  const m = new Map<string, number>();
+  for (const r of rows) m.set(key(r), (m.get(key(r)) ?? 0) + val(r));
+  return [...m.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+}
+
+/** Suma por fuente ya resuelta: sub-partes y armas segundas se juntan con la suya. */
+function agrupar(rows: MatrixRow[], lang: Lang, c: Copy): { l: Label; v: number }[] {
+  const m = new Map<string, { l: Label; v: number }>();
+  for (const r of rows) {
+    const l = labelOf(r.source, lang, c);
+    const k = `${l.kind}|${l.name}`;
+    const e = m.get(k);
+    if (e) e.v += r.value;
+    else m.set(k, { l, v: r.value });
+  }
+  return [...m.values()].filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+}
+
+/** Como `agrupar`, pero separado por quién la hizo. */
+function porJugador(rows: MatrixRow[], lang: Lang, c: Copy): { from: number; l: Label; v: number }[] {
+  const m = new Map<string, { from: number; l: Label; v: number }>();
+  for (const r of rows) {
+    const l = labelOf(r.source, lang, c);
+    const k = `${r.from}|${l.kind}|${l.name}`;
+    const e = m.get(k);
+    if (e) e.v += r.value;
+    else m.set(k, { from: r.from, l, v: r.value });
+  }
+  return [...m.values()].filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+}
+
+/** Una fila de barra: ícono, nombre, barra proporcional al máximo y la cifra. */
+function BarRow({
+  img,
+  name,
+  sub,
+  value,
+  max,
+  color,
+  shown,
+}: {
+  img: string | null;
+  name: ReactNode;
+  sub?: ReactNode;
+  value: number;
+  max: number;
+  color: string;
+  shown: string;
+}) {
+  return (
+    <li className="dl-dmg-row">
+      {img ? (
+        <GameImg src={img} alt="" width={28} height={28} loading="lazy" decoding="async" className="dl-dmg-icon" />
+      ) : (
+        <span className="dl-dmg-icon is-blank" aria-hidden="true" />
+      )}
+      <span className="dl-dmg-name">
+        <span className="dl-dmg-label">{name}</span>
+        {sub && <span className="dl-dmg-sub">{sub}</span>}
+      </span>
+      <span className="dl-dmg-bar" aria-hidden="true">
+        <span style={{ width: `${Math.max(1.5, (value / max) * 100)}%`, background: color }} />
+      </span>
+      <span className="dl-dmg-val">{shown}</span>
+    </li>
+  );
+}
+
+export default function DeadlockMatchDamage({
+  match,
+  names,
+  lang,
+  focus,
+}: {
+  match: ParsedMatch;
+  names: Map<number, SteamAccount>;
+  lang: Lang;
+  /** El jugador del informe, si se llegó desde un historial. */
+  focus: number | null;
+}) {
+  const c = COPY[lang];
+  const [rows, setRows] = useState<MatrixRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let vivo = true;
+    setRows(null);
+    setFailed(false);
+    fetchMatrix(match.matchId).then(
+      (r) => vivo && setRows(r),
+      () => vivo && setFailed(true)
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [match.matchId]);
+
+  const bySlot = useMemo(() => new Map(match.players.map((p) => [p.slot, p])), [match]);
+  const enemigo = (a: number, b: number) => {
+    const pa = bySlot.get(a);
+    const pb = bySlot.get(b);
+    return !!pa && !!pb && pa.team !== pb.team;
+  };
+
+  // Daño a héroes rivales de cada jugador, para elegir y para el selector.
+  const dealt = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const r of rows ?? []) if (r.stat === "damage" && enemigo(r.from, r.to)) m.set(r.from, (m.get(r.from) ?? 0) + r.value);
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, bySlot]);
+
+  const masDaño = [...dealt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? match.players[0]?.slot;
+  const [sel, setSel] = useState<number | null>(null);
+  const slot = sel ?? focus ?? masDaño;
+  const p = bySlot.get(slot) ?? null;
+
+  const heroe = (heroId: number) => {
+    const n = heroName(heroId);
+    return n ? text(n, lang, "") : String(heroId);
+  };
+  const nombre = (pl: MatchPlayer) => names.get(pl.accountId)?.name ?? heroe(pl.heroId);
+
+  if (failed) return <p className="dl-notice">{c.error}</p>;
+  if (!rows) return <p className="box-empty">{c.loading}</p>;
+
+  const orden = [match.winningTeam === 1 ? 1 : 0, match.winningTeam === 1 ? 0 : 1];
+
+  // ── Lo del jugador elegido ──
+  const mios = rows.filter((r) => r.from === slot);
+  const aHeroes = mios.filter((r) => r.stat === "damage" && enemigo(r.from, r.to));
+  const total = aHeroes.reduce((a, r) => a + r.value, 0);
+  // Agrupadas por lo que se ve (el sangrado de Serrated Knives va con Serrated Knives).
+  const fuentes = agrupar(aHeroes, lang, c);
+  const mezcla = KINDS.map((k) => ({ k, v: fuentes.filter((f) => f.l.kind === k).reduce((a, f) => a + f.v, 0) })).filter((x) => x.v > 0);
+  const victimas = sumBy(aHeroes, (r) => String(r.to), (r) => r.value);
+
+  const recibido = rows.filter((r) => r.stat === "damage" && r.to === slot && enemigo(r.from, r.to));
+  const quienes = porJugador(recibido, lang, c).slice(0, 8);
+
+  const curas = mios.filter((r) => r.stat === "healing" && r.to > 0 && !enemigo(r.from, r.to));
+  const curaPropia = curas.filter((r) => r.to === slot).reduce((a, r) => a + r.value, 0);
+  const curaAliados = curas.filter((r) => r.to !== slot).reduce((a, r) => a + r.value, 0);
+  const curaFuentes = agrupar(curas, lang, c).slice(0, 6);
+
+  const control = sumBy(mios.filter((r) => r.stat === "crowd_control" && enemigo(r.from, r.to)), (r) => r.source, (r) => r.value);
+  const resistido = sumBy(mios.filter((r) => r.stat === "mitigated_by_source"), (r) => r.source, (r) => r.value);
+  const negada = sumBy(mios.filter((r) => r.stat === "heal_prevented"), (r) => r.source, (r) => r.value);
+
+  // ── Lo de toda la partida ──
+  const top = porJugador(
+    rows.filter((r) => r.stat === "damage" && enemigo(r.from, r.to)),
+    lang,
+    c
+  ).slice(0, 10);
+
+  const colorOf = (l: Label) => (l.kind === "item" && l.slot ? SLOT_COLOR[l.slot] ?? KIND_COLOR.item : KIND_COLOR[l.kind]);
+
+  return (
+    <section className="dl-dmg">
+      {/* Selector: los doce, el ganador arriba, con su daño a héroes. */}
+      <div className="dl-dmg-pick" role="group" aria-label={c.pick}>
+        {orden.map((t) => (
+          <div className={`dl-dmg-team ${t === 0 ? "is-amber" : "is-sapphire"}`} key={t}>
+            {match.players
+              .filter((pl) => pl.team === t)
+              .map((pl) => (
+                <button
+                  key={pl.slot}
+                  type="button"
+                  className="dl-dmg-chip"
+                  aria-pressed={pl.slot === slot}
+                  onClick={() => setSel(pl.slot)}
+                  title={nombre(pl)}
+                >
+                  <GameImg src={heroImg(pl.heroId) ?? ""} alt={heroe(pl.heroId)} width={36} height={36} loading="lazy" decoding="async" />
+                  <span>{fmt(dealt.get(pl.slot) ?? 0, lang)}</span>
+                </button>
+              ))}
+          </div>
+        ))}
+      </div>
+
+      {p && (
+        <>
+          <header className="dl-dmg-head">
+            <GameImg src={heroImg(p.heroId) ?? ""} alt="" width={56} height={56} decoding="async" />
+            <div>
+              <p className="dl-dmg-who">{nombre(p)}</p>
+              <p className="dl-dmg-hero">{heroe(p.heroId)}</p>
+            </div>
+            <p className="dl-dmg-total">
+              <b>{fmt(total, lang)}</b>
+              <span>{c.total}</span>
+            </p>
+          </header>
+
+          <div className="box dl-dmg-box">
+            <h2 className="box-title">{c.mixTitle}</h2>
+            {total > 0 ? (
+              <>
+                <div className="dl-dmg-mix" aria-hidden="true">
+                  {mezcla.map((x) => (
+                    <span key={x.k} style={{ width: `${(x.v / total) * 100}%`, background: KIND_COLOR[x.k] }} />
+                  ))}
+                </div>
+                <ul className="dl-dmg-legend">
+                  {mezcla.map((x) => (
+                    <li key={x.k}>
+                      <i style={{ background: KIND_COLOR[x.k] }} aria-hidden="true" />
+                      {c.kinds[x.k]} <b>{pct(x.v / total, lang)}</b>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="box-empty">{c.none}</p>
+            )}
+          </div>
+
+          <div className="dl-dmg-grid">
+            <div className="box dl-dmg-box">
+              <h2 className="box-title">{c.sourcesTitle}</h2>
+              <p className="detail-note">{c.sourcesLead}</p>
+              {fuentes.length ? (
+                <ul className="dl-dmg-list">
+                  {fuentes.map((f, i) => (
+                    <BarRow
+                      key={i}
+                      img={f.l.img}
+                      name={f.l.name}
+                      sub={f.l.ultimate ? `${c.ult} · ${c.share(pct(f.v / total, lang))}` : c.share(pct(f.v / total, lang))}
+                      value={f.v}
+                      max={fuentes[0].v}
+                      color={colorOf(f.l)}
+                      shown={fmt(f.v, lang)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="box-empty">{c.none}</p>
+              )}
+            </div>
+
+            <div className="dl-dmg-col">
+              <div className="box dl-dmg-box">
+                <h2 className="box-title">{c.victimsTitle}</h2>
+                {victimas.length ? (
+                  <ul className="dl-dmg-list">
+                    {victimas.map(([s, v]) => {
+                      const e = bySlot.get(Number(s));
+                      return e ? (
+                        <BarRow
+                          key={s}
+                          img={heroImg(e.heroId)}
+                          name={nombre(e)}
+                          sub={heroe(e.heroId)}
+                          value={v}
+                          max={victimas[0][1]}
+                          color={p.team === 0 ? "var(--lead-amber)" : "var(--lead-sapphire)"}
+                          shown={fmt(v, lang)}
+                        />
+                      ) : null;
+                    })}
+                  </ul>
+                ) : (
+                  <p className="box-empty">{c.none}</p>
+                )}
+              </div>
+
+              <div className="box dl-dmg-box">
+                <h2 className="box-title">{c.takenTitle}</h2>
+                <p className="detail-note">{c.takenLead}</p>
+                {quienes.length ? (
+                  <ul className="dl-dmg-list">
+                    {quienes.map(({ from, l, v }) => {
+                      const e = bySlot.get(from);
+                      return (
+                        <BarRow
+                          key={`${from}|${l.name}`}
+                          img={l.img}
+                          name={l.name}
+                          sub={e ? heroe(e.heroId) : undefined}
+                          value={v}
+                          max={quienes[0].v}
+                          color={colorOf(l)}
+                          shown={fmt(v, lang)}
+                        />
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="box-empty">{c.none}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="dl-dmg-trio">
+            <div className="box dl-dmg-box">
+              <h2 className="box-title">{c.healTitle}</h2>
+              <p className="dl-dmg-split">
+                <span>
+                  {c.healSelf} <b>{fmt(curaPropia, lang)}</b>
+                </span>
+                <span>
+                  {c.healAllies} <b>{fmt(curaAliados, lang)}</b>
+                </span>
+              </p>
+              {curaFuentes.length ? (
+                <ul className="dl-dmg-list is-small">
+                  {curaFuentes.map(({ l, v }) => (
+                    <BarRow key={l.name} img={l.img} name={l.name} value={v} max={curaFuentes[0].v} color="var(--dl-vitality)" shown={fmt(v, lang)} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="box-empty">{c.none}</p>
+              )}
+            </div>
+
+            <div className="box dl-dmg-box">
+              <h2 className="box-title">{c.ccTitle}</h2>
+              {control.length ? (
+                <ul className="dl-dmg-list is-small">
+                  {control.map(([s, v]) => (
+                    <BarRow
+                      key={s}
+                      img={null}
+                      name={graphName(s, lang)}
+                      value={v}
+                      max={control[0][1]}
+                      color="var(--accent)"
+                      shown={c.ccUnit((v / 1000).toLocaleString(lang, { maximumFractionDigits: 1 }))}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="box-empty">{c.none}</p>
+              )}
+            </div>
+
+            <div className="box dl-dmg-box">
+              <h2 className="box-title">{c.mitTitle}</h2>
+              {resistido.length ? (
+                <ul className="dl-dmg-list is-small">
+                  {resistido.map(([s, v]) => (
+                    <BarRow
+                      key={s}
+                      img={s.startsWith("Citadel_Graph") ? null : labelOf(s, lang, c).img}
+                      name={s.startsWith("Citadel_Graph") ? graphName(s, lang) : labelOf(s, lang, c).name}
+                      value={v}
+                      max={resistido[0][1]}
+                      color="var(--text-dim)"
+                      shown={fmt(v, lang)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="box-empty">{c.none}</p>
+              )}
+              {negada.length > 0 && (
+                <>
+                  <h3 className="dl-dmg-h3">{c.preventedTitle}</h3>
+                  <ul className="dl-dmg-list is-small">
+                    {negada.map(([s, v]) => {
+                      const l = labelOf(s, lang, c);
+                      return <BarRow key={s} img={l.img} name={l.name} value={v} max={negada[0][1]} color="var(--bad)" shown={fmt(v, lang)} />;
+                    })}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      <div className="box dl-dmg-box">
+        <h2 className="box-title">{c.matchTitle}</h2>
+        <p className="detail-note">{c.matchLead}</p>
+        <ol className="dl-dmg-list is-ranked">
+          {top.map(({ from, l, v }) => {
+            const e = bySlot.get(from);
+            return (
+              <BarRow
+                key={`${from}|${l.name}`}
+                img={l.img}
+                name={l.name}
+                sub={e ? `${heroe(e.heroId)} · ${nombre(e)}` : undefined}
+                value={v}
+                max={top[0].v}
+                color={colorOf(l)}
+                shown={fmt(v, lang)}
+              />
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}

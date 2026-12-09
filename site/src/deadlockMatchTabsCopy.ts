@@ -1,7 +1,7 @@
 import type { Lang } from "./i18n";
 
 /** Las pestañas de una partida, en el orden en que se dibujan. La primera no lleva segmento en la URL. */
-export const MATCH_TABS = ["report", "replay", "win-chance", "lanes", "numbers"] as const;
+export const MATCH_TABS = ["report", "replay", "win-chance", "lanes", "damage", "numbers"] as const;
 export type MatchTab = (typeof MATCH_TABS)[number];
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -11,7 +11,7 @@ const pct = (p: number) => `${r(p)}%`;
 const pctEs = (p: number) => `${r(p)} %`;
 
 const en = {
-  tabs: { report: "Your report", replay: "Replay", "win-chance": "Win chance", lanes: "Lanes", numbers: "All the numbers" } as Record<MatchTab, string>,
+  tabs: { report: "Your report", replay: "Replay", "win-chance": "Win chance", lanes: "Lanes", damage: "Damage", numbers: "All the numbers" } as Record<MatchTab, string>,
   replay: {
     title: "Replay",
     lead: "Every player on the map, second by second. Drag the line to move through the match, or open the fights to watch only what decided it.",
@@ -228,7 +228,7 @@ const en = {
 };
 
 const es: typeof en = {
-  tabs: { report: "Tu informe", replay: "Repetición", "win-chance": "Chance de ganar", lanes: "Líneas", numbers: "Todas las cifras" },
+  tabs: { report: "Tu informe", replay: "Repetición", "win-chance": "Chance de ganar", lanes: "Líneas", damage: "Daño", numbers: "Todas las cifras" },
   replay: {
     title: "Repetición",
     lead: "Cada jugador sobre el mapa, segundo a segundo. Arrastrá la línea para moverte por la partida, o abrí las peleas para ver sólo lo que la definió.",

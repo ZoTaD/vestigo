@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import type { Lang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
 import { text } from "./localized";
@@ -17,6 +17,9 @@ import {
 } from "./deadlockWinChance";
 import comebacksJson from "@deadlock/comebacks.json";
 import DeadlockMatchReplay from "./DeadlockMatchReplay";
+
+/** El daño por fuente baja su propia matriz y su tabla de nombres: pedazo aparte. */
+const DeadlockMatchDamage = lazy(() => import("./DeadlockMatchDamage"));
 
 /**
  * Las pestañas de una partida que no son el informe: chance de ganar, líneas y
@@ -447,13 +450,22 @@ export default function DeadlockMatchTabs({
   names,
   lang,
   link,
+  focus = null,
 }: {
   tab: Exclude<MatchTab, "report">;
   match: ParsedMatch;
   names: Map<number, SteamAccount>;
   lang: Lang;
   link: PlayerLink;
+  /** El jugador del informe, si hay uno elegido. */
+  focus?: number | null;
 }) {
+  if (tab === "damage")
+    return (
+      <Suspense fallback={<div className="area-loading" aria-busy="true" />}>
+        <DeadlockMatchDamage match={match} names={names} lang={lang} focus={focus} />
+      </Suspense>
+    );
   if (tab === "replay") return <DeadlockMatchReplay match={match} lang={lang} />;
   if (tab === "win-chance") return <WinChance match={match} lang={lang} />;
   if (tab === "lanes") return <Lanes match={match} names={names} lang={lang} link={link} />;
