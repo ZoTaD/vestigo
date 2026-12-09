@@ -388,8 +388,13 @@ export default function DeadlockMatchDamage({
             )}
           </div>
 
-          <div className="dl-dmg-grid">
-            <div className="box dl-dmg-box">
+          {/* Las seis cajas en dos columnas. Cada una va a la columna más corta según
+              cuántas filas tiene, así una lista larga no deja un hueco al lado de
+              una corta (con columnas de CSS quedaban 2 de un lado y 4 del otro). */}
+          {(() => {
+            const cajas: { peso: number; nodo: ReactNode }[] = [
+              { peso: 3 + fuentes.length, nodo: (
+            <div className="box dl-dmg-box" key="fuentes">
               <h2 className="box-title">{c.sourcesTitle}</h2>
               <p className="detail-note">{c.sourcesLead}</p>
               {fuentes.length ? (
@@ -411,9 +416,9 @@ export default function DeadlockMatchDamage({
                 <p className="box-empty">{c.none}</p>
               )}
             </div>
-
-            <div className="dl-dmg-col">
-              <div className="box dl-dmg-box">
+              ) },
+              { peso: 2 + victimas.length, nodo: (
+              <div className="box dl-dmg-box" key="victimas">
                 <h2 className="box-title">{c.victimsTitle}</h2>
                 {victimas.length ? (
                   <ul className="dl-dmg-list">
@@ -437,8 +442,9 @@ export default function DeadlockMatchDamage({
                   <p className="box-empty">{c.none}</p>
                 )}
               </div>
-
-              <div className="box dl-dmg-box">
+              ) },
+              { peso: 3 + quienes.length, nodo: (
+              <div className="box dl-dmg-box" key="recibido">
                 <h2 className="box-title">{c.takenTitle}</h2>
                 <p className="detail-note">{c.takenLead}</p>
                 {quienes.length ? (
@@ -463,11 +469,9 @@ export default function DeadlockMatchDamage({
                   <p className="box-empty">{c.none}</p>
                 )}
               </div>
-            </div>
-          </div>
-
-          <div className="dl-dmg-trio">
-            <div className="box dl-dmg-box">
+              ) },
+              { peso: 3 + curaFuentes.length, nodo: (
+            <div className="box dl-dmg-box" key="cura">
               <h2 className="box-title">{c.healTitle}</h2>
               <p className="dl-dmg-split">
                 <span>
@@ -487,8 +491,9 @@ export default function DeadlockMatchDamage({
                 <p className="box-empty">{c.none}</p>
               )}
             </div>
-
-            <div className="box dl-dmg-box">
+              ) },
+              { peso: 2 + Math.max(1, control.length), nodo: (
+            <div className="box dl-dmg-box" key="control">
               <h2 className="box-title">{c.ccTitle}</h2>
               {control.length ? (
                 <ul className="dl-dmg-list is-small">
@@ -508,8 +513,9 @@ export default function DeadlockMatchDamage({
                 <p className="box-empty">{c.none}</p>
               )}
             </div>
-
-            <div className="box dl-dmg-box">
+              ) },
+              { peso: 2 + Math.max(1, resistido.length) + (negada.length ? 2 + negada.length : 0), nodo: (
+            <div className="box dl-dmg-box" key="resistido">
               <h2 className="box-title">{c.mitTitle}</h2>
               {resistido.length ? (
                 <ul className="dl-dmg-list is-small">
@@ -540,7 +546,25 @@ export default function DeadlockMatchDamage({
                 </>
               )}
             </div>
-          </div>
+              ) },
+            ];
+            const cols: ReactNode[][] = [[], []];
+            const alto = [0, 0];
+            for (const k of cajas) {
+              const i = alto[0] <= alto[1] ? 0 : 1;
+              cols[i].push(k.nodo);
+              alto[i] += k.peso;
+            }
+            return (
+              <div className="dl-dmg-flow">
+                {cols.map((col, i) => (
+                  <div className="dl-dmg-stack" key={i}>
+                    {col}
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </>
       )}
 
