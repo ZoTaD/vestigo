@@ -104,7 +104,9 @@ function dlDetailName(route: Route, lang: "en" | "es"): string | null {
   if (!route.detail) return null;
   if (route.view === "deadlock") {
     if (route.dlSection === "meta" || route.dlSection === "heroes") {
-      const id = dlHeroSlugs.toId.get(route.detail);
+      // Récords y dúos de un héroe (`records/<héroe>`, `duos/<héroe>`) se nombran por el héroe, como en `metaFor`.
+      // Sin esto el título quedaba el de la lista de Héroes apenas cargaba la página (2026-12-09).
+      const id = dlHeroSlugs.toId.get(route.detail.replace(/^(records|duos)\//, ""));
       if (!id) return null;
       const hero = buildHeroes(DL_PUBLISHED_BAND, lang).find((h) => String(h.heroId) === id);
       return hero?.name ?? null;

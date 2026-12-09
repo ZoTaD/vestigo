@@ -4,6 +4,7 @@ import DeadlockHeroesTabs from "./DeadlockHeroesTabs";
 import GameImg from "./GameImg";
 import SectionHead from "./SectionHead";
 import RouteLink from "./RouteLink";
+import DeadlockHeroLinks from "./DeadlockHeroLinks";
 import { useLang, useLocale } from "./i18n";
 import { useCopy } from "./deadlockCopy";
 import { heroImg, heroName } from "./deadlockReportData";
@@ -118,6 +119,9 @@ export default function DeadlockRecords({
       />
       <DeadlockHeroesTabs route={route} navigate={navigate} active="records" />
       <div className="page dl-rec">
+        {heroId != null && (
+          <DeadlockHeroLinks route={route} navigate={navigate} slug={heroSlugs.toSlug.get(String(heroId))} name={nombreDe(heroId)} current="records" />
+        )}
         <nav className="dl-rec-pick" aria-label={t.pickHero}>
           <RouteLink
             className="dl-rec-all"

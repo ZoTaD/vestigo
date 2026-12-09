@@ -2,6 +2,7 @@ import DeadlockHeroPlaystyle from "./DeadlockHeroPlaystyle";
 import DeadlockKillMap from "./DeadlockKillMap";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import RouteLink from "./RouteLink";
+import DeadlockHeroLinks from "./DeadlockHeroLinks";
 import type { Route } from "./route";
 import { useLocale, useLang, type Lang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
@@ -695,6 +696,8 @@ export default function DeadlockHeroPage({
           )}
         </dl>
       </header>
+
+      <DeadlockHeroLinks route={route} navigate={navigate} slug={heroSlugs.toSlug.get(String(hero.heroId))} name={hero.name} current="guide" />
 
       <nav className="dl-hp-anchors" aria-label={hero.name}>
         <div className="dl-hp-anchor-links">
