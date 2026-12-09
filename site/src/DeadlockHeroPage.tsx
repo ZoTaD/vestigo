@@ -35,6 +35,7 @@ import DeadlockTopBuilds from "./DeadlockTopBuilds";
 import DeadlockProMatches from "./DeadlockProMatches";
 import DeadlockItemWpa from "./DeadlockItemWpa";
 import DeadlockAbilityTree from "./DeadlockAbilityTree";
+import DeadlockItemFlow from "./DeadlockItemFlow";
 
 /**
  * La página de un héroe, dirección "C · Cartel" (elegida por ZoTaD el
@@ -873,6 +874,8 @@ export default function DeadlockHeroPage({
         {/* Qué objetos lo hacen ganar (2026-12-09): después de la build, que
             es la pregunta "qué compro" contestada objeto por objeto. */}
         <DeadlockItemWpa heroId={hero.heroId} heroName={hero.name} />
+        {/* Qué se compra en cada etapa (2026-12-09): la misma pregunta, en el tiempo. */}
+        <DeadlockItemFlow heroId={hero.heroId} heroName={hero.name} />
         <DeadlockTopBuilds heroId={hero.heroId} band={band} route={route} />
         <DeadlockProMatches heroId={hero.heroId} heroName={hero.name} band={band} abilities={abilities} route={route} navigate={navigate} />
       </section>

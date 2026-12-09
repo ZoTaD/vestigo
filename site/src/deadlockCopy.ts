@@ -209,6 +209,20 @@ const EN = {
         stats: (players: number, of: number, n: string, wr: string) => `${players} of the top ${of} · ${n} matches · ${wr} won`,
         open: "Open in Build maker",
       },
+      flow: {
+        title: "What gets bought, stage by stage",
+        lead: (hero: string) =>
+          `The items ${hero} players buy in each stage of the match. The number is how much more or less it wins than that stage's usual, adjusted for souls: buyers are compared as if they had the same souls, so it doesn't reward whoever was already ahead.`,
+        stages: ["0–9 min", "9–20 min", "20–30 min", "30+ min"],
+        everyone: "Every match",
+        reached: (p: string) => `${p} of matches get here`,
+        buy: (p: string) => `${p} buy it`,
+        after: (p: string) => `${p} buy it next`,
+        tap: "Tap an item to see what people buy next.",
+        selected: (item: string) => `Showing what people bought after ${item}. Tap it again to clear.`,
+        method:
+          "Every rank, last 30 days. Only items at least 4% of players buy in that stage. Green and red from 1.5 points against the stage.",
+      },
       itemWpa: {
         title: "Which items help it win",
         lead: (hero: string, from: string, to: string) =>
@@ -2210,6 +2224,20 @@ const ES: typeof EN = {
         by: (name: string) => `de ${name}`,
         stats: (players: number, of: number, n: string, wr: string) => `${players} de los ${of} mejores · ${n} partidas · ${wr} ganadas`,
         open: "Abrir en el Armador",
+      },
+      flow: {
+        title: "Qué se compra en cada etapa",
+        lead: (hero: string) =>
+          `Los objetos que compran los jugadores de ${hero} en cada etapa de la partida. La cifra es cuánto gana de más o de menos contra lo normal de esa etapa, ajustado por almas: se compara a los compradores como si tuvieran las mismas almas, así no premia al que ya iba ganando.`,
+        stages: ["0–9 min", "9–20 min", "20–30 min", "30+ min"],
+        everyone: "Todas las partidas",
+        reached: (p: string) => `llega el ${p} de las partidas`,
+        buy: (p: string) => `lo compra el ${p}`,
+        after: (p: string) => `lo compra después el ${p}`,
+        tap: "Tocá un objeto para ver qué compra la gente después.",
+        selected: (item: string) => `Se ve qué compraron después de ${item}. Tocalo de nuevo para sacarlo.`,
+        method:
+          "Todos los rangos, últimos 30 días. Sólo objetos que compra al menos el 4 % en esa etapa. Verde y rojo desde 1,5 puntos contra la etapa.",
       },
       itemWpa: {
         title: "Qué objetos lo hacen ganar",

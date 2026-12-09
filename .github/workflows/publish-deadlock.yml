@@ -479,6 +479,25 @@ jobs:
             echo "el arbol de habilidades tiene ${edad_h}h (< 20); esta corrida lo saltea"
           fi
 
+      # Qué se compra en cada etapa (2026-12-09): un pedido por héroe (~3 s,
+      # a veces la API frena), una vez por día. **Perdona fallar**.
+      - name: build item flow
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          edad_h=$(node -e '
+            const fs = require("fs");
+            try {
+              const f = JSON.parse(fs.readFileSync("games/deadlock/data/item-flow/6.json", "utf8"));
+              console.log(Math.floor((Date.now() - Date.parse(f.generatedAt)) / 3600000));
+            } catch { console.log(9999); }
+          ')
+          if [ "$edad_h" -ge 20 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            npm run build:item-flow --prefix games/deadlock/pipeline
+          else
+            echo "el recorrido de compras tiene ${edad_h}h (< 20); esta corrida lo saltea"
+          fi
+
       # Los récords del mundo para los logros del perfil (2026-11-05): top 10 por
       # héroe y por métrica, más la rareza de cada logro (~3.000 pedidos por
       # temporada, ~25 min), una vez por día. Una temporada cerrada queda
