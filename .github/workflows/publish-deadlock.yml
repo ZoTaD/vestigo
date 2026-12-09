@@ -425,6 +425,24 @@ jobs:
             echo "el aporte por objeto tiene ${edad_h}h (< 20); esta corrida lo saltea"
           fi
 
+      # El calor de la pestaña Mapa (2026-12-09): 20 pedidos (5 rangos × 4
+      # tramos de la partida), ~2 min, una vez por día. **Perdona fallar**.
+      - name: build map heat
+        continue-on-error: true
+        run: |
+          edad_h=$(node -e '
+            const fs = require("fs");
+            try {
+              const f = JSON.parse(fs.readFileSync("games/deadlock/data/map-heat/all.0.json", "utf8"));
+              console.log(Math.floor((Date.now() - Date.parse(f.generatedAt)) / 3600000));
+            } catch { console.log(9999); }
+          ')
+          if [ "$edad_h" -ge 20 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            npm run build:map-heat --prefix games/deadlock/pipeline
+          else
+            echo "el calor del mapa tiene ${edad_h}h (< 20); esta corrida lo saltea"
+          fi
+
       # Los récords del mundo para los logros del perfil (2026-11-05): top 10 por
       # héroe y por métrica, más la rareza de cada logro (~3.000 pedidos por
       # temporada, ~25 min), una vez por día. Una temporada cerrada queda

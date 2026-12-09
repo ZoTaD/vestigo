@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import SectionHead from "./SectionHead";
+import { MapHeatCanvas, MapHeatControls, sliceOf, useMapHeat, type HeatBand, type HeatMode } from "./DeadlockMapHeat";
 import { useLang, useLocale } from "./i18n";
 import { useCopy } from "./deadlockCopy";
 import { text } from "./localized";
@@ -164,11 +165,15 @@ export default function DeadlockMap() {
   /** El daño por segundo escrito a mano; `null` usa el del arma base del héroe. */
   const [dpsOverride, setDpsOverride] = useState<number | null>(null);
   const [team, setTeam] = useState<Side>("amber");
+  /** El mapa de calor (2026-12-09): apagado de entrada, se prende en Capas. */
+  const [heatMode, setHeatMode] = useState<HeatMode>("off");
+  const [heatBand, setHeatBand] = useState<HeatBand>("all");
   const [copied, setCopied] = useState(false);
 
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const seconds = minute * 60;
+  const heat = useMapHeat(heatBand, sliceOf(minute), heatMode !== "off");
 
   /** La vista entera, centrada en el cuadro. */
   const fit = () => {
@@ -417,6 +422,7 @@ export default function DeadlockMap() {
             {/* `--k` es el zoom y `--inv` lo que achica las marcas para que crezcan menos que el mapa. */}
             <div
               className="dl-map-canvas"
+              data-heat={heat && heatMode !== "off" ? "" : undefined}
               style={
                 {
                   width: side,
@@ -447,6 +453,7 @@ export default function DeadlockMap() {
                   />
                 )}
               </svg>
+              <MapHeatCanvas file={heat} mode={heatMode} team={team} />
               <div className="dl-map-marks">
                 {shown.map((m) => (
                   <button
@@ -743,6 +750,17 @@ export default function DeadlockMap() {
 
           {panel === "layers" && (
             <div className="dl-map-pane">
+              <MapHeatControls
+                file={heat}
+                mode={heatMode}
+                onMode={setHeatMode}
+                band={heatBand}
+                onBand={setHeatBand}
+                team={team}
+                onTeam={setTeam}
+                teamNames={{ amber: sides.team0, sapphire: sides.team1 }}
+                minute={minute}
+              />
               {MAP_GROUPS.map((group) => (
                 <fieldset key={group} className="dl-map-group">
                   <legend>{t.groups[group]}</legend>

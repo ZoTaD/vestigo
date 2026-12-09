@@ -1226,6 +1226,17 @@ const EN = {
         note:
           "Times are estimates: walking is the straight-line distance plus 35% for walls and stairs, with no ziplines; clearing is the stop's health divided by the damage per second above. Crate souls are the average drop. Each stop starts its respawn clock when you clear it. Suggested routes only use camps that are up at the chosen minute.",
       },
+      heat: {
+        title: "Heat map",
+        modes: { off: "Off", deaths: "Where they die", kills: "Where they kill" },
+        team: "Team",
+        band: "Rank",
+        allRanks: "Every rank",
+        slice: (m: number) => (m >= 30 ? "after minute 30" : `between minutes ${m} and ${m + 10}`),
+        lead: (mode: "off" | "deaths" | "kills", team: string, slice: string, n: string, from: string, to: string) =>
+          `${mode === "kills" ? "Kills by" : "Deaths of"} ${team} ${slice}: ${n} from ${from} to ${to}, every hero. Move the match time to see it change.`,
+        missing: "No data for this rank and time yet.",
+      },
       ziplines: "Lanes and ziplines",
       /** Por número de carril del juego: 1 amarillo, 4 azul, 6 verde. */
       lanes: { "1": "Yellow lane", "4": "Blue lane", "6": "Green lane" },
@@ -3043,6 +3054,17 @@ const ES: typeof EN = {
         clearAll: "Borrar la ruta",
         note:
           "Los tiempos son estimados: caminar es la distancia en línea recta más un 35% por paredes y escaleras, sin tirolesas; limpiar es la vida de la parada dividida por el daño por segundo de arriba. Las almas de una caja son el promedio de lo que suelta. Cada parada arranca su reloj de reaparición cuando la limpiás. Las rutas sugeridas sólo usan campamentos que ya aparecieron al minuto elegido.",
+      },
+      heat: {
+        title: "Mapa de calor",
+        modes: { off: "Apagado", deaths: "Dónde muere", kills: "Dónde mata" },
+        team: "Equipo",
+        band: "Rango",
+        allRanks: "Todos los rangos",
+        slice: (m: number) => (m >= 30 ? "después del minuto 30" : `entre el minuto ${m} y el ${m + 10}`),
+        lead: (mode: "off" | "deaths" | "kills", team: string, slice: string, n: string, from: string, to: string) =>
+          `${mode === "kills" ? "Kills de" : "Muertes de"} ${team} ${slice}: ${n} del ${from} al ${to}, todos los héroes. Mové el tiempo de partida para ver cómo cambia.`,
+        missing: "Todavía no hay datos para este rango y este momento.",
       },
       ziplines: "Carriles y tirolesas",
       lanes: { "1": "Carril amarillo", "4": "Carril azul", "6": "Carril verde" },

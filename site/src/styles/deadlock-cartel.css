@@ -2838,3 +2838,36 @@
 [data-theme="codex"][data-game="deadlock"] .dl-items-shopview > .dl-items-views {
   margin-top: 18px;
 }
+
+/* El mapa de calor (2026-12-09): encima del relieve, debajo de las marcas. */
+[data-theme="codex"][data-game="deadlock"] .dl-map-heat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Con el calor prendido las marcas se corren a un costado: el calor es lo que se mira. */
+[data-theme="codex"][data-game="deadlock"] .dl-map-canvas[data-heat] .dl-mk {
+  opacity: 0.45;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-map-canvas[data-heat] .dl-map-lane {
+  opacity: 0.35;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-map-heatbox {
+  display: grid;
+  gap: 0.55rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-map-heatbox .seg {
+  flex-wrap: wrap;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-map-heat-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-map-heat-band select {
+  flex: 1;
+  max-width: 14rem;
+}
