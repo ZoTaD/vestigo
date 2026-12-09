@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import DeadlockSoulCurveCard from "./DeadlockSoulCurveCard";
 import { DeadlockMatchWpa } from "./DeadlockItemWpa";
 import RouteLink from "./RouteLink";
 import type { Route } from "./route";
@@ -797,6 +798,9 @@ export default function DeadlockReport({
 
           {/* Contra tu rango (2026-11-25): el mismo héroe en salas de la misma banda. */}
           <DeadlockVsRankCard player={jugador} match={match} lang={lang} />
+
+          {/* Tus almas contra lo normal (2026-12-09): la curva del héroe en tu rango. */}
+          <DeadlockSoulCurveCard player={jugador} match={match} lang={lang} />
 
           <h3 className="dl-rep-sub">{c.buildTitle}</h3>
           <BuildOrder player={jugador} lang={lang} />
