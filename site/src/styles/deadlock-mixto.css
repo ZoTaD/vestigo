@@ -479,3 +479,15 @@
   [data-theme="codex"][data-game="deadlock"] .dl-dmg-row .dl-dmg-bar { grid-area: bar; height: 0.45rem; }
   [data-theme="codex"][data-game="deadlock"] .dl-dmg-row .dl-dmg-val { grid-area: val; }
 }
+
+/* Pestaña Daño: dos columnas; el componente reparte cada caja en la más corta. */
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-stack { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+@media (max-width: 900px) {
+  [data-theme="codex"][data-game="deadlock"] .dl-dmg-flow { grid-template-columns: minmax(0, 1fr); }
+}
