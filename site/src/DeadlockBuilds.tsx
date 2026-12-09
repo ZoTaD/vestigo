@@ -3,6 +3,7 @@ import { useLang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
 import SectionHead from "./SectionHead";
 import RouteLink from "./RouteLink";
+import DeadlockHeroLinks from "./DeadlockHeroLinks";
 import GameImg from "./GameImg";
 import { ItemIcon } from "./DeadlockItemTip";
 import { PUBLISHED_BAND, useHeroes, type Hero } from "./deadlockData";
@@ -585,6 +586,8 @@ function HeroLibrary({
           </div>
         }
       />
+
+      <DeadlockHeroLinks route={route} navigate={navigate} slug={heroSlug} name={hero.name} current="codes" />
 
       <nav className="dl-bl-heropick" aria-label={c.pickHero}>
         {[...heroes].sort((a, b) => a.name.localeCompare(b.name, lang)).map((h) => (

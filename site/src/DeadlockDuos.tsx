@@ -4,6 +4,7 @@ import DeadlockHeroesTabs from "./DeadlockHeroesTabs";
 import GameImg from "./GameImg";
 import SectionHead from "./SectionHead";
 import RouteLink from "./RouteLink";
+import DeadlockHeroLinks from "./DeadlockHeroLinks";
 import { LazyRows } from "./LazyRows";
 import { useLocale } from "./i18n";
 import { useCopy } from "./deadlockCopy";
@@ -244,6 +245,10 @@ export default function DeadlockDuos({
         }
       />
       <DeadlockHeroesTabs route={route} navigate={navigate} active="duos" />
+
+      {heroId != null && (
+        <DeadlockHeroLinks route={route} navigate={navigate} slug={heroSlugs.toSlug.get(String(heroId))} name={nombreHeroe || (heroSlugs.toSlug.get(String(heroId)) ?? "")} current="duos" />
+      )}
 
       <nav className="dl-duo-pick" aria-label={t.pickHero}>
         <RouteLink className="dl-duo-all" to={aDuos(null)} onNavigate={navigate} active={heroId == null}>

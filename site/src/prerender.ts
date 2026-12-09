@@ -26,6 +26,7 @@ import { MONUMENTS_COPY } from "./rust/monuments/copy";
 import { SERVER_COPY } from "./rust/server/copy";
 import { circuitMeta } from "./rust/electric/circuitMeta";
 import { esHeadNames } from "./zomboid/headName";
+import { isIndexable } from "./indexPolicy";
 
 /** La copia del sitio con Deadlock y los textos de SEO adentro (viven en módulos aparte desde el 2026-09-25). */
 const copyOf = (lang: Lang) => ({ ...deadlockCopyFor(lang), seo: SEO_COPY[lang].seo });
@@ -738,6 +739,8 @@ export interface PrerenderPage {
   /** Fecha de publicación, sólo en las ediciones. */
   published?: string;
   jsonLd: object[];
+  /** Fuera del índice de Google (`indexPolicy.ts`): lleva `noindex, follow`. */
+  noindex?: boolean;
 }
 
 /** Qué imágenes de vista previa existen. Por defecto todas: el build lo acota a las que dibujó. */
@@ -828,6 +831,7 @@ export function prerenderPages(data: SitemapData, ogAvailable: OgAvailable = () 
       ogType: isEdition ? "article" : "website",
       ...(edition ? { published: edition.date } : {}),
       jsonLd: jsonLdFor(route, lang, { title, description, canonical, image }, data, detail),
+      ...(isIndexable(path) ? {} : { noindex: true }),
     };
   });
 }
@@ -858,6 +862,7 @@ export function renderHtml(
     `<meta ${attr}="${key}" content="${escape(content)}">`;
 
   const head = [
+    ...(page.noindex ? [meta("name", "robots", "noindex, follow")] : []),
     meta("name", "description", page.description),
     `<link rel="canonical" href="${escape(page.canonical)}">`,
     ...page.alternates.map(
@@ -903,6 +908,7 @@ export function renderHtml(
       // descripciones, la genérica en inglés primero —la que mostraban X y
       // Discord al compartir un enlace— hasta el 2026-09-30.
       .replace(/\s*<meta\s+name="description"[^>]*>/g, "")
+      .replace(/\s*<meta\s+name="robots"[^>]*>/g, "")
       .replace(/\s*<link\s+rel="canonical"[^>]*>/g, "")
       .replace(/\s*<meta\s+property="og:[^"]+"[^>]*>/g, "")
       .replace(/\s*<meta\s+name="twitter:[^"]+"[^>]*>/g, "")

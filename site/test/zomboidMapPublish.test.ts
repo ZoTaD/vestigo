@@ -90,8 +90,9 @@ describe("el botín mueve el lastmod de Objetos y del Mapa", () => {
   it("con un sello del botín posterior, Objetos y el Mapa llevan esa fecha", () => {
     const d = con(futura);
     for (const r of rutas) expect(sitemapLastmod(r, d), r).toBe("2099-01-05");
-    expect(sitemapXml(d, "zomboid")).toMatch(
-      new RegExp(String.raw`<loc>https://vestigo.gg/es/project-zomboid/objetos/palanca</loc>\s*<lastmod>2099-01-05</lastmod>`),
+    // La ficha ya no va al sitemap (`indexPolicy`, 2026-12-09): la fecha se ve en la pestaña, que está en `main`.
+    expect(sitemapXml(d, "main")).toMatch(
+      new RegExp(String.raw`<loc>https://vestigo.gg/es/project-zomboid/objetos</loc>\s*<lastmod>2099-01-05</lastmod>`),
     );
   });
 

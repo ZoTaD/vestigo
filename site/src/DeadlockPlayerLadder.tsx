@@ -5,6 +5,7 @@ import { useLang, useLocale, type Lang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
 import { text } from "./localized";
 import RouteLink from "./RouteLink";
+import DeadlockHeroLinks from "./DeadlockHeroLinks";
 import type { Route } from "./route";
 import { fetchLadder, type Ladder, type LadderRow } from "./deadlockLadder";
 import { catalog } from "./deadlockData";
@@ -284,6 +285,15 @@ export default function DeadlockPlayerLadder({
             </RouteLink>
           ))}
         </nav>
+        {tab === "hero" && heroId != null && (
+          <DeadlockHeroLinks
+            route={route}
+            navigate={navigate}
+            slug={heroSlugs.toSlug.get(String(heroId))}
+            name={heroOptions(lang).find((h) => h.heroId === heroId)?.name ?? ""}
+            current="ladder"
+          />
+        )}
       </div>
 
       {tab === "world" && (
