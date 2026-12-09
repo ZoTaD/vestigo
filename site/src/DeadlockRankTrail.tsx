@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLang, useLocale } from "./i18n";
 import { useCopy } from "./deadlockCopy";
 import { text } from "./localized";
@@ -38,12 +38,35 @@ const PAD_X = 2;
 /** Más puntos que esto se funden en la línea: se dibujan las puntas y el pico. */
 const MAX_DOTS = 60;
 
+/**
+ * Los días de parche grande (2026-12-09), de `patches/big-days`: una lista a
+ * mano de la API, ~0,4 KB. Se pide una vez por visita; si falla, el gráfico
+ * sale igual, sin marcas.
+ */
+let parches: Promise<number[]> | null = null;
+function useBigPatches(): number[] {
+  const [dias, setDias] = useState<number[]>([]);
+  useEffect(() => {
+    parches ??= fetch("https://api.deadlock-api.com/v1/patches/big-days")
+      .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
+      .then((xs) => xs.map((x) => Date.parse(x) / 1000).filter((t) => Number.isFinite(t)))
+      .catch(() => []);
+    let vivo = true;
+    parches.then((d) => vivo && setDias(d));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return dias;
+}
+
 export default function DeadlockRankTrail({ points }: { points: RankPoint[] }) {
   const copy = useCopy();
   const { lang } = useLang();
   const locale = useLocale();
   const c = copy.deadlock.report.rankHistory;
   const trail = useMemo(() => trailOf(points), [points]);
+  const dias = useBigPatches();
   if (!trail) return null;
 
   const { first, last, peak, net, matches, lo, hi, boundaries } = trail;
@@ -70,6 +93,16 @@ export default function DeadlockRankTrail({ points }: { points: RankPoint[] }) {
   const peakIndex = peak ? trail.points.indexOf(peak) : -1;
   if (peak && n > MAX_DOTS) drawn.push({ p: peak, i: peakIndex });
 
+  /**
+   * Los parches grandes que caen **entre** dos partidas del recorrido: la marca
+   * va a mitad de camino entre la última partida de antes y la primera de
+   * después. Uno antes de la primera o después de la última no dice nada.
+   */
+  const cortes = dias
+    .map((t) => ({ t, i: trail.points.findIndex((p) => p.startTime >= t) }))
+    .filter(({ i }) => i > 0)
+    .map(({ t, i }) => ({ t, x: (xOf(i - 1) + xOf(i)) / 2 }));
+
   const trend = net > 0 ? "up" : net < 0 ? "down" : "flat";
 
   /**
@@ -95,7 +128,7 @@ export default function DeadlockRankTrail({ points }: { points: RankPoint[] }) {
         <span>{c.since(matches, day(first.startTime))}</span>
       </p>
 
-      <div className="dl-trail-plot">
+      <div className="dl-trail-plot" data-patches={cortes.length ? "" : undefined}>
         <svg
           className="dl-trail-chart"
           viewBox={`0 0 ${W} ${H}`}
@@ -113,6 +146,9 @@ export default function DeadlockRankTrail({ points }: { points: RankPoint[] }) {
               y2={yOf(b.score).toFixed(2)}
             />
           ))}
+          {cortes.map((k) => (
+            <line key={k.t} className="dl-trail-patch" x1={k.x} x2={k.x} y1={0} y2={H} />
+          ))}
           <polyline className="dl-trail-line" points={path} />
         </svg>
 
@@ -125,6 +161,18 @@ export default function DeadlockRankTrail({ points }: { points: RankPoint[] }) {
             aria-hidden="true"
           >
             {division(b.badge)}
+          </span>
+        ))}
+
+        {cortes.map((k) => (
+          <span
+            key={k.t}
+            className="dl-trail-patch-label"
+            data-side={k.x > W / 2 ? "left" : "right"}
+            style={{ left: `${((k.x / W) * 100).toFixed(2)}%` }}
+            aria-hidden="true"
+          >
+            {c.patch(day(k.t))}
           </span>
         ))}
 

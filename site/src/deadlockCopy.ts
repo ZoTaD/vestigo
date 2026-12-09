@@ -661,6 +661,8 @@ const EN = {
       noRank: "No ranked matches yet",
       /** Mientras el pedido del rango no volvio. NO afirma nada sobre el jugador. */
       rankUnknown: "Rank unavailable right now",
+      /** Qué parte de los jugadores con rango está por debajo (2026-12-09, `badge-distribution` del sitio). */
+      rankShare: (p: string) => `Above ${p} of ranked players`,
       calibrating: (done: number, total: number) => `Calibrating · ${done} of ${total}`,
       /** Debajo de la insignia de rango: cuántas de calibración faltan. */
       calibratingLeft: (left: number) =>
@@ -798,6 +800,7 @@ const EN = {
        * de `profile.lp` de TFT, con el neto en subniveles y no en LP.
        */
       rankHistory: {
+        patch: (d: string) => `Big patch · ${d}`,
         title: "Rank over time",
         lead: "Your rank after every ranked match this season. Each dot is one match.",
         net: (n: number) =>
@@ -2639,6 +2642,7 @@ const ES: typeof EN = {
       backToSearch: "Buscar un jugador",
       noRank: "Todavía sin partidas rankeadas",
       rankUnknown: "No se pudo cargar el rango ahora",
+      rankShare: (p: string) => `Por encima del ${p} de los jugadores con rango`,
       calibrating: (done: number, total: number) => `Calibrando · ${done} de ${total}`,
       calibratingLeft: (left: number) =>
         left === 1 ? "Falta 1 partida de calibración" : `Faltan ${left} partidas de calibración`,
@@ -2763,6 +2767,7 @@ const ES: typeof EN = {
         },
       },
       rankHistory: {
+        patch: (d: string) => `Parche grande · ${d}`,
         title: "Rango en el tiempo",
         lead: "Tu rango después de cada clasificatoria de esta temporada. Cada punto es una partida.",
         net: (n: number) =>
