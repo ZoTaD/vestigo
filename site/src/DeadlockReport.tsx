@@ -631,7 +631,7 @@ export default function DeadlockReport({
 
       {pestana !== "report" ? (
         <Suspense fallback={<div className="area-loading" aria-busy="true" />}>
-          <DeadlockMatchTabs tab={pestana} match={match} names={names} lang={lang} link={perfil} />
+          <DeadlockMatchTabs tab={pestana} match={match} names={names} lang={lang} link={perfil} focus={elegido} />
         </Suspense>
       ) : (
       <>

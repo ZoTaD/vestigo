@@ -816,3 +816,46 @@ export function parseMatch(raw: RawMatch): ParsedMatch {
 export async function fetchMatch(matchId: number): Promise<ParsedMatch> {
   return parseMatch(await get<RawMatch>(`matches/${matchId}/metadata`));
 }
+
+/** Una fila de la matriz de una partida: quién, a quién, de qué fuente y cuánto. */
+export interface MatrixRow {
+  /** damage, healing, regen, crowd_control, mitigated_by_source, heal_prevented. */
+  stat: string;
+  source: string;
+  from: number;
+  to: number;
+  value: number;
+}
+
+/**
+ * La matriz de daño por fuente de una partida (habilidad, arma, objeto).
+ *
+ * No viene en `matches/<id>/metadata`, que es lo que baja `fetchMatch`: sale de
+ * la consulta en bloque con `include_player_damage_matrix` (desde el 2026-12-03),
+ * que la trae ya plana y con nombres internos. Pesa ~200 KB, por eso se pide
+ * sólo al abrir la pestaña "Daño". Las sumas por categoría ("Ability",
+ * "Bullet"…) repiten el detalle y se descartan.
+ */
+const CATEGORIAS = new Set(["Ability", "Bullet", "Melee", "Misc", "UnknownAbility"]);
+
+export async function fetchMatrix(matchId: number): Promise<MatrixRow[]> {
+  type Raw = {
+    players: {
+      player_slot: number;
+      damage_matrix?: { stat_type: string; source: string; dealer_slot: number; target_slot: number; value: number }[];
+    }[];
+  }[];
+  const raw = await get<Raw>(`matches/metadata?match_ids=${matchId}&include_player_damage_matrix=true`);
+  const m = raw[0];
+  if (!m) throw new MatchError("NOT_FOUND", `sin matriz para ${matchId}`);
+  const out: MatrixRow[] = [];
+  for (const p of m.players) {
+    for (const d of p.damage_matrix ?? []) {
+      // Cada jugador trae lo que hizo él; lo que viene de "0" es del mundo y se repite.
+      if (d.dealer_slot !== p.player_slot || !d.value) continue;
+      if (CATEGORIAS.has(d.source)) continue;
+      out.push({ stat: d.stat_type, source: d.source, from: d.dealer_slot, to: d.target_slot, value: d.value });
+    }
+  }
+  return out;
+}
