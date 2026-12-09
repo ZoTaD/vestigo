@@ -21,6 +21,7 @@
     "build:item-timing": "node node_modules/tsx/dist/cli.mjs src/itemTiming.ts",
     "build:item-value": "node node_modules/tsx/dist/cli.mjs src/itemValue.ts",
     "build:kill-map": "node node_modules/tsx/dist/cli.mjs src/killMap.ts",
+    "build:item-wpa": "node node_modules/tsx/dist/cli.mjs src/itemWpa.ts",
     "build:hero-records": "node node_modules/tsx/dist/cli.mjs src/heroRecords.ts",
     "build:records": "node node_modules/tsx/dist/cli.mjs src/records.ts",
     "build:draft": "node node_modules/tsx/dist/cli.mjs src/draftModel.ts",

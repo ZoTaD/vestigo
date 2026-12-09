@@ -1,0 +1,233 @@
+/*
+ * Qué objetos lo hacen ganar (2026-12-09), en la ficha del héroe. Cajas en
+ * tinta como el resto de Mixto; el verde y el rojo sólo en la cifra y en la
+ * barra, nunca de borde.
+ */
+.dl-wpa {
+  margin-top: 1.6rem;
+}
+
+.dl-wpa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+
+.dl-wpa-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.dl-wpa-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 6.5rem 3.4rem 0.8rem;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.3rem 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dl-wpa-row:hover:not(:disabled),
+.dl-wpa-row[aria-expanded="true"] {
+  background: var(--surface-2);
+}
+.dl-wpa-row:disabled {
+  cursor: default;
+}
+
+.dl-wpa-name {
+  display: grid;
+  gap: 0.1rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.dl-wpa-grade {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.dl-wpa-val,
+.dl-wpa-time-val {
+  font: 700 1.05rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dl-wpa-val[data-dir="up"],
+.dl-wpa-time-val[data-dir="up"] {
+  color: var(--good);
+}
+.dl-wpa-val[data-dir="down"],
+.dl-wpa-time-val[data-dir="down"] {
+  color: var(--bad);
+}
+
+.dl-wpa-caret {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--text-faint);
+  border-bottom: 2px solid var(--text-faint);
+  transform: rotate(45deg);
+  justify-self: center;
+  margin-top: -0.2rem;
+}
+.dl-wpa-row[aria-expanded="true"] .dl-wpa-caret {
+  transform: rotate(-135deg);
+  margin-top: 0.2rem;
+}
+
+/* La barra: el cero al medio, el intervalo como franja y el punto encima. */
+.dl-wpa-bar {
+  position: relative;
+  display: block;
+  height: 14px;
+  min-width: 4rem;
+}
+.dl-wpa-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--line);
+}
+.dl-wpa-bar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-strong);
+}
+.dl-wpa-bar-range {
+  position: absolute;
+  top: 4px;
+  height: 6px;
+  border-radius: 3px;
+  opacity: 0.35;
+}
+.dl-wpa-bar-dot {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  z-index: 1;
+}
+.dl-wpa-bar[data-dir="up"] .dl-wpa-bar-range,
+.dl-wpa-bar[data-dir="up"] .dl-wpa-bar-dot {
+  background: var(--good);
+}
+.dl-wpa-bar[data-dir="down"] .dl-wpa-bar-range,
+.dl-wpa-bar[data-dir="down"] .dl-wpa-bar-dot {
+  background: var(--bad);
+}
+
+/* Según cuándo lo comprás. */
+.dl-wpa-time {
+  margin: 0.2rem 0 0.6rem 3.2rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.dl-wpa-time-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.dl-wpa-time ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.dl-wpa-time li {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr) 3.2rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+.dl-wpa-time li[data-unsure] {
+  opacity: 0.45;
+}
+.dl-wpa-time-min {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.dl-wpa-time-val {
+  font-size: 0.92rem;
+}
+.dl-wpa-time .dl-hp-note {
+  margin: 0.4rem 0 0;
+}
+
+.dl-wpa-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.dl-wpa-legend .dl-wpa-bar {
+  width: 5rem;
+  flex: none;
+}
+
+.dl-wpa-more {
+  margin-top: 0.8rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dl-wpa-more:hover {
+  background: var(--surface-2);
+}
+.dl-wpa-all {
+  margin-top: 0.8rem;
+}
+
+@media (max-width: 520px) {
+  .dl-wpa-row {
+    grid-template-columns: 40px minmax(0, 1fr) 3.4rem 0.8rem;
+  }
+  .dl-wpa-row > .dl-wpa-bar {
+    display: none;
+  }
+  .dl-wpa-time {
+    margin-left: 0;
+  }
+}
+
+/* En la ficha de partida: filas que no se abren. */
+.dl-wpa-match {
+  margin-top: 0.4rem;
+}
+.dl-wpa-row.is-static {
+  cursor: default;
+}
+.dl-wpa-row.is-static:hover {
+  background: none;
+}
