@@ -131,6 +131,20 @@ const EN = {
         spiritTip: (x: string) => `The game scales this number by ${x} for every point of spirit power.`,
         upgrades: "Upgrades",
         noVideo: "The game has no clip for this ability",
+        tree: {
+          title: "Ability tree",
+          kicker: "Every rank · 30 days",
+          maxTitle: "Which ability they max first",
+          pathTitle: "Point by point",
+          pathLead:
+            "What players actually do with each point, and how it goes. Tap another option to see where that path leads; it then follows what most players do.",
+          reset: "Back to the most played",
+          unlock: (a: string) => `Unlock ${a}`,
+          upgrade: (a: string, n: number) => `${a} upgrade ${n}`,
+          wins: (wr: string) => `wins ${wr}`,
+          note:
+            "Compare win rates only within the same point: further down more players win simply because getting that many points means you were ahead. The highlighted option wins at least 1 point more than the next one with 5,000+ matches.",
+        },
         order: "What to level first",
         orderLead: (n: string) => `The most common path in its most played build · ${n} matches`,
         orderSteps: "Point 1 → 15",
@@ -2120,6 +2134,20 @@ const ES: typeof EN = {
         spiritTip: (x: string) => `El juego suma ${x} a esta cifra por cada punto de poder espiritual.`,
         upgrades: "Mejoras",
         noVideo: "El juego no tiene clip de esta habilidad",
+        tree: {
+          title: "Árbol de habilidades",
+          kicker: "Todos los rangos · 30 días",
+          maxTitle: "Qué habilidad maxean primero",
+          pathTitle: "Punto por punto",
+          pathLead:
+            "Qué hace la gente con cada punto y cómo le va. Tocá otra opción para ver a dónde lleva ese camino; desde ahí sigue por lo que más se juega.",
+          reset: "Volver a lo más jugado",
+          unlock: (a: string) => `Abre ${a}`,
+          upgrade: (a: string, n: number) => `${a}, mejora ${n}`,
+          wins: (wr: string) => `gana ${wr}`,
+          note:
+            "Los porcentajes de victoria se comparan sólo dentro de un mismo punto: más abajo gana más gente sólo porque juntar tantos puntos es ir ganando. La opción marcada gana al menos 1 punto más que la siguiente con 5.000 partidas o más.",
+        },
         order: "Qué subir primero",
         orderLead: (n: string) => `El recorrido más común de su build más jugada · ${n} partidas`,
         orderSteps: "Punto 1 → 15",

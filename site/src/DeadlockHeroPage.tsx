@@ -34,6 +34,7 @@ import GameImg from "./GameImg";
 import DeadlockTopBuilds from "./DeadlockTopBuilds";
 import DeadlockProMatches from "./DeadlockProMatches";
 import DeadlockItemWpa from "./DeadlockItemWpa";
+import DeadlockAbilityTree from "./DeadlockAbilityTree";
 
 /**
  * La página de un héroe, dirección "C · Cartel" (elegida por ZoTaD el
@@ -724,6 +725,8 @@ export default function DeadlockHeroPage({
               ))}
             </div>
             <PathGrid heroId={hero.heroId} abilities={abilities} />
+            {/* El árbol (2026-12-09): lo de arriba es una build; esto, lo que hace todo el mundo. */}
+            <DeadlockAbilityTree heroId={hero.heroId} abilities={abilities} />
           </>
         )}
       </section>
