@@ -770,7 +770,8 @@ export function parseMatch(raw: RawMatch): ParsedMatch {
     level: p.level ?? 0,
     damage: last(p.stats, "player_damage"),
     boss: last(p.stats, "boss_damage"),
-    healing: last(p.stats, "player_healing") + last(p.stats, "teammate_healing"),
+    // player_healing ya incluye lo que cura a los compañeros (teammate_healing): sumarlos lo contaba dos veces.
+    healing: last(p.stats, "player_healing"),
     abilityPoints: p.ability_points ?? 0,
     lane: p.assigned_lane ?? 0,
     purchases: (p.items ?? [])
