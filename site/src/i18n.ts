@@ -94,7 +94,7 @@ const EN = {
     signIn: "Sign in",
     menu: (name: string) => `Account: ${name}`,
     deadlockProfile: "My Deadlock profile",
-    aoe2Profile: "My Age of Empires II profile",
+    recap: "My Recap 2026",
     signOut: "Sign out",
   },
 
@@ -432,7 +432,7 @@ const ES: typeof EN = {
     signIn: "Entrar",
     menu: (name: string) => `Cuenta: ${name}`,
     deadlockProfile: "Mi perfil de Deadlock",
-    aoe2Profile: "Mi perfil de Age of Empires II",
+    recap: "Mi Recap 2026",
     signOut: "Salir",
   },
 
