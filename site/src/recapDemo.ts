@@ -25,7 +25,8 @@ function prendido(): boolean {
   }
 }
 
-export const RECAP_DEMO = prendido()
+// `import.meta.env.DEV` va primero y suelto: en el build es `false` y el minificador borra el objeto entero.
+export const RECAP_DEMO = import.meta.env.DEV && prendido()
   ? {
       name: "Vestigo.gg",
       /** Pantallas que entran en el video, en orden. */
