@@ -1,20 +1,15 @@
 name: deploy
 
-# **El sitio se compila acá y Netlify sólo lo sirve** (2026-10-21).
+# **El sitio se compila acá y lo sirve un Worker de Cloudflare.**
 #
-# Hasta hoy compilaba Netlify en cada push a `main`, y el 21/10 el plan gratis
-# llegó a sus 300 minutos de build del mes y pausó todo: Deadlock publica cuatro
-# veces por día y PoE2 una, ~150 builds al mes de varios minutos cada uno. El
-# repo es público, así que los minutos de Actions no se cobran; Netlify recibe el
-# `dist` ya armado con su CLI, que no gasta minutos de build. Los builds en
-# Netlify quedaron apagados ("Stop builds" en el sitio), así que esto es lo
-# único que publica.
+# Desde el 2026-10-21 se compila en Actions (el repo es público: los minutos no
+# se cobran) y desde el 2026-12-02 se sirve desde Cloudflare
+# (`docs/plans/2026-12-02-mudanza-cloudflare.md`). El 2026-12-11 se sacó el paso
+# que además publicaba en Netlify: el DNS ya apunta al Worker, la cuenta de
+# Netlify está pausada y ese paso llegó a colgar el deploy 30 minutos.
 #
-# Pasar a Cloudflare no servía gratis: el build son ~48 mil archivos y el plan
-# gratis de Pages/Workers acepta 20 mil.
-#
-# Las redirecciones y cabeceras siguen saliendo de `netlify.toml`: el CLI lo lee
-# al publicar, igual que lo leía el build de Netlify.
+# Las redirecciones y cabeceras siguen saliendo de `netlify.toml`, que sigue
+# siendo la fuente: `scripts/cloudflare.mjs` las traduce para el Worker.
 on:
   push:
     branches: [main]
@@ -109,24 +104,9 @@ jobs:
           npm ci --prefix site
           npm run build --prefix site
 
+      # **Cloudflare** (2026-12-02): un Worker con archivos estáticos (`site/wrangler.jsonc`, plan Workers Paid: hasta
+      # 100 mil archivos, los estáticos no se cobran) y los intermediarios de `/api/*` (`site/worker/index.ts`).
       # Fijado por versión, como las actions por commit.
-      - name: publish
-        if: steps.guard.outputs.deploy == 'yes'
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        # `--functions`: el intermediario del inventario de CS2 (`site/netlify/functions`, etapa 3 del 2026-11-03).
-        # `continue-on-error` (2026-12-02): con la cuenta de Netlify pausada, que no frene la publicación en Cloudflare.
-        continue-on-error: true
-        run: |
-          npx --yes netlify-cli@27.11.2 deploy --prod --no-build --dir site/dist --functions site/netlify/functions \
-            --message "${{ github.event_name }} $(git rev-parse --short HEAD)"
-
-      # **Cloudflare** (2026-12-02): el 2/12 las Netlify Functions pasaron el tope del plan gratis en dos días y Netlify
-      # avisó que pausaba la cuenta. El sitio pasa a un Worker con archivos estáticos (`site/wrangler.jsonc`, plan
-      # Workers Paid: hasta 100 mil archivos, los estáticos no se cobran). Va después de Netlify porque
-      # `cloudflare.mjs` escribe un `_headers` en `dist/` que Netlify también leería (y duplicaría la CSP). Cuando el
-      # DNS de vestigo.gg apunte a Cloudflare, el paso de Netlify se borra.
       - name: publish cloudflare
         if: steps.guard.outputs.deploy == 'yes'
         working-directory: site

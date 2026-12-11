@@ -1085,11 +1085,11 @@ function manualChunks() {
 
 /**
  * El intermediario del inventario de CS2 en `npm run dev` y `vite preview` (2026-11-03): en producción lo atiende la
- * Netlify Function (`netlify/functions/cs2-inventory.mts`); acá, la misma lógica (`src/cs2/inventory/handler.ts`).
+ * Worker de Cloudflare (`worker/index.ts`); acá, la misma lógica (`src/cs2/inventory/handler.ts`).
  */
 /**
- * `/api/coh3/*` en `npm run dev` y `vite preview` (2026-11-04): en Netlify lo atiende la función `netlify/functions/coh3.mts`
- * con la CDN guardando cada respuesta; acá, la misma lógica (`src/coh3/api/handler.ts`) sin caché, porque cambia según
+ * `/api/coh3/*` en `npm run dev` y `vite preview` (2026-11-04): en producción lo atiende el Worker (`worker/index.ts`)
+ * con la caché de Cloudflare guardando cada respuesta; acá, la misma lógica (`src/coh3/api/handler.ts`) sin caché, porque cambia según
  * la query.
  */
 function coh3Api(): Plugin {
@@ -1166,8 +1166,8 @@ function cs2InventoryApi(): Plugin {
 }
 
 /**
- * Los partidos de CS2 en `npm run dev` y `vite preview` (2026-11-03, etapa 6a): en producción los atiende la Netlify
- * Function (`netlify/functions/cs2-matches.mts`) con la CDN guardando 10 minutos. Acá no hay CDN: la respuesta se
+ * Los partidos de CS2 en `npm run dev` y `vite preview` (2026-11-03, etapa 6a): en producción los atiende el Worker
+ * (`worker/index.ts`) con la caché de Cloudflare guardando 10 minutos. Acá no hay CDN: la respuesta se
  * guarda 10 minutos en memoria, así recargar la página no le pide a Liquipedia cada vez.
  */
 function cs2MatchesApi(): Plugin {

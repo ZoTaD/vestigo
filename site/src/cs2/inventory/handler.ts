@@ -1,6 +1,6 @@
 /**
  * El intermediario del inventario de CS2 (2026-11-03, etapa 3): `/api/cs2/inventory?id=<SteamID64 | nombre | URL>`.
- * Lo corre la Netlify Function (`netlify/functions/cs2-inventory.mts`) y, en `npm run dev`, un middleware de Vite.
+ * Lo corre el Worker (`worker/index.ts`) y, en `npm run dev`, un middleware de Vite.
  * `fetcher` se pasa para probarlo sin red.
  *
  * - Resuelve un nombre de perfil con el XML de Steam y baja hasta 3 páginas del inventario (6.000 objetos).
