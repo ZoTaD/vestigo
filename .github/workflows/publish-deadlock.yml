@@ -406,6 +406,24 @@ jobs:
             echo "el mapa de calor tiene ${edad_h}h (< 20); esta corrida lo saltea"
           fi
 
+      # Preguntas con datos (2026-12-11): siete pedidos chicos (~5 s), una vez
+      # por día con la misma puerta por edad. **Perdona fallar**.
+      - name: build questions
+        continue-on-error: true
+        run: |
+          edad_h=$(node -e '
+            const fs = require("fs");
+            try {
+              const f = JSON.parse(fs.readFileSync("games/deadlock/data/questions.json", "utf8"));
+              console.log(Math.floor((Date.now() - Date.parse(f.generatedAt)) / 3600000));
+            } catch { console.log(9999); }
+          ')
+          if [ "$edad_h" -ge 20 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            npm run build:questions --prefix games/deadlock/pipeline
+          else
+            echo "las preguntas tienen ${edad_h}h (< 20); esta corrida las saltea"
+          fi
+
       # Qué objetos lo hacen ganar (2026-12-09): un pedido para todos los
       # héroes y uno por héroe (por minuto), ~2 min, una vez por día con la
       # misma puerta por edad. **Perdona fallar**: queda lo commiteado.
