@@ -1,0 +1,104 @@
+/*
+ * El parche y tus héroes (2026-12-11), en la pestaña Héroes del perfil.
+ * Veredicto con tinte, nunca con un filo (regla de las tarjetas).
+ */
+.dl-ph { container-type: inline-size; }
+.dl-ph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin: 0.8rem 0;
+  font-size: 0.9rem;
+}
+.dl-ph-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-dim);
+}
+.dl-ph-pick select {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg, #15110e);
+  color: var(--text);
+  font: inherit;
+}
+.dl-ph-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+@container (min-width: 44rem) {
+  .dl-ph-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.dl-ph-hero {
+  padding: 0.7rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(247, 233, 213, 0.04);
+  min-width: 0;
+}
+.dl-ph-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.dl-ph-head img { border-radius: 4px; flex: none; }
+.dl-ph-name {
+  flex: 1;
+  min-width: 0;
+  font: 700 1.05rem/1.1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.dl-ph-verdict {
+  flex: none;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(247, 233, 213, 0.08);
+}
+.dl-ph-verdict.is-buff { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
+.dl-ph-verdict.is-nerf { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--bad); }
+.dl-ph-lines {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+.dl-ph-lines li::before { content: "·"; margin-right: 0.4rem; }
+.dl-ph-lines li[data-dir="up"]::before { content: "▲"; color: var(--good); font-size: 0.7em; }
+.dl-ph-lines li[data-dir="down"]::before { content: "▼"; color: var(--bad); font-size: 0.7em; }
+.dl-ph-more { font-style: italic; }
+.dl-ph-nums {
+  margin: 0.6rem 0 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+.dl-ph-nums > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.5rem; align-items: baseline; }
+.dl-ph-nums dt { color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.dl-ph-nums dd { margin: 0; font-variant-numeric: tabular-nums; }
+.dl-ph-nums dd span { color: var(--text-dim); font-size: 0.8rem; }
+.dl-ph-nums dd b { margin-left: 0.5rem; }
+.dl-ph-nums dd b[data-tone="up"] { color: var(--good); }
+.dl-ph-nums dd b[data-tone="down"] { color: var(--bad); }
+.dl-ph-nums dd small { display: block; color: var(--text-dim); font-size: 0.78rem; }
+.dl-ph-controls a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dl-ph-controls a:hover { text-decoration: underline; }

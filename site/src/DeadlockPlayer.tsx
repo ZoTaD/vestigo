@@ -48,6 +48,7 @@ import DeadlockHeroVsBandCard from "./DeadlockHeroVsBandCard";
 import DeadlockBuildVsBandCard from "./DeadlockBuildVsBandCard";
 import { useHeroVsBand } from "./deadlockHeroVsBand";
 import DeadlockMyCountersCard from "./DeadlockMyCountersCard";
+import DeadlockPatchHeroesCard from "./DeadlockPatchHeroesCard";
 import { bandRangeOf } from "./deadlockVsBand";
 import { currentSeason, defaultSeason, inSeason, ladderSeason, seasonCounts, SEASONS, type SeasonPick } from "./deadlockSeasons";
 import DeadlockPeerCard from "./DeadlockPeerCard";
@@ -1228,6 +1229,8 @@ export default function DeadlockPlayer({
               <DeadlockHeroVsBandCard state={heroVs} band={bandaNombre} />
               {/* Tus counters (2026-12-09): contra quién te va peor y mejor a vos. */}
               {id !== null && <DeadlockMyCountersCard accountId={id} pick={temporada} />}
+              {/* El parche y tus héroes (2026-12-11): qué les cambió y cómo te fue antes y después. */}
+              <DeadlockPatchHeroesCard rows={historialTodo} route={route} navigate={navigate} />
               <DeadlockBuildVsBandCard
                 accountId={id}
                 badge={rango?.badge ?? 0}
