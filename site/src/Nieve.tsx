@@ -251,6 +251,18 @@ function Copos() {
       espera = window.setTimeout(() => (ultimoScan = -Infinity), 200);
     };
     window.addEventListener("scroll", alScroll, { passive: true });
+
+    // **PC lenta** (2026-12-11): la página la mueve el compositor al toque, pero este canvas se redibuja recién en el
+    // próximo cuadro. Si los cuadros tardan, la nieve juntada queda dibujada donde estaban las cajas y se ven rayas
+    // blancas cruzando las tarjetas. Entonces, si la máquina no llega a ~45 cuadros por segundo, la nieve juntada se
+    // esconde mientras se mueve la página (y vuelve al frenar); si no llega ni a ~20, no se junta nieve. Los copos
+    // siguen igual: caen sueltos y no tienen que coincidir con nada.
+    let msCuadro = 16;
+    let moviendo = 0; // momento (performance.now) hasta el que se considera que la página se está moviendo
+    let visible = 1; // opacidad de la nieve juntada, para que vuelva suave
+    const seMueve = () => (moviendo = performance.now() + 250);
+    const OPC_MOV = { passive: true } as const;
+    for (const ev of ["scroll", "wheel", "touchmove", "keydown"] as const) window.addEventListener(ev, seMueve, OPC_MOV);
     // Y cuando la página cambia (llegan los datos, se cambia de pestaña), al ratito.
     const cambios = new MutationObserver(alScroll);
     cambios.observe(document.querySelector(".app") ?? document.body, { childList: true, subtree: true });
@@ -274,7 +286,12 @@ function Copos() {
     const cuadro = (ahora: number) => {
       // Tope al paso: al volver a la pestaña no tienen que pegar un salto.
       const dt = Math.min(0.05, (ahora - antes) / 1000);
+      // Promedio móvil del tiempo de cada cuadro (sin contar pausas largas, como volver a la pestaña).
+      if (ahora - antes < 500) msCuadro += (ahora - antes - msCuadro) * 0.05;
       antes = ahora;
+      const lenta = msCuadro > 22;
+      const sinPilas = msCuadro > 50;
+      visible = lenta && ahora < moviendo ? 0 : Math.min(1, visible + dt * 3);
 
       if (ahora - ultimoScan > RESCAN_MS) {
         cajas = buscarCajas();
@@ -284,7 +301,7 @@ function Copos() {
       const vistas: { x0: number; x1: number; top: number; c: Capa; cortaIzq: boolean; cortaDer: boolean }[] = [];
       // Con una ventana abierta encima (el recap, por ejemplo) las cajas de abajo no se ven: no se les junta nieve.
       const tapado = !!document.querySelector("[aria-modal='true']");
-      for (const { el, tapan } of tapado ? [] : cajas) {
+      for (const { el, tapan } of tapado || sinPilas || visible === 0 ? [] : cajas) {
         if (!el.isConnected) continue;
         const r = el.getBoundingClientRect();
         if (r.top < 4 || r.top > h + MAX || r.right < 0 || r.left > w) continue;
@@ -346,7 +363,7 @@ function Copos() {
       }
 
       // Nieve juntada: se acomoda (no hay torres), se corre hacia las puntas y de ahí se cae.
-      ctx.globalAlpha = 0.95;
+      ctx.globalAlpha = 0.95 * visible;
       ctx.fillStyle = "#f3f7ff";
       for (const v of vistas) {
         const a = v.c.alto;
@@ -417,7 +434,7 @@ function Copos() {
           migas.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = 0.9;
+        ctx.globalAlpha = 0.9 * visible;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
@@ -430,6 +447,7 @@ function Copos() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", medir);
       window.removeEventListener("scroll", alScroll);
+      for (const ev of ["scroll", "wheel", "touchmove", "keydown"] as const) window.removeEventListener(ev, seMueve);
       cambios.disconnect();
       clearTimeout(espera);
     };
