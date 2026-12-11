@@ -15,10 +15,10 @@ import "./styles/nieve.css";
  * de Reyes), nunca con "reducir movimiento" del sistema, y cada visitante la
  * apaga con el copo de la barra de arriba (queda guardado en `localStorage`).
  *
- * Es un solo `<canvas>` fijo con `requestAnimationFrame`: no suma nodos ni
- * pedidos ni modifica las cajas (la nieve acumulada se dibuja en el mismo
- * canvas, sobre el borde de arriba de cada una), y se frena cuando la pestaña
- * no se ve. En el prerender no dibuja nada.
+ * Los copos son un `<canvas>` fijo con `requestAnimationFrame`. La nieve
+ * acumulada son canvas chicos (uno por caja a la vista) en una capa aparte
+ * colgada de `body`, que scrollea con la página: no modifica las cajas ni suma
+ * pedidos. Se frena cuando la pestaña no se ve; en el prerender no dibuja nada.
  */
 export const NIEVE = true;
 const DESDE = { mes: 11, dia: 1 }; // 1 de diciembre
@@ -153,6 +153,8 @@ const alfa = (c: string) => {
 interface Caja {
   el: HTMLElement;
   tapan: HTMLElement[];
+  /** Si la caja está adentro de algo fijo o `sticky`, ese algo: la nieve va en una capa adentro suyo. */
+  ancla: HTMLElement | null;
 }
 
 /**
@@ -163,6 +165,7 @@ interface Caja {
 function buscarCajas(): Caja[] {
   const vw = window.innerWidth;
   const out: HTMLElement[] = [];
+  const anclas = new Map<HTMLElement, HTMLElement | null>();
   // El contenido de la página: todo lo de `.app` menos la barra, el menú de juegos y el recap.
   const raiz = document.querySelector(".app") ?? document.body;
   const todos = raiz.querySelectorAll<HTMLElement>("div, section, article, aside, header, li, form, table");
@@ -179,9 +182,29 @@ function buscarCajas(): Caja[] {
       alfa(cs.backgroundColor) > 0.3 ||
       (parseFloat(cs.borderTopWidth) > 0 && alfa(cs.borderTopColor) > 0.25) ||
       cs.boxShadow !== "none";
-    if (fondo) out.push(el);
+    if (!fondo) continue;
+    const ancla = anclaDe(el, raiz);
+    if (ancla === "no") continue;
+    anclas.set(el, ancla);
+    out.push(el);
   }
-  return out.map((el) => ({ el, tapan: tapadores(el) }));
+  return out.map((el) => ({ el, tapan: tapadores(el), ancla: anclas.get(el) ?? null }));
+}
+
+/**
+ * ¿Con qué se mueve la caja? Casi siempre con la página (`null`). Si está
+ * adentro de algo fijo o pegajoso (`sticky`, como la columna de la derecha de
+ * la tier list), con eso: su nieve va en una capa adentro de ese elemento, así
+ * se mueven juntos. Si está adentro de algo con scroll propio, `"no"`: ahí la
+ * nieve se despegaría o quedaría recortada, y esas cajas no juntan nieve.
+ */
+function anclaDe(el: HTMLElement, raiz: Element): HTMLElement | null | "no" {
+  for (let p = el.parentElement; p && p !== raiz && p !== document.body; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX) && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) return "no";
+    if (cs.position === "fixed" || cs.position === "sticky") return p;
+  }
+  return null;
 }
 
 /**
@@ -215,11 +238,41 @@ function Copos() {
     if (!canvas || !ctx) return;
     let w = 0;
     let h = 0;
+    let dpr = 1;
     let copos: Copo[] = [];
     const migas: Miga[] = [];
     const capas = new WeakMap<HTMLElement, Capa>();
     let cajas: Caja[] = [];
     let ultimoScan = -Infinity;
+
+    // **La nieve juntada va pegada a la página** (2026-12-11). Antes se dibujaba en el canvas fijo, y al scrollear la
+    // página se mueve al toque (la mueve el compositor) pero el canvas recién en el cuadro siguiente: en una PC lenta
+    // la nieve quedaba donde estaban las cajas y cruzaba las tarjetas. Ahora cada montoncito es un canvas chico dentro
+    // de una capa `position: absolute` colgada de `body`, así el navegador lo mueve junto con la página aunque el JS
+    // llegue tarde. No se mete nada adentro de las cajas del sitio (varias recortan lo que sobresale, y React las
+    // redibuja). Los copos y las migas siguen en el canvas fijo: caen sueltos, no tienen que coincidir con nada.
+    // Las cajas dentro de algo `sticky` o fijo llevan su capa adentro de ese elemento (ver `anclaDe`): un nodo de más
+    // al final, sin estilo propio en el flujo (`position: absolute`, tamaño cero), que React no conoce ni toca.
+    const nuevaCapa = (donde: HTMLElement) => {
+      const d = document.createElement("div");
+      d.className = "nieve-pilas";
+      d.setAttribute("aria-hidden", "true");
+      donde.appendChild(d);
+      return d;
+    };
+    const capa = nuevaCapa(document.body);
+    const capasDe = new Map<HTMLElement, HTMLDivElement>();
+    const capaPara = (ancla: HTMLElement | null) => {
+      if (!ancla) return capa;
+      let d = capasDe.get(ancla);
+      if (!d || !d.isConnected) {
+        d = nuevaCapa(ancla);
+        capasDe.set(ancla, d);
+      }
+      return d;
+    };
+    const pilas = new Map<HTMLElement, { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; ancho: number; x: number; y: number; en: HTMLDivElement }>();
+    const ALTO = MAX + 3; // alto del canvas de cada montoncito
 
     const nuevo = (arriba: boolean): Copo => ({
       x: Math.random() * w,
@@ -230,7 +283,7 @@ function Copos() {
       fase: Math.random() * Math.PI * 2,
     });
     const medir = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
@@ -240,6 +293,7 @@ function Copos() {
       const cuantos = Math.round(Math.min(110, (w * h) / 16000));
       copos = copos.slice(0, cuantos);
       while (copos.length < cuantos) copos.push(nuevo(false));
+      for (const p of pilas.values()) p.ancho = -1; // se rehacen con el dpr nuevo
       ultimoScan = -Infinity;
     };
     medir();
@@ -251,18 +305,6 @@ function Copos() {
       espera = window.setTimeout(() => (ultimoScan = -Infinity), 200);
     };
     window.addEventListener("scroll", alScroll, { passive: true });
-
-    // **PC lenta** (2026-12-11): la página la mueve el compositor al toque, pero este canvas se redibuja recién en el
-    // próximo cuadro. Si los cuadros tardan, la nieve juntada queda dibujada donde estaban las cajas y se ven rayas
-    // blancas cruzando las tarjetas. Entonces, si la máquina no llega a ~45 cuadros por segundo, la nieve juntada se
-    // esconde mientras se mueve la página (y vuelve al frenar); si no llega ni a ~20, no se junta nieve. Los copos
-    // siguen igual: caen sueltos y no tienen que coincidir con nada.
-    let msCuadro = 16;
-    let moviendo = 0; // momento (performance.now) hasta el que se considera que la página se está moviendo
-    let visible = 1; // opacidad de la nieve juntada, para que vuelva suave
-    const seMueve = () => (moviendo = performance.now() + 250);
-    const OPC_MOV = { passive: true } as const;
-    for (const ev of ["scroll", "wheel", "touchmove", "keydown"] as const) window.addEventListener(ev, seMueve, OPC_MOV);
     // Y cuando la página cambia (llegan los datos, se cambia de pestaña), al ratito.
     const cambios = new MutationObserver(alScroll);
     cambios.observe(document.querySelector(".app") ?? document.body, { childList: true, subtree: true });
@@ -281,30 +323,67 @@ function Copos() {
       return c;
     };
 
+    /** El canvas del montoncito de una caja, creado la primera vez. */
+    const pilaDe = (el: HTMLElement, en: HTMLDivElement) => {
+      let p = pilas.get(el);
+      if (p && p.en !== en) {
+        p.cv.remove();
+        p = undefined;
+      }
+      if (!p) {
+        const cv: HTMLCanvasElement & { caja?: HTMLElement } = document.createElement("canvas");
+        cv.caja = el; // para las pruebas: qué caja tapa cada montoncito
+        en.appendChild(cv);
+        p = { cv, g: cv.getContext("2d")!, ancho: -1, x: NaN, y: NaN, en };
+        pilas.set(el, p);
+      }
+      return p;
+    };
+
     let raf = 0;
     let antes = performance.now();
     const cuadro = (ahora: number) => {
       // Tope al paso: al volver a la pestaña no tienen que pegar un salto.
       const dt = Math.min(0.05, (ahora - antes) / 1000);
-      // Promedio móvil del tiempo de cada cuadro (sin contar pausas largas, como volver a la pestaña).
-      if (ahora - antes < 500) msCuadro += (ahora - antes - msCuadro) * 0.05;
       antes = ahora;
-      const lenta = msCuadro > 22;
-      const sinPilas = msCuadro > 50;
-      visible = lenta && ahora < moviendo ? 0 : Math.min(1, visible + dt * 3);
 
       if (ahora - ultimoScan > RESCAN_MS) {
         cajas = buscarCajas();
         ultimoScan = ahora;
+        // Las cajas que ya no están se llevan su montoncito.
+        const siguen = new Set(cajas.map((c) => c.el));
+        for (const [el, p] of pilas) {
+          if (!siguen.has(el)) {
+            p.cv.remove();
+            pilas.delete(el);
+          }
+        }
+        const anclas = new Set(cajas.map((c) => c.ancla));
+        for (const [a, d] of capasDe) {
+          if (!anclas.has(a) || !a.isConnected) {
+            d.remove();
+            capasDe.delete(a);
+          }
+        }
       }
-      // Las cajas a la vista en este cuadro, con su capa y su borde de arriba.
-      const vistas: { x0: number; x1: number; top: number; c: Capa; cortaIzq: boolean; cortaDer: boolean }[] = [];
+      // Dónde está cada capa en la pantalla: las posiciones de los montoncitos van relativas a su capa, y esa resta no
+      // cambia al scrollear (por eso quedan quietos sobre las cajas aunque este cuadro llegue tarde).
+      const origenes = new Map<HTMLDivElement, DOMRect>();
+      const origenDe = (d: HTMLDivElement) => {
+        let o = origenes.get(d);
+        if (!o) origenes.set(d, (o = d.getBoundingClientRect()));
+        return o;
+      };
+      // Las cajas cerca de la vista (un poco más arriba y más abajo, así al scrollear rápido ya tienen nieve).
+      const vistas: { el: HTMLElement; en: HTMLDivElement; x0: number; x1: number; top: number; c: Capa; cortaIzq: boolean; cortaDer: boolean }[] = [];
       // Con una ventana abierta encima (el recap, por ejemplo) las cajas de abajo no se ven: no se les junta nieve.
       const tapado = !!document.querySelector("[aria-modal='true']");
-      for (const { el, tapan } of tapado || sinPilas || visible === 0 ? [] : cajas) {
+      capa.style.display = tapado ? "none" : "";
+      for (const d of capasDe.values()) d.style.display = tapado ? "none" : "";
+      for (const { el, tapan, ancla } of tapado ? [] : cajas) {
         if (!el.isConnected) continue;
         const r = el.getBoundingClientRect();
-        if (r.top < 4 || r.top > h + MAX || r.right < 0 || r.left > w) continue;
+        if (r.bottom < -h * 0.5 || r.top > h * 1.5 || r.right < 0 || r.left > w || r.height === 0) continue;
         let x0 = r.left;
         let x1 = r.right;
         let cortaIzq = false;
@@ -323,7 +402,9 @@ function Copos() {
         if (x1 - x0 < 40) continue;
         // La capa es de la parte libre del borde: si el corte cambia, se rehace sola (`capaDe` mira el ancho).
         const c = capaDe(el, x1 - x0);
-        vistas.push({ x0: x0 + (cortaIzq ? 0 : c.izq), x1: x1 - (cortaDer ? 0 : c.der), top: r.top, c, cortaIzq, cortaDer });
+        const en = capaPara(ancla);
+        origenDe(en);
+        vistas.push({ el, en, x0: x0 + (cortaIzq ? 0 : c.izq), x1: x1 - (cortaDer ? 0 : c.der), top: r.top, c, cortaIzq, cortaDer });
       }
       const altoEn = (v: (typeof vistas)[number], x: number) => {
         const i = Math.floor(((x - v.x0) / (v.x1 - v.x0)) * v.c.alto.length);
@@ -363,8 +444,7 @@ function Copos() {
       }
 
       // Nieve juntada: se acomoda (no hay torres), se corre hacia las puntas y de ahí se cae.
-      ctx.globalAlpha = 0.95 * visible;
-      ctx.fillStyle = "#f3f7ff";
+      const enUso = new Set<HTMLElement>();
       for (const v of vistas) {
         const a = v.c.alto;
         const n = a.length;
@@ -410,17 +490,47 @@ function Copos() {
             }
           }
         }
-        // El dibujo: una loma suave sobre el borde, que se afina en las puntas.
-        ctx.beginPath();
-        ctx.moveTo(v.x0, v.top + 1);
-        const paso = (v.x1 - v.x0) / n;
+
+        // El dibujo, en su canvas chico: una loma suave sobre el borde, que se afina en las puntas.
+        const pila = pilaDe(v.el, v.en);
+        const origen = origenDe(v.en);
+        enUso.add(v.el);
+        const ancho = v.x1 - v.x0;
+        if (Math.abs(pila.ancho - ancho) > 0.5) {
+          pila.ancho = ancho;
+          pila.cv.width = Math.ceil(ancho * dpr);
+          pila.cv.height = Math.ceil(ALTO * dpr);
+          pila.cv.style.width = `${ancho}px`;
+          pila.cv.style.height = `${ALTO}px`;
+          pila.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        const x = Math.round((v.x0 - origen.left) * dpr) / dpr;
+        const y = Math.round((v.top - ALTO + 1 - origen.top) * dpr) / dpr;
+        if (x !== pila.x || y !== pila.y) {
+          pila.x = x;
+          pila.y = y;
+          pila.cv.style.transform = `translate(${x}px, ${y}px)`;
+        }
+        pila.cv.style.display = "";
+        const g = pila.g;
+        const base = ALTO - 1; // el borde de arriba de la caja, dentro del canvas chico
+        g.clearRect(0, 0, ancho, ALTO);
+        g.globalAlpha = 0.95;
+        g.fillStyle = "#f3f7ff";
+        g.beginPath();
+        g.moveTo(0, base + 1);
+        const paso = ancho / n;
         for (let i = 0; i < n; i++) {
           const afinar = Math.min(1, v.cortaIzq ? 1 : (i + 0.5) / 2.5, v.cortaDer ? 1 : (n - i - 0.5) / 2.5);
-          ctx.lineTo(v.x0 + (i + 0.5) * paso, v.top - a[i] * afinar);
+          g.lineTo((i + 0.5) * paso, base - a[i] * afinar);
         }
-        ctx.lineTo(v.x1, v.top + 1);
-        ctx.closePath();
-        ctx.fill();
+        g.lineTo(ancho, base + 1);
+        g.closePath();
+        g.fill();
+      }
+      // Los montoncitos de cajas lejos de la vista (o tapadas) se esconden.
+      for (const [el, p] of pilas) {
+        if (!enUso.has(el) && p.cv.style.display !== "none") p.cv.style.display = "none";
       }
 
       // Migas que se caen por los costados.
@@ -434,7 +544,7 @@ function Copos() {
           migas.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = 0.9 * visible;
+        ctx.globalAlpha = 0.9;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
@@ -447,9 +557,10 @@ function Copos() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", medir);
       window.removeEventListener("scroll", alScroll);
-      for (const ev of ["scroll", "wheel", "touchmove", "keydown"] as const) window.removeEventListener(ev, seMueve);
       cambios.disconnect();
       clearTimeout(espera);
+      capa.remove();
+      for (const d of capasDe.values()) d.remove();
     };
   }, []);
 
