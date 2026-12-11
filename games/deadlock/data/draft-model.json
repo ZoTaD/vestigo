@@ -1,39 +1,39 @@
 {
- "generatedAt": "2026-12-10T03:34:11.744Z",
+ "generatedAt": "2026-12-11T15:43:20.008Z",
  "cv": 1,
  "ca": 0.5,
  "bands": {
   "phantom-above": {
-   "scale": 0.1097,
+   "scale": 0.1164,
    "matches": 3000,
-   "accuracy": 0.5697,
-   "brier": 0.2427,
+   "accuracy": 0.574,
+   "brier": 0.2416,
    "from": "2026-11-26",
-   "to": "2026-12-10"
+   "to": "2026-12-11"
   },
   "archon-oracle": {
-   "scale": 0.0975,
+   "scale": 0.1182,
    "matches": 3000,
-   "accuracy": 0.578,
-   "brier": 0.2424,
+   "accuracy": 0.5934,
+   "brier": 0.2386,
    "from": "2026-11-26",
-   "to": "2026-12-10"
+   "to": "2026-12-11"
   },
   "ritualist-emissary": {
-   "scale": 0.0963,
-   "matches": 2999,
-   "accuracy": 0.5745,
-   "brier": 0.2413,
+   "scale": 0.1016,
+   "matches": 3000,
+   "accuracy": 0.582,
+   "brier": 0.2395,
    "from": "2026-11-26",
-   "to": "2026-12-10"
+   "to": "2026-12-11"
   },
   "arcanist-below": {
-   "scale": 0.1218,
+   "scale": 0.1024,
    "matches": 3000,
-   "accuracy": 0.606,
-   "brier": 0.2337,
+   "accuracy": 0.5874,
+   "brier": 0.2376,
    "from": "2026-11-26",
-   "to": "2026-12-10"
+   "to": "2026-12-11"
   }
  }
 }
