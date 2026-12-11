@@ -491,3 +491,13 @@
 @media (max-width: 900px) {
   [data-theme="codex"][data-game="deadlock"] .dl-dmg-flow { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* El control de la partida (2026-12-11): dos listas dentro de una caja. */
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-subtitle {
+  margin: 0;
+  font: 700 0.95rem/1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-stack .dl-dmg-subtitle + .dl-dmg-list { margin-top: -0.5rem; }

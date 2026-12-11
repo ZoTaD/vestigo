@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { controlTable } from "./deadlockControl";
 import type { Lang } from "./i18n";
 import { text } from "./localized";
 import { fetchMatrix, type MatchPlayer, type MatrixRow, type ParsedMatch, type SteamAccount } from "./deadlockMatch";
@@ -54,6 +55,11 @@ const COPY = {
     ccUnit: (s: string) => `${s} s`,
     mitTitle: "Damage resisted",
     preventedTitle: "Healing denied to enemies",
+    ctrlTitle: "Crowd control of the match",
+    ctrlLead: "Seconds of crowd control on enemies, weighted by type: a stun counts in full, a silence a bit more than half, a slow a quarter.",
+    ctrlDealt: "Most applied",
+    ctrlTaken: "Most absorbed",
+    ctrlUnit: (s: string) => `${s} s`,
     matchTitle: "Biggest hitters of the match",
     matchLead: "The ten sources that did the most hero damage, all twelve players together.",
     none: "Nothing here in this match.",
@@ -83,6 +89,11 @@ const COPY = {
     ccUnit: (s: string) => `${s} s`,
     mitTitle: "Daño resistido",
     preventedTitle: "Curación negada a rivales",
+    ctrlTitle: "El control de la partida",
+    ctrlLead: "Segundos de control a rivales, pesados por tipo: un aturdimiento cuenta entero, un silencio un poco más de la mitad y una ralentización un cuarto.",
+    ctrlDealt: "Más aplicado",
+    ctrlTaken: "Más absorbido",
+    ctrlUnit: (s: string) => `${s} s`,
     matchTitle: "Lo que más pegó en la partida",
     matchLead: "Las diez fuentes que más daño a héroes hicieron, los doce jugadores juntos.",
     none: "Nada de esto en esta partida.",
@@ -323,6 +334,30 @@ export default function DeadlockMatchDamage({
     lang,
     c
   ).slice(0, 10);
+
+  const ctrl = controlTable(rows, (x) => bySlot.get(x)?.team);
+  const ctrlDealt = [...ctrl].filter((l) => l.dealt > 0).sort((a, b) => b.dealt - a.dealt).slice(0, 6);
+  const ctrlTaken = [...ctrl].filter((l) => l.absorbed > 0).sort((a, b) => b.absorbed - a.absorbed).slice(0, 6);
+  const seg = (v: number) => c.ctrlUnit(v.toLocaleString(lang, { maximumFractionDigits: 1 }));
+  const ctrlList = (ls: typeof ctrl, val: (l: (typeof ctrl)[number]) => number) => (
+    <ol className="dl-dmg-list is-ranked">
+      {ls.map((l) => {
+        const e = bySlot.get(l.slot);
+        return (
+          <BarRow
+            key={l.slot}
+            img={e ? heroImg(e.heroId) ?? null : null}
+            name={e ? heroe(e.heroId) : String(l.slot)}
+            sub={e ? nombre(e) : undefined}
+            value={val(l)}
+            max={val(ls[0])}
+            color="var(--accent)"
+            shown={seg(val(l))}
+          />
+        );
+      })}
+    </ol>
+  );
 
   const colorOf = (l: Label) => (l.kind === "item" && l.slot ? SLOT_COLOR[l.slot] ?? KIND_COLOR.item : KIND_COLOR[l.kind]);
 
@@ -566,6 +601,23 @@ export default function DeadlockMatchDamage({
             );
           })()}
         </>
+      )}
+
+      {(ctrlDealt.length > 0 || ctrlTaken.length > 0) && (
+        <div className="box dl-dmg-box">
+          <h2 className="box-title">{c.ctrlTitle}</h2>
+          <p className="detail-note">{c.ctrlLead}</p>
+          <div className="dl-dmg-flow">
+            <div className="dl-dmg-stack">
+              <h3 className="dl-dmg-subtitle">{c.ctrlDealt}</h3>
+              {ctrlList(ctrlDealt, (l) => l.dealt)}
+            </div>
+            <div className="dl-dmg-stack">
+              <h3 className="dl-dmg-subtitle">{c.ctrlTaken}</h3>
+              {ctrlList(ctrlTaken, (l) => l.absorbed)}
+            </div>
+          </div>
+        </div>
       )}
 
       <div className="box dl-dmg-box">
