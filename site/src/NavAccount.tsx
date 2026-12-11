@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useCopy } from "./i18n";
 import RouteLink from "./RouteLink";
 import { routePath, type Route } from "./route";
-import { AOE2_OCULTO } from "./gameGroups";
 
 /**
  * La cuenta de Steam, a la derecha del idioma (2026-11-04, pedido de ZoTaD).
  *
  * Sin sesión es un enlace a `/api/auth/steam`, que lleva a Steam y vuelve a la
  * misma página. Con sesión es la foto de Steam, que abre un menú con el perfil
- * de Deadlock y "Salir". El backend es el Worker de `api/` (ver
+ * de Deadlock, el Recap 2026 y "Salir". El backend es el Worker de `api/` (ver
  * `docs/plans/2026-11-04-login-steam.md`).
  *
  * **El HTML prerenderizado siempre dibuja "Entrar"**: no sabe quién mira. Por
@@ -132,20 +131,21 @@ export default function NavAccount({ route, onNavigate }: { route: Route; onNavi
           >
             {copy.deadlockProfile}
           </RouteLink>
-          {/* AoE2 (2026-11-20): el perfil se busca por el SteamID de la cuenta (`/aoe2/players/steam-<id>`). */}
-          {!AOE2_OCULTO && (
+          {/* El Recap 2026 (ZoTaD, 11/12): va acá y no en la ficha del perfil, en lugar del perfil de AoE2. */}
           <RouteLink
-            className="top-account-item"
+            className="top-account-item is-recap"
             role="menuitem"
-            to={{ ...route, view: "aoe2", a2Section: "players", detail: `steam-${account.steamId}` }}
+            to={{ ...route, view: "deadlock", dlSection: "player", detail: `${account.accountId}/recap` }}
             onNavigate={(r) => {
               setOpen(false);
               onNavigate(r);
             }}
           >
-            {copy.aoe2Profile}
+            <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 2.5v11l9-5.5z" fill="currentColor" />
+            </svg>
+            {copy.recap}
           </RouteLink>
-          )}
           <button type="button" className="top-account-item" role="menuitem" onClick={signOut}>
             {copy.signOut}
           </button>

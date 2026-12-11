@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { NieveToggle } from "./Nieve";
 import { useCopy, useLang, type Lang } from "./i18n";
 import RouteLink from "./RouteLink";
 import NavAccount from "./NavAccount";
@@ -332,6 +333,9 @@ export default function Nav({
             ))}
           </span>
         </span>
+
+        {/* Nieve de las fiestas (2026-12-11): el interruptor. Fuera de temporada no se dibuja. Ver Nieve.tsx. */}
+        <NieveToggle />
 
         <NavAccount route={route} onNavigate={onNavigate} />
       </div>

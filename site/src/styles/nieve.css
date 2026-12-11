@@ -1,0 +1,22 @@
+/* La nieve de las fiestas (Nieve.tsx). Para sacarla, ver el comentario de ese archivo. */
+.nieve {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 900;
+  pointer-events: none;
+}
+
+/* El copo de la barra de arriba: misma caja que los botones de idioma. */
+.nieve-btn {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.nieve-btn.is-on {
+  color: var(--accent-lit);
+}
+.nieve-btn:hover {
+  color: var(--text);
+}

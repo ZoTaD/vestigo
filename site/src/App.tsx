@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
+import Nieve from "./Nieve";
 import Nav from "./Nav";
 import RouteLink from "./RouteLink";
 import CookieBanner from "./CookieBanner";
@@ -351,6 +352,8 @@ export default function App({ ssrRoute }: { ssrRoute?: Route } = {}) {
   return (
     <LangContext.Provider value={{ lang: route.lang, setLang }}>
       <Shell route={route} navigate={navigate} liveMeta={liveMeta} />
+      {/* Nieve de las fiestas (2026-12-11): para sacarla, ver Nieve.tsx. */}
+      <Nieve />
     </LangContext.Provider>
   );
 }

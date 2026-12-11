@@ -41,6 +41,9 @@ export const PAGES = [
   "/en/deadlock/ladder/stats",
   "/en/deadlock/ladder/check",
   "/en/deadlock/live",
+  // Recap 2026 (2026-12-10): la historia a pantalla completa sobre el perfil, con una cuenta real
+  // de ~350 partidas en el año. Pide a deadlock-api, así que mide también lo que la API tarde.
+  "/es/deadlock/player/107253473/recap",
   // Récords (2026-11-18): el mundo y un héroe.
   "/en/deadlock/heroes/records",
   // Dúos de línea (2026-11-25): todos y los de un héroe.

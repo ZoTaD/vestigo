@@ -515,6 +515,8 @@
   cursor: pointer;
 }
 .top-account-item:hover, .top-account-item:focus-visible { background: rgba(var(--accent-rgb), 0.14); }
+/* El Recap 2026 (2026-12-11): el único ítem con color, para que se vea entre los demás. */
+.top-account-item.is-recap { gap: 8px; color: #e8a33a; font-weight: 700; }
 [data-game="valheim"] .top-account-menu { background: #1a120b; }
 /* Las dos cajas oscuras de la barra (resultados del buscador y menú de la cuenta) llevan su propia tinta clara: la
    portada usa el tema claro y su --text es casi negro, así que el nombre de la cuenta quedaba negro sobre negro
