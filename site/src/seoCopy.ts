@@ -174,6 +174,12 @@ const EN = {
         title: () => "Deadlock Live Matches — High-Level Games Right Now | Vestigo",
         description: () => "Watch what's being played in Deadlock right now: the top live matches, every hero, the soul lead and the match ID to spectate in game.",
       },
+      questions: {
+        title: () => "Deadlock Questions Answered with Data — Heroes, Ranks and Games | Vestigo",
+        description: () =>
+          "How many games it takes to learn a hero, which heroes win long games, which get better at high rank " +
+          "and how games change by rank: answered with ranked Deadlock matches, updated daily.",
+      },
       comebacks: {
         title: () => "Deadlock Comebacks — What a Soul Lead Is Worth | Vestigo",
         description: () =>
@@ -439,6 +445,12 @@ const ES: typeof EN = {
       live: {
         title: () => "Partidas en vivo de Deadlock — las de mayor nivel ahora | Vestigo",
         description: () => "Qué se está jugando en Deadlock ahora: las mejores partidas en vivo, cada héroe, la ventaja de almas y el ID para espectarla desde el juego.",
+      },
+      questions: {
+        title: () => "Preguntas de Deadlock contestadas con datos: héroes, rangos y partidas | Vestigo",
+        description: () =>
+          "Cuántas partidas lleva aprender un héroe, qué héroes ganan las partidas largas, cuáles mejoran en rangos altos " +
+          "y cómo cambian las partidas según el rango: con partidas clasificatorias de Deadlock, al día.",
       },
       comebacks: {
         title: () => "Remontadas en Deadlock — cuánto vale una ventaja de almas | Vestigo",

@@ -22,6 +22,7 @@
     "build:item-value": "node node_modules/tsx/dist/cli.mjs src/itemValue.ts",
     "build:kill-map": "node node_modules/tsx/dist/cli.mjs src/killMap.ts",
     "build:item-wpa": "node node_modules/tsx/dist/cli.mjs src/itemWpa.ts",
+    "build:questions": "node node_modules/tsx/dist/cli.mjs src/questions.ts",
     "build:map-heat": "node node_modules/tsx/dist/cli.mjs src/mapHeat.ts",
     "build:soul-curves": "node node_modules/tsx/dist/cli.mjs src/soulCurves.ts",
     "build:ability-tree": "node node_modules/tsx/dist/cli.mjs src/abilityTree.ts",
