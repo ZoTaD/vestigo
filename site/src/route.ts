@@ -259,7 +259,6 @@ export const DEADLOCK_SECTIONS: DeadlockSection[] = [
   "ranks",
   "ladder",
   "live",
-  "comebacks",
   "questions",
   "map",
   "patches",
@@ -273,7 +272,8 @@ export const DEADLOCK_SECTIONS: DeadlockSection[] = [
  * una pestaña que no se puede apretar sin haber buscado antes no es una pestaña.
  * Por eso la lista de parseo y la de dibujo son dos.
  */
-export const DEADLOCK_ROUTES: DeadlockSection[] = [...DEADLOCK_SECTIONS, "match", "street-brawl", "dle", "builder"];
+// Remontadas (2026-12-11) salió de la barra para que entre Jugador: vive dentro de Preguntas, con su dirección de siempre.
+export const DEADLOCK_ROUTES: DeadlockSection[] = [...DEADLOCK_SECTIONS, "comebacks", "match", "street-brawl", "dle", "builder"];
 /**
  * La tier list de Street Brawl (2026-09-24) tiene dirección propia
  * (`/deadlock/street-brawl`) pero no pestaña: es la misma pestaña Tier list en
@@ -289,7 +289,7 @@ export const DEADLOCK_ROUTES: DeadlockSection[] = [...DEADLOCK_SECTIONS, "match"
  * El Armador (`/deadlock/builder`) dejó de ser pestaña el 2026-11-15: la pestaña es Builds (la biblioteca), y el editor
  * se abre desde ahí. La dirección sigue igual, con sus links compartidos (`?b=…&g=…&a=…`).
  */
-export const DEADLOCK_PAGES: DeadlockSection[] = [...DEADLOCK_SECTIONS, "street-brawl", "dle", "builder"];
+export const DEADLOCK_PAGES: DeadlockSection[] = [...DEADLOCK_SECTIONS, "comebacks", "street-brawl", "dle", "builder"];
 /** En el orden en que se dibujan las pestañas de PoE2. */
 export const POE2_SECTIONS: Poe2Section[] = ["economy", "encyclopedia", "patches", "tree", "regex"];
 /**
