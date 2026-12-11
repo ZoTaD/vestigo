@@ -221,8 +221,8 @@ const EN = {
             : dlSection === "patches"
               ? `Deadlock ${name}: Every Nerf, Buff and Change | Vestigo News`
               : dlSection === "heroes"
-                ? `${name} Deadlock Guide: Counters, Abilities and Stats | Vestigo`
-                : `${name} Build – Deadlock Best Items, Abilities and Win Rate | Vestigo`,
+                ? `${name} Counters & Guide – Deadlock Matchups, Abilities and Stats | Vestigo`
+                : `${name} Build (${monthYear("en")}) – Best Deadlock ${name} Items and Win Rate | Vestigo`,
         description: (name: string, dlSection: string) =>
           dlSection === "patches"
             ? `Every hero and item change in Deadlock's ${name}, ability by ability and marked as ` +
@@ -269,7 +269,7 @@ const EN = {
         },
       } as Record<string, { title: string; description: string }>,
       buildsHero: (hero: string) => ({
-        title: `${hero} Builds – Best Deadlock ${hero} Builds by Win Rate | Vestigo`,
+        title: `${hero} Build Codes – Top Community ${hero} Builds for Deadlock | Vestigo`,
         description:
           `The most played ${hero} builds in Deadlock this month, with their real win rate, matches and items. ` +
           "Copy the build ID and paste it in the game.",
@@ -478,8 +478,8 @@ const ES: typeof EN = {
             : dlSection === "patches"
               ? `Deadlock ${name}: todos los nerfs, buffs y cambios | Vestigo News`
               : dlSection === "heroes"
-                ? `${name} en Deadlock: guía, counters, habilidades y atributos | Vestigo`
-                : `Build de ${name} – Deadlock: mejores objetos, habilidades y winrate | Vestigo`,
+                ? `Counters y guía de ${name} – Deadlock: enfrentamientos, habilidades y atributos | Vestigo`
+                : `Build de ${name} (${monthYear("es")}) – Deadlock: mejores objetos y winrate | Vestigo`,
         description: (name: string, dlSection: string) =>
           dlSection === "patches"
             ? `Todos los cambios de héroes y objetos del ${name} de Deadlock, habilidad por habilidad ` +
@@ -522,7 +522,7 @@ const ES: typeof EN = {
         },
       } as Record<string, { title: string; description: string }>,
       buildsHero: (hero: string) => ({
-        title: `Builds de ${hero} – las mejores de Deadlock por % de victoria | Vestigo`,
+        title: `Códigos de builds de ${hero} – las mejores de la comunidad en Deadlock | Vestigo`,
         description:
           `Las builds de ${hero} más jugadas de Deadlock este mes, con su % de victoria real, partidas y objetos. ` +
           "Copiá el ID y pegalo en el juego.",

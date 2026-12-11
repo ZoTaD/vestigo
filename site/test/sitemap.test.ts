@@ -1,3 +1,4 @@
+import { isIndexable } from "../src/indexPolicy";
 import { describe, it, expect } from "vitest";
 import dlCatalogJson from "@deadlock/catalog.json";
 import dlHeroesJson from "@deadlock/heroes.json";
@@ -181,7 +182,8 @@ describe("sitemapLastmod", () => {
     expect(index).toContain("<lastmod>2026-09-26</lastmod>");
     // Entre los cuatro están todas las páginas, y ninguna en dos.
     const locs = SITEMAP_GROUPS.flatMap((g) => sitemapXml(conFechas, g).match(/<loc>[^<]+/g) ?? []);
-    expect(locs.length).toBe(sitemapPaths(conFechas).filter((p) => !isHiddenPath(p)).length);
+    // Las que `indexPolicy` deja fuera del índice (builds sueltas, fichas finas) tampoco van (2026-12-09).
+    expect(locs.length).toBe(sitemapPaths(conFechas).filter((p) => !isHiddenPath(p) && isIndexable(p)).length);
     expect(sitemapXml(conFechas, "valheim")).not.toContain("/deadlock");
     // `main` son las páginas principales de todos los juegos (2026-10-11); el de cada juego, sus fichas y ediciones.
     const main = sitemapXml(conFechas, "main");

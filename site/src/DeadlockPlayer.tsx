@@ -66,6 +66,8 @@ import DeadlockTraits from "./DeadlockTraitList";
 
 /** El impacto partida a partida: en su pedazo, porque trae el cálculo de la Repetición. */
 const DeadlockImpactHistory = lazy(() => import("./DeadlockImpactHistory"));
+/** El Recap 2026: su propio chunk, se baja recién al abrirlo. */
+const DeadlockYearRecap = lazy(() => import("./DeadlockYearRecap"));
 import { profileTraits } from "./deadlockTraits";
 import { useVsBand } from "./deadlockVsBand";
 import { flagUrl } from "./flags";
@@ -804,6 +806,13 @@ export default function DeadlockPlayer({
     detail: t === "overview" ? String(id) : `${id}/${t}`,
   });
   const irA = (t: ProfileTab) => navigate(tabRoute(t));
+  /**
+   * El Recap 2026 (ZoTaD, 10/12): una dirección propia (…/player/<id>/recap)
+   * que abre la historia a pantalla completa encima del perfil. No es una
+   * pestaña más: debajo sigue el resumen, y cerrarla vuelve ahí. Se entra
+   * desde el menú de la cuenta (NavAccount) o con el link directo.
+   */
+  const verRecap = tab === "recap";
 
   /**
    * Los logros. Salen de lo que el perfil ya bajó, más el archivo de récords
@@ -948,6 +957,7 @@ export default function DeadlockPlayer({
                     }}
                   />
                 )}
+
               </div>
             )}
             <BestAchievements earned={logros.todos} onOpen={() => irA("achievements")} />
@@ -981,6 +991,18 @@ export default function DeadlockPlayer({
                 {/* Rendimiento se mide siempre en clasificatorias: el modo no le cambia nada. */}
                 {pestana !== "performance" && <DeadlockScopePicker scope={modo} counts={conteos} onChange={cambiarModo} />}
               </div>
+          )}
+
+          {verRecap && id != null && (
+            <Suspense fallback={null}>
+              <DeadlockYearRecap
+                accountId={id}
+                name={cuenta?.name ?? String(id)}
+                badge={rango?.badge ?? 0}
+                rows={historialTodo}
+                onClose={() => irA("overview")}
+              />
+            </Suspense>
           )}
 
           {pestana === "overview" && recap && <DeadlockSeasonRecap recap={recap} player={cuenta?.name ?? String(id)} />}

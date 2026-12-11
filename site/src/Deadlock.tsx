@@ -1,6 +1,7 @@
 import DeadlockHeroFaq from "./DeadlockHeroFaq";
 import { useState, type CSSProperties } from "react";
 import RouteLink from "./RouteLink";
+import DeadlockHeroLinks from "./DeadlockHeroLinks";
 import type { Route } from "./route";
 import SectionHead from "./SectionHead";
 import { useLocale, useLang } from "./i18n";
@@ -352,6 +353,7 @@ function HeroPage({
       />
 
       <div className="page">
+        <DeadlockHeroLinks route={route} navigate={navigate} slug={heroSlugs.toSlug.get(String(hero.heroId))} name={hero.name} current="build" />
         <header className="box dl-hero-head">
           {/* La foto de su carta sobre su arte, con la cara de ánimo de su letra,
               como en la tier list. Sin carta, el ícono de siempre. */}

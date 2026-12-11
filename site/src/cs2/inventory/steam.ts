@@ -1,7 +1,7 @@
 /**
- * Leer inventarios de CS2 de Steam (2026-11-03, etapa 3). Puro y sin red: lo usan el intermediario de Netlify
- * (`netlify/functions/cs2-inventory.mts`), el middleware de `npm run dev` y la página cuando el jugador pega el
- * inventario a mano. No importa nada del sitio, así la función de Netlify sale chica.
+ * Leer inventarios de CS2 de Steam (2026-11-03, etapa 3). Puro y sin red: lo usan el intermediario del Worker
+ * (`worker/index.ts`), el middleware de `npm run dev` y la página cuando el jugador pega el
+ * inventario a mano. No importa nada del sitio, así el intermediario sale chico.
  *
  * Steam: `https://steamcommunity.com/inventory/<steamid64>/730/2?l=english&count=2000` (público sin sesión; 403 si es
  * privado; paginado con `more_items` y `last_assetid`). Un nombre de perfil se resuelve con `/id/<nombre>?xml=1`.

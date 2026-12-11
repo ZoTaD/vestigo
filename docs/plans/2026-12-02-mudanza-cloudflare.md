@@ -40,4 +40,6 @@ repo.
 4. **www**: CNAME `www` → `vestigo.gg` con la nube naranja y una Redirect Rule `www.vestigo.gg/*` →
    `https://vestigo.gg/${1}` (301).
 5. Probar login con Steam, Deadlockdle, una partida de AoE2 y el ranking de CoH. Después, sacar el paso de Netlify de
-   `deploy.yml` y `site/netlify/functions`, y dar de baja el sitio en Netlify.
+   `deploy.yml` y `site/netlify/functions`, y dar de baja el sitio en Netlify. **Hecho el 2026-12-11** (paso y
+   funciones fuera; el paso de Netlify llegó a colgar un deploy 30 min). Falta dar de baja el sitio en Netlify y
+   borrar los secretos `NETLIFY_AUTH_TOKEN` y `NETLIFY_SITE_ID` del repo.

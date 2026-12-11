@@ -1,5 +1,6 @@
 import type { RustPage } from "./rust/sitemapPages";
 import { DLE_RANKING_OPEN } from "./dle/modes";
+import { isIndexable } from "./indexPolicy";
 import { AOE2_OCULTO } from "./gameGroups";
 import { LANGS, DEADLOCK_PAGES, D2R_SECTIONS, POE2_SECTIONS, PZ_DETAIL_SECTIONS, PZ_DETAILS_PENDING, PZ_PUBLISHED,PZ_SEGMENT, RUST_PUBLISHED, RUST_SEGMENT, STARDEW_DETAIL_SECTIONS, STARDEW_PUBLISHED, STARDEW_SEGMENT, WF_DETAIL_SECTIONS, WF_PUBLISHED, WF_SEGMENT, CS2_SEGMENT, CS2_SECTIONS, CS2_DETAIL_SECTIONS, COH3_SEGMENT, COH3_SECTIONS, cohTabs, AOE2_SEGMENT, AOE2_SECTIONS, TERRARIA_PUBLISHED, TERRARIA_SEGMENT, SITE_ORIGIN, VALHEIM_TABS, CALC_TOOLS, parseRoute, routePath, slugify, type D2rTab, type PzTab, type ValheimTab } from "./route";
 
@@ -689,7 +690,7 @@ export function redirectsFile(data: SitemapData): string {
  * competing with each other.
  */
 export function sitemapXml(data: SitemapData, group?: SitemapGroup): string {
-  const paths = sitemapPaths(data).filter((p) => !isHiddenPath(p) && (!group || sitemapGroup(p) === group));
+  const paths = sitemapPaths(data).filter((p) => !isHiddenPath(p) && isIndexable(p) && (!group || sitemapGroup(p) === group));
   // Group by the page, so both languages of one page list each other. La página
   // es la dirección en inglés de su ruta, no la dirección sin el idioma: desde el
   // 2026-09-30 Diablo II en español lleva otras palabras (`/es/d2r/unicos/…` es
@@ -742,7 +743,7 @@ export function sitemapFile(group: SitemapGroup): string {
  * sirviendo.
  */
 export function sitemapIndexXml(data: SitemapData): string {
-  const paths = sitemapPaths(data).filter((p) => !isHiddenPath(p));
+  const paths = sitemapPaths(data).filter((p) => !isHiddenPath(p) && isIndexable(p));
   const entries = SITEMAP_GROUPS.filter((g) => paths.some((p) => sitemapGroup(p) === g))
     .map((g) => {
       const lastmod = newest(paths.filter((p) => sitemapGroup(p) === g).map((p) => sitemapLastmod(p, data)));

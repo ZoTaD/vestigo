@@ -292,6 +292,12 @@ export interface HistoryRow {
    * de una partida normal.
    */
   gameMode: number;
+  /** El equipo del jugador (0 o 1). El Recap lo usa para leer el marcador de la pelea callejera. */
+  team?: number;
+  /** Rondas ganadas por cada equipo en la pelea callejera; `undefined` en los otros modos. */
+  brawlScore?: [number, number];
+  /** Si abandonó la partida. */
+  abandoned?: boolean;
 }
 
 interface RawHistory {
@@ -310,6 +316,9 @@ interface RawHistory {
   ranked_display_badge?: number;
   last_hits?: number;
   denies?: number;
+  brawl_score_team0?: number | null;
+  brawl_score_team1?: number | null;
+  abandoned_time_s?: number | null;
 }
 
 /**
@@ -346,6 +355,9 @@ export async function fetchHistory(accountId: number, limit = Infinity): Promise
       denies: r.denies ?? 0,
       mode: r.match_mode,
       gameMode: r.game_mode,
+      team: r.player_team,
+      brawlScore: r.brawl_score_team0 != null && r.brawl_score_team1 != null ? [r.brawl_score_team0, r.brawl_score_team1] : undefined,
+      abandoned: (r.abandoned_time_s ?? 0) > 0,
     }));
 }
 
@@ -770,7 +782,8 @@ export function parseMatch(raw: RawMatch): ParsedMatch {
     level: p.level ?? 0,
     damage: last(p.stats, "player_damage"),
     boss: last(p.stats, "boss_damage"),
-    healing: last(p.stats, "player_healing") + last(p.stats, "teammate_healing"),
+    // player_healing ya incluye lo que cura a los compañeros (teammate_healing): sumarlos lo contaba dos veces.
+    healing: last(p.stats, "player_healing"),
     abilityPoints: p.ability_points ?? 0,
     lane: p.assigned_lane ?? 0,
     purchases: (p.items ?? [])

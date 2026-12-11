@@ -1,0 +1,40 @@
+/* La nieve de las fiestas (Nieve.tsx). Para sacarla, ver el comentario de ese archivo. */
+.nieve {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 900;
+  pointer-events: none;
+}
+
+/* La nieve juntada sobre las cajas: una capa que scrollea con la página (no fija), con un canvas chico por caja.
+   Abajo de la barra (60), sus menús (70) y las ventanas; arriba del contenido. */
+.nieve-pilas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.nieve-pilas canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* El copo de la barra de arriba: misma caja que los botones de idioma. */
+.nieve-btn {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.nieve-btn.is-on {
+  color: var(--accent-lit);
+}
+.nieve-btn:hover {
+  color: var(--text);
+}

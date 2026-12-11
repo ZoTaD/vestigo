@@ -110,12 +110,15 @@ describe("las fichas de Project Zomboid en el sitemap y el <head>", () => {
     expect(paths).toContain("/en/project-zomboid/items/crowbar");
     expect(paths).toContain("/es/project-zomboid/objetos/palanca");
     const xml = sitemapXml(withIndex, "zomboid");
-    expect(xml).toContain("<loc>https://vestigo.gg/en/project-zomboid/items/crowbar</loc>");
-    expect(xml).toContain("<loc>https://vestigo.gg/es/project-zomboid/objetos/palanca</loc>");
-    expect(sitemapXml(withIndex, "main")).not.toContain("/items/crowbar");
-    // Las dos versiones de la palanca se nombran entre sí: son la misma página en dos idiomas.
-    const palanca = xml.split("</url>").find((u) => u.includes("<loc>https://vestigo.gg/es/project-zomboid/objetos/palanca</loc>"))!;
-    expect(palanca).toContain('hreflang="en" href="https://vestigo.gg/en/project-zomboid/items/crowbar"');
+    // Objetos y recetas se prerenderizan pero no van al sitemap (`indexPolicy`, 2026-12-09); los rasgos sí.
+    expect(xml).not.toContain("/items/crowbar");
+    expect(xml).not.toContain("/objetos/palanca");
+    expect(xml).toContain("<loc>https://vestigo.gg/en/project-zomboid/traits/adrenaline-junkie</loc>");
+    expect(xml).toContain("<loc>https://vestigo.gg/es/project-zomboid/rasgos/adicto-a-la-adrenalina</loc>");
+    expect(sitemapXml(withIndex, "main")).not.toContain("/traits/adrenaline-junkie");
+    // Las dos versiones del rasgo se nombran entre sí: son la misma página en dos idiomas.
+    const rasgo = xml.split("</url>").find((u) => u.includes("<loc>https://vestigo.gg/es/project-zomboid/rasgos/adicto-a-la-adrenalina</loc>"))!;
+    expect(rasgo).toContain('hreflang="en" href="https://vestigo.gg/en/project-zomboid/traits/adrenaline-junkie"');
     expect(sitemapLastmod("/es/project-zomboid/objetos/palanca", withIndex)).toBe(pzMeta.extractedAt.slice(0, 10));
   });
 

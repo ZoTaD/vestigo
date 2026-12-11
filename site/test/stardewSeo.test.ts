@@ -78,7 +78,9 @@ describe("Stardew Valley en el sitemap", () => {
   it("las fichas van en el grupo stardew y las páginas principales en main, con la fecha de los datos", () => {
     expect(SITEMAP_GROUPS).toContain("stardew");
     expect(sitemapXml(data, "main")).toContain("<loc>https://vestigo.gg/es/stardew-valley/aldeanos</loc>");
-    expect(sitemapXml(data, "stardew")).toContain("<loc>https://vestigo.gg/en/stardew-valley/items/melon</loc>");
+    expect(sitemapXml(data, "stardew")).toContain("<loc>https://vestigo.gg/en/stardew-valley/villagers/abigail</loc>");
+    // Las fichas de objetos se prerenderizan pero no van al sitemap (`indexPolicy`, 2026-12-09).
+    expect(sitemapXml(data, "stardew")).not.toContain("/items/melon");
     expect(sitemapXml(data, "stardew")).not.toContain("<loc>https://vestigo.gg/en/stardew-valley</loc>");
     expect(sitemapLastmod("/en/stardew-valley/items/melon", data)).toBe(sdMeta.generatedAt.slice(0, 10));
     expect(sitemapLastmod("/es/stardew-valley", data)).toBe(sdMeta.generatedAt.slice(0, 10));
