@@ -1,0 +1,101 @@
+/*
+ * Qué se compra en cada etapa (2026-12-09), en la ficha del héroe. Cuatro
+ * columnas en tinta; lo elegido con tinte de acento, nunca con un filo.
+ */
+.dl-flow {
+  margin-top: 1.6rem;
+}
+
+.dl-flow-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+.dl-flow-col {
+  padding: 0.6rem;
+  border-radius: 8px;
+  background: rgba(247, 233, 213, 0.04);
+}
+.dl-flow-col header {
+  display: grid;
+  gap: 0.1rem;
+  margin-bottom: 0.5rem;
+}
+.dl-flow-col h4 {
+  margin: 0;
+  font: 700 1rem/1.1 var(--font-display);
+  letter-spacing: 0.03em;
+}
+.dl-flow-col header span {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.dl-flow-col ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.dl-flow-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dl-flow-item:hover {
+  background: rgba(247, 233, 213, 0.07);
+}
+.dl-flow-item[aria-pressed="true"] {
+  background: rgba(221, 102, 56, 0.22);
+}
+.dl-flow-col[data-next] .dl-flow-item:not([data-dim]) {
+  background: rgba(221, 102, 56, 0.12);
+}
+.dl-flow-item[data-dim] {
+  opacity: 0.35;
+}
+.dl-flow-name {
+  display: grid;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.dl-flow-name span {
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+.dl-flow-d {
+  font: 700 0.9rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+.dl-flow-d[data-dir="up"] {
+  color: var(--good);
+}
+.dl-flow-d[data-dir="down"] {
+  color: var(--bad);
+}
+
+@media (max-width: 900px) {
+  .dl-flow-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .dl-flow-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

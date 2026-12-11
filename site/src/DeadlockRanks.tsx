@@ -14,8 +14,18 @@ import {
   leansTo,
   showsCalibrationNotice,
   useRanks,
+  useSeasonPlayers,
+  withSeasonPlayers,
   type RankView,
 } from "./deadlockRanksData";
+import { SEASONS, currentSeason } from "./deadlockSeasons";
+
+/** Temporada de la vista por jugador: una de `SEASONS` o "desde el reset" (el archivo). */
+type SeasonView = number | "all";
+const SEASON_COPY = {
+  en: { label: "Season", season: (n: number) => `Season ${n}`, all: "Since the reset", failed: "Couldn't load that season; showing every season." },
+  es: { label: "Temporada", season: (n: number) => `Temporada ${n}`, all: "Desde el reset", failed: "No se pudo cargar esa temporada; se muestran todas." },
+};
 
 /**
  * La escalera de rangos de Deadlock.
@@ -52,14 +62,20 @@ export default function DeadlockRanks() {
   const copy = useCopy();
   const { lang } = useLang();
   const locale = useLocale();
-  const file = useRanks();
+  const archivo = useRanks();
   const [view, setView] = useState<RankView>("players");
+  const [temporada, setTemporada] = useState<SeasonView>(() => currentSeason().id);
+  const sc = SEASON_COPY[lang === "es" ? "es" : "en"];
+  const elegida = view === "players" && temporada !== "all" ? SEASONS.find((x) => x.id === temporada) ?? null : null;
+  const delTramo = useSeasonPlayers(elegida);
+  const file = archivo && delTramo instanceof Map ? withSeasonPlayers(archivo, delTramo) : archivo;
   /** El rango del visitante (badge = rango×10 + subrango), si lo eligió. */
   const [mine, setMine] = useState<number | null>(null);
 
   const n = (v: number) => v.toLocaleString(locale);
 
   if (!file) return <main className="deadlock" aria-busy="true" />;
+  const cargando = elegida != null && delTramo === null;
 
   const hist = histogram(file, view, lang);
   const dias = dayRows(file, view, lang);
@@ -75,22 +91,38 @@ export default function DeadlockRanks() {
         accent={t.titleBreak}
         lead={t.lead}
         controls={
-          <div className="seg" role="group" aria-label={t.view.players}>
-            {(["players", "matches"] as RankView[]).map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={view === id}
-                onClick={() => setView(id)}
-              >
-                {t.view[id]}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="seg" role="group" aria-label={t.view.players}>
+              {(["players", "matches"] as RankView[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={view === id}
+                  onClick={() => setView(id)}
+                >
+                  {t.view[id]}
+                </button>
+              ))}
+            </div>
+            {view === "players" && (
+              <div className="seg" role="group" aria-label={sc.label}>
+                {[...SEASONS.filter((x) => x.start * 1000 <= Date.now())].reverse().map((x) => (
+                  <button key={x.id} type="button" aria-pressed={temporada === x.id} onClick={() => setTemporada(x.id)}>
+                    {sc.season(x.id)}
+                  </button>
+                ))}
+                <button type="button" aria-pressed={temporada === "all"} onClick={() => setTemporada("all")}>
+                  {sc.all}
+                </button>
+              </div>
+            )}
+          </>
         }
         meta={
           <span>
-            {file.from} → {file.to}
+            {elegida && delTramo instanceof Map
+              ? `${new Date(elegida.start * 1000).toISOString().slice(0, 10)} → ${file.to}`
+              : `${file.from} → ${file.to}`}
           </span>
         }
       />
@@ -101,7 +133,8 @@ export default function DeadlockRanks() {
        * porcentaje sale de los mismos `bins` que dibujan el histograma: cuántos
        * jugadores clasificados hay por debajo del rango elegido.
        */}
-      <div className="page dl-ranks">
+      <div className="page dl-ranks" aria-busy={cargando || undefined}>
+      {elegida && delTramo === "failed" && <p className="dl-notice">{sc.failed}</p>}
       <section className="box dl-mine">
         <div className="box-head">
           <h2 className="box-title">{t.mine.title}</h2>

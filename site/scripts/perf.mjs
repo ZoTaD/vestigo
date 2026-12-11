@@ -41,6 +41,13 @@ export const PAGES = [
   "/en/deadlock/ladder/stats",
   "/en/deadlock/ladder/check",
   "/en/deadlock/live",
+  // Preguntas con datos, rangos por temporada y el perfil con las tarjetas nuevas (2026-12-11).
+  "/en/deadlock/questions",
+  "/en/deadlock/questions/which-heroes-win-long-games",
+  "/es/deadlock/questions/how-many-games-to-master-a-hero",
+  "/en/deadlock/ranks",
+  "/en/deadlock/player/1871021649/heroes",
+  "/en/deadlock/match/151956648/damage",
   // Recap 2026 (2026-12-10): la historia a pantalla completa sobre el perfil, con una cuenta real
   // de ~350 partidas en el año. Pide a deadlock-api, así que mide también lo que la API tarde.
   "/es/deadlock/player/107253473/recap",

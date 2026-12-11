@@ -1,0 +1,161 @@
+/*
+ * Árbol de habilidades (2026-12-09), en la ficha del héroe. Misma caja que
+ * "Qué subir primero"; lo elegido con el tinte de acento, nunca con un filo.
+ */
+.dl-at {
+  padding: 1.25rem;
+  margin-top: 1rem;
+}
+
+.dl-at-sub {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.dl-at-max {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.dl-at-max li {
+  display: grid;
+  grid-template-columns: 32px minmax(7rem, 12rem) minmax(4rem, 1fr) 3rem 4.2rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+}
+.dl-at-max li[data-best] {
+  background: rgba(221, 102, 56, 0.14);
+}
+.dl-at-name {
+  font-weight: 600;
+}
+.dl-at-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(247, 233, 213, 0.08);
+  overflow: hidden;
+}
+.dl-at-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent, #dd6638);
+}
+.dl-at-share,
+.dl-at-wr {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dl-at-wr {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.dl-at-pathhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.dl-at-pathhead .dl-at-sub {
+  margin: 0;
+}
+.dl-at-reset {
+  flex: none;
+  white-space: nowrap;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dl-at-steps {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.dl-at-steps li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+.dl-at-n {
+  font: 700 1rem/1 var(--font-display);
+  color: var(--text-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dl-at-steps li[data-choice] .dl-at-n {
+  color: var(--accent-lit, #f59a6c);
+}
+.dl-at-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.dl-at-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.35rem;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(247, 233, 213, 0.05);
+  color: var(--text-dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dl-at-opt:hover {
+  background: rgba(247, 233, 213, 0.1);
+}
+.dl-at-opt[aria-pressed="true"] {
+  background: rgba(221, 102, 56, 0.2);
+  color: var(--text);
+}
+.dl-at-opt-text {
+  display: grid;
+  line-height: 1.2;
+}
+.dl-at-opt-text b {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.dl-at-opt-text span {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.dl-at-opt[data-best] .dl-at-opt-text span {
+  color: var(--good);
+}
+
+@media (max-width: 560px) {
+  .dl-at {
+    padding: 1rem;
+  }
+  .dl-at-max li {
+    grid-template-columns: 28px minmax(0, 1fr) 2.8rem 3.8rem;
+  }
+  .dl-at-max .dl-at-bar {
+    display: none;
+  }
+}
+.dl-at .detail-note {
+  margin: 0.35rem 0 0;
+}

@@ -1,3 +1,4 @@
+import { QUESTION_SLUGS } from "./deadlockQuestionSlugs";
 import type { RustPage } from "./rust/sitemapPages";
 import { DLE_RANKING_OPEN } from "./dle/modes";
 import { isIndexable } from "./indexPolicy";
@@ -493,6 +494,10 @@ export function sitemapPaths(data: SitemapData): string[] {
     // indexadas la primera semana, no cuentan.
     for (const e of data.dlNews ?? []) {
       paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "patches", detail: e.slug }));
+    }
+    // Preguntas con datos (2026-12-11): una página por pregunta.
+    for (const detail of QUESTION_SLUGS) {
+      paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "questions", detail }));
     }
     // Los otros modos del Deadlockdle y su ranking (2026-11-04); `/deadlock/dle` es Heroes.
     for (const detail of DLE_RANKING_OPEN ? ["items", "abilities", "ranking"] : ["items", "abilities"]) {

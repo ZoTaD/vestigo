@@ -131,6 +131,20 @@ const EN = {
         spiritTip: (x: string) => `The game scales this number by ${x} for every point of spirit power.`,
         upgrades: "Upgrades",
         noVideo: "The game has no clip for this ability",
+        tree: {
+          title: "Ability tree",
+          kicker: "Every rank · 30 days",
+          maxTitle: "Which ability they max first",
+          pathTitle: "Point by point",
+          pathLead:
+            "What players actually do with each point, and how it goes. Tap another option to see where that path leads; it then follows what most players do.",
+          reset: "Back to the most played",
+          unlock: (a: string) => `Unlock ${a}`,
+          upgrade: (a: string, n: number) => `${a} upgrade ${n}`,
+          wins: (wr: string) => `wins ${wr}`,
+          note:
+            "Compare win rates only within the same point: further down more players win simply because getting that many points means you were ahead. The highlighted option wins at least 1 point more than the next one with 5,000+ matches.",
+        },
         order: "What to level first",
         orderLead: (n: string) => `The most common path in its most played build · ${n} matches`,
         orderSteps: "Point 1 → 15",
@@ -194,6 +208,46 @@ const EN = {
         by: (name: string) => `by ${name}`,
         stats: (players: number, of: number, n: string, wr: string) => `${players} of the top ${of} · ${n} matches · ${wr} won`,
         open: "Open in Build maker",
+      },
+      flow: {
+        title: "What gets bought, stage by stage",
+        lead: (hero: string) =>
+          `The items ${hero} players buy in each stage of the match. The number is how much more or less it wins than that stage's usual, adjusted for souls: buyers are compared as if they had the same souls, so it doesn't reward whoever was already ahead.`,
+        stages: ["0–9 min", "9–20 min", "20–30 min", "30+ min"],
+        everyone: "Every match",
+        reached: (p: string) => `${p} of matches get here`,
+        buy: (p: string) => `${p} buy it`,
+        after: (p: string) => `${p} buy it next`,
+        tap: "Tap an item to see what people buy next.",
+        selected: (item: string) => `Showing what people bought after ${item}. Tap it again to clear.`,
+        method:
+          "Every rank, last 30 days. Only items at least 4% of players buy in that stage. Green and red from 1.5 points against the stage.",
+      },
+      itemWpa: {
+        title: "Which items help it win",
+        lead: (hero: string, from: string, to: string) =>
+          `How many points of win chance each ${hero} purchase adds, compared with other items bought in the same spot: same minute, same item tier, same lead or deficit. Every rank, ${from} to ${to}, recent days weigh more.`,
+        good: "Help it win",
+        bad: "Hurt it",
+        count: (n: number) => (n === 1 ? "1 item" : `${n} items`),
+        noneGood: "No item clearly helps yet.",
+        noneBad: "No item clearly hurts.",
+        grade: ["Clearly hurts", "Likely hurts", "Unclear", "Likely helps", "Clearly helps"],
+        legend: "The dot is the estimate, the bar how far it could really be. Tap an item to see when it pays off.",
+        showAll: (n: number) => `See all ${n} items`,
+        hideAll: "Show fewer",
+        whenTitle: "Depending on when you buy it",
+        minutes: (m: number) => (m >= 60 ? "60+ min" : `${m}–${m + 10} min`),
+        whenNote: "Faded rows could go either way.",
+        matchTitle: "What your items usually add",
+        matchLead: "For each item, how much it usually adds to win chance on this hero when bought at that minute. It says how it went for everyone else, not how it went in this match.",
+        matchBest: "Your best buys",
+        matchWorst: "Your weakest buys",
+        matchNoneBest: "None of your buys usually adds.",
+        matchNoneWorst: "None of your buys usually hurts.",
+        boughtAt: (m: number) => `Bought at minute ${m}`,
+        method:
+          "Points of win chance: +2 means teams that bought it won 2 more matches out of 100 than teams that bought something else in the same situation. That separates the item from who is already ahead when buying it. Only items with 300+ purchases.",
       },
       proMatches: {
         title: (hero: string) => `Pro matches with ${hero}`,
@@ -456,6 +510,7 @@ const EN = {
       ranks: "Ranks",
       ladder: "Ladder",
       comebacks: "Comebacks",
+      questions: "Questions",
       live: "Live",
       map: "Map",
       patches: "Patches",
@@ -607,6 +662,8 @@ const EN = {
       noRank: "No ranked matches yet",
       /** Mientras el pedido del rango no volvio. NO afirma nada sobre el jugador. */
       rankUnknown: "Rank unavailable right now",
+      /** Qué parte de los jugadores con rango está por debajo (2026-12-09, `badge-distribution` del sitio). */
+      rankShare: (p: string) => `Above ${p} of ranked players`,
       calibrating: (done: number, total: number) => `Calibrating · ${done} of ${total}`,
       /** Debajo de la insignia de rango: cuántas de calibración faltan. */
       calibratingLeft: (left: number) =>
@@ -744,6 +801,7 @@ const EN = {
        * de `profile.lp` de TFT, con el neto en subniveles y no en LP.
        */
       rankHistory: {
+        patch: (d: string) => `Big patch · ${d}`,
         title: "Rank over time",
         lead: "Your rank after every ranked match this season. Each dot is one match.",
         net: (n: number) =>
@@ -1199,6 +1257,17 @@ const EN = {
         clearAll: "Clear route",
         note:
           "Times are estimates: walking is the straight-line distance plus 35% for walls and stairs, with no ziplines; clearing is the stop's health divided by the damage per second above. Crate souls are the average drop. Each stop starts its respawn clock when you clear it. Suggested routes only use camps that are up at the chosen minute.",
+      },
+      heat: {
+        title: "Heat map",
+        modes: { off: "Off", deaths: "Where they die", kills: "Where they kill" },
+        team: "Team",
+        band: "Rank",
+        allRanks: "Every rank",
+        slice: (m: number) => (m >= 30 ? "after minute 30" : `between minutes ${m} and ${m + 10}`),
+        lead: (mode: "off" | "deaths" | "kills", team: string, slice: string, n: string, from: string, to: string) =>
+          `${mode === "kills" ? "Kills by" : "Deaths of"} ${team} ${slice}: ${n} from ${from} to ${to}, every hero. Move the match time to see it change.`,
+        missing: "No data for this rank and time yet.",
       },
       ziplines: "Lanes and ziplines",
       /** Por número de carril del juego: 1 amarillo, 4 azul, 6 verde. */
@@ -2083,6 +2152,20 @@ const ES: typeof EN = {
         spiritTip: (x: string) => `El juego suma ${x} a esta cifra por cada punto de poder espiritual.`,
         upgrades: "Mejoras",
         noVideo: "El juego no tiene clip de esta habilidad",
+        tree: {
+          title: "Árbol de habilidades",
+          kicker: "Todos los rangos · 30 días",
+          maxTitle: "Qué habilidad maxean primero",
+          pathTitle: "Punto por punto",
+          pathLead:
+            "Qué hace la gente con cada punto y cómo le va. Tocá otra opción para ver a dónde lleva ese camino; desde ahí sigue por lo que más se juega.",
+          reset: "Volver a lo más jugado",
+          unlock: (a: string) => `Abre ${a}`,
+          upgrade: (a: string, n: number) => `${a}, mejora ${n}`,
+          wins: (wr: string) => `gana ${wr}`,
+          note:
+            "Los porcentajes de victoria se comparan sólo dentro de un mismo punto: más abajo gana más gente sólo porque juntar tantos puntos es ir ganando. La opción marcada gana al menos 1 punto más que la siguiente con 5.000 partidas o más.",
+        },
         order: "Qué subir primero",
         orderLead: (n: string) => `El recorrido más común de su build más jugada · ${n} partidas`,
         orderSteps: "Punto 1 → 15",
@@ -2145,6 +2228,46 @@ const ES: typeof EN = {
         by: (name: string) => `de ${name}`,
         stats: (players: number, of: number, n: string, wr: string) => `${players} de los ${of} mejores · ${n} partidas · ${wr} ganadas`,
         open: "Abrir en el Armador",
+      },
+      flow: {
+        title: "Qué se compra en cada etapa",
+        lead: (hero: string) =>
+          `Los objetos que compran los jugadores de ${hero} en cada etapa de la partida. La cifra es cuánto gana de más o de menos contra lo normal de esa etapa, ajustado por almas: se compara a los compradores como si tuvieran las mismas almas, así no premia al que ya iba ganando.`,
+        stages: ["0–9 min", "9–20 min", "20–30 min", "30+ min"],
+        everyone: "Todas las partidas",
+        reached: (p: string) => `llega el ${p} de las partidas`,
+        buy: (p: string) => `lo compra el ${p}`,
+        after: (p: string) => `lo compra después el ${p}`,
+        tap: "Tocá un objeto para ver qué compra la gente después.",
+        selected: (item: string) => `Se ve qué compraron después de ${item}. Tocalo de nuevo para sacarlo.`,
+        method:
+          "Todos los rangos, últimos 30 días. Sólo objetos que compra al menos el 4 % en esa etapa. Verde y rojo desde 1,5 puntos contra la etapa.",
+      },
+      itemWpa: {
+        title: "Qué objetos lo hacen ganar",
+        lead: (hero: string, from: string, to: string) =>
+          `Cuántos puntos de chance de ganar suma cada compra de ${hero}, contra otros objetos comprados en la misma situación: mismo minuto, mismo nivel de objeto, misma ventaja o desventaja. Todos los rangos, del ${from} al ${to}; los días recientes pesan más.`,
+        good: "Lo hacen ganar",
+        bad: "Le restan",
+        count: (n: number) => (n === 1 ? "1 objeto" : `${n} objetos`),
+        noneGood: "Todavía ningún objeto suma claro.",
+        noneBad: "Ningún objeto resta claro.",
+        grade: ["Resta seguro", "Resta, probable", "No se sabe", "Suma, probable", "Suma seguro"],
+        legend: "El punto es lo estimado; la barra, cuánto podría ser en realidad. Tocá un objeto para ver cuándo rinde.",
+        showAll: (n: number) => `Ver los ${n} objetos`,
+        hideAll: "Ver menos",
+        whenTitle: "Según cuándo lo comprás",
+        minutes: (m: number) => (m >= 60 ? "60+ min" : `${m}–${m + 10} min`),
+        whenNote: "Las filas apagadas pueden ir para cualquier lado.",
+        matchTitle: "Cuánto suelen sumar tus compras",
+        matchLead: "Para cada objeto, cuánto suele sumar a la chance de ganar con este héroe si se compra en ese minuto. Dice cómo les fue a todos los demás, no cómo te fue en esta partida.",
+        matchBest: "Tus mejores compras",
+        matchWorst: "Tus compras más flojas",
+        matchNoneBest: "Ninguna de tus compras suele sumar.",
+        matchNoneWorst: "Ninguna de tus compras suele restar.",
+        boughtAt: (m: number) => `Comprado en el minuto ${m}`,
+        method:
+          "Puntos de chance de ganar: +2 quiere decir que los equipos que lo compraron ganaron 2 partidas más de cada 100 que los que compraron otra cosa en la misma situación. Así se separa el objeto de quién ya va ganando cuando lo compra. Sólo objetos con 300 compras o más.",
       },
       proMatches: {
         title: (hero: string) => `Partidas de pros con ${hero}`,
@@ -2393,6 +2516,7 @@ const ES: typeof EN = {
       ranks: "Rangos",
       ladder: "Escalera",
       comebacks: "Remontadas",
+      questions: "Preguntas",
       live: "En vivo",
       map: "Mapa",
       patches: "Parches",
@@ -2520,6 +2644,7 @@ const ES: typeof EN = {
       backToSearch: "Buscar un jugador",
       noRank: "Todavía sin partidas rankeadas",
       rankUnknown: "No se pudo cargar el rango ahora",
+      rankShare: (p: string) => `Por encima del ${p} de los jugadores con rango`,
       calibrating: (done: number, total: number) => `Calibrando · ${done} de ${total}`,
       calibratingLeft: (left: number) =>
         left === 1 ? "Falta 1 partida de calibración" : `Faltan ${left} partidas de calibración`,
@@ -2644,6 +2769,7 @@ const ES: typeof EN = {
         },
       },
       rankHistory: {
+        patch: (d: string) => `Parche grande · ${d}`,
         title: "Rango en el tiempo",
         lead: "Tu rango después de cada clasificatoria de esta temporada. Cada punto es una partida.",
         net: (n: number) =>
@@ -2991,6 +3117,17 @@ const ES: typeof EN = {
         clearAll: "Borrar la ruta",
         note:
           "Los tiempos son estimados: caminar es la distancia en línea recta más un 35% por paredes y escaleras, sin tirolesas; limpiar es la vida de la parada dividida por el daño por segundo de arriba. Las almas de una caja son el promedio de lo que suelta. Cada parada arranca su reloj de reaparición cuando la limpiás. Las rutas sugeridas sólo usan campamentos que ya aparecieron al minuto elegido.",
+      },
+      heat: {
+        title: "Mapa de calor",
+        modes: { off: "Apagado", deaths: "Dónde muere", kills: "Dónde mata" },
+        team: "Equipo",
+        band: "Rango",
+        allRanks: "Todos los rangos",
+        slice: (m: number) => (m >= 30 ? "después del minuto 30" : `entre el minuto ${m} y el ${m + 10}`),
+        lead: (mode: "off" | "deaths" | "kills", team: string, slice: string, n: string, from: string, to: string) =>
+          `${mode === "kills" ? "Kills de" : "Muertes de"} ${team} ${slice}: ${n} del ${from} al ${to}, todos los héroes. Mové el tiempo de partida para ver cómo cambia.`,
+        missing: "Todavía no hay datos para este rango y este momento.",
       },
       ziplines: "Carriles y tirolesas",
       lanes: { "1": "Carril amarillo", "4": "Carril azul", "6": "Carril verde" },

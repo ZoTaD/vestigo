@@ -52,6 +52,7 @@ const DeadlockNews = lazyWithPreload(() => import("./DeadlockNews"));
 const DeadlockRanks = lazyWithPreload(() => import("./DeadlockRanks"));
 const DeadlockPlayerLadder = lazyWithPreload(() => import("./DeadlockPlayerLadder"));
 const DeadlockComebacks = lazyWithPreload(() => import("./DeadlockComebacks"));
+const DeadlockQuestions = lazyWithPreload(() => import("./DeadlockQuestions"));
 const DeadlockLive = lazyWithPreload(() => import("./DeadlockLive"));
 const DeadlockRecords = lazyWithPreload(() => import("./DeadlockRecords"));
 const DeadlockDuos = lazyWithPreload(() => import("./DeadlockDuos"));
@@ -73,6 +74,7 @@ const TABS: Partial<Record<DeadlockSection, { preload: () => Promise<void> }>> =
   ranks: DeadlockRanks,
   ladder: DeadlockPlayerLadder,
   comebacks: DeadlockComebacks,
+  questions: DeadlockQuestions,
   live: DeadlockLive,
   map: DeadlockMap,
   dle: DeadlockDle,
@@ -200,6 +202,8 @@ export default function DeadlockArea({
         <DeadlockLive route={route} navigate={navigate} />
       ) : route.dlSection === "comebacks" ? (
         <DeadlockComebacks band={band} picker={picker} />
+      ) : route.dlSection === "questions" ? (
+        <DeadlockQuestions route={route} navigate={navigate} />
       ) : route.dlSection === "dle" ? (
         <DeadlockDle route={route} navigate={navigate} />
       ) : route.dlSection === "map" ? (

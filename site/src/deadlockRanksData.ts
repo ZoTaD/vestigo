@@ -280,3 +280,54 @@ export function chalkBadge(img: string): string {
     : img;
 }
 
+
+/**
+ * Jugadores por escalón en una temporada (2026-12-11).
+ *
+ * `ranks.json` acumula desde el reset del 30/7, así que mezcla la temporada 1
+ * con la 2. `/players/rank/distribution` con las fechas de la temporada da el
+ * rango de cada jugador en esa ventana (~0,5 s), y reemplaza `players` de los
+ * `bins`; las partidas siguen saliendo del archivo.
+ */
+const distMemo = new Map<string, Promise<Map<number, number>>>();
+function loadSeasonPlayers(start: number, end: number | null): Promise<Map<number, number>> {
+  const q = new URLSearchParams({ min_unix_timestamp: String(start) });
+  if (end != null) q.set("max_unix_timestamp", String(end));
+  const key = q.toString();
+  let p = distMemo.get(key);
+  if (!p) {
+    p = fetch(`https://api.deadlock-api.com/v1/players/rank/distribution?${key}`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<{ badge: number; players: number }[]>;
+      })
+      .then((rows) => new Map(rows.map((r) => [r.badge, r.players])));
+    p.catch(() => distMemo.delete(key));
+    distMemo.set(key, p);
+  }
+  return p;
+}
+
+/** El archivo con los jugadores de una temporada; `null` mientras carga o si falla. */
+export function withSeasonPlayers(file: RanksFile, players: Map<number, number>): RanksFile {
+  return { ...file, bins: file.bins.map((b) => ({ ...b, players: players.get(b.badge) ?? 0 })) };
+}
+
+export function useSeasonPlayers(season: { start: number; end: number | null } | null): Map<number, number> | null | "failed" {
+  const [out, setOut] = useState<Map<number, number> | null | "failed">(null);
+  const start = season?.start ?? null;
+  const end = season?.end ?? null;
+  useEffect(() => {
+    if (start == null) return;
+    let alive = true;
+    setOut(null);
+    loadSeasonPlayers(start, end).then(
+      (m) => alive && setOut(m),
+      () => alive && setOut("failed")
+    );
+    return () => {
+      alive = false;
+    };
+  }, [start, end]);
+  return start == null ? null : out;
+}

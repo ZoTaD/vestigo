@@ -35,6 +35,7 @@ import {
 import { useGrades } from "./deadlockGrades";
 import { heroCard, heroImg, heroName, rankLabel, rankOf } from "./deadlockReportData";
 import RankBadge from "./DeadlockRankBadge";
+import { useRanks } from "./deadlockRanksData";
 import DeadlockStreakForm from "./DeadlockStreakForm";
 import DeadlockActivity from "./DeadlockActivity";
 import DeadlockScopePicker from "./DeadlockScopePicker";
@@ -46,6 +47,8 @@ import { LUCK_MATCHES, useRankLuck } from "./deadlockRankLuck";
 import DeadlockHeroVsBandCard from "./DeadlockHeroVsBandCard";
 import DeadlockBuildVsBandCard from "./DeadlockBuildVsBandCard";
 import { useHeroVsBand } from "./deadlockHeroVsBand";
+import DeadlockMyCountersCard from "./DeadlockMyCountersCard";
+import DeadlockPatchHeroesCard from "./DeadlockPatchHeroesCard";
 import { bandRangeOf } from "./deadlockVsBand";
 import { currentSeason, defaultSeason, inSeason, ladderSeason, seasonCounts, SEASONS, type SeasonPick } from "./deadlockSeasons";
 import DeadlockPeerCard from "./DeadlockPeerCard";
@@ -189,6 +192,13 @@ function Profile({
    * un respaldo que sólo puede mentir no es un respaldo.
    */
   const rango = rankOf(rank?.badge ?? 0);
+  const escalera = useRanks();
+  const debajo = useMemo(() => {
+    if (!escalera || !rank?.badge) return null;
+    const total = escalera.bins.reduce((t, b) => t + b.players, 0);
+    const bajo = escalera.bins.filter((b) => b.badge < rank.badge).reduce((t, b) => t + b.players, 0);
+    return total ? `${Math.round((bajo / total) * 100)} %` : null;
+  }, [escalera, rank?.badge]);
   const num = (x: number, d = 0) => x.toLocaleString(lang, { maximumFractionDigits: d });
   const calibrando = !rango && rank !== null && rank.calibrating;
 
@@ -255,6 +265,9 @@ function Profile({
                 </span>
               </span>
             )}
+            {/* Dónde queda en el juego (2026-12-09): la misma cuenta que
+                "¿Dónde estás vos?" en Rangos, con su archivo (~20 KB). */}
+            {debajo !== null && <span className="dl-rank-note dl-rank-share">{c.rankShare(debajo)}</span>}
           </span>
           <WorldTag world={world} />
         </div>
@@ -1214,6 +1227,10 @@ export default function DeadlockPlayer({
               <DeadlockCareerHeroes stats={carrera} season={temporada === "all" ? null : temporada} />
               <DeadlockHeroFitCard stats={carrera} badge={rango?.badge ?? 0} />
               <DeadlockHeroVsBandCard state={heroVs} band={bandaNombre} />
+              {/* Tus counters (2026-12-09): contra quién te va peor y mejor a vos. */}
+              {id !== null && <DeadlockMyCountersCard accountId={id} pick={temporada} />}
+              {/* El parche y tus héroes (2026-12-11): qué les cambió y cómo te fue antes y después. */}
+              <DeadlockPatchHeroesCard rows={historialTodo} route={route} navigate={navigate} />
               <DeadlockBuildVsBandCard
                 accountId={id}
                 badge={rango?.badge ?? 0}

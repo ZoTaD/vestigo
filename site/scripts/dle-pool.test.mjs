@@ -23,7 +23,7 @@ describe("el pozo del Deadlockdle", () => {
   it("arma las columnas de un héroe", () => {
     const v = byId(pool.heroes, "hero:3");
     expect(v.name).toBe("Vindicta");
-    expect(v.cols).toMatchObject({ complexity: 1, health: 690, moveSpeed: 7.9, clip: 19, gunDps: 53.4 });
+    expect(v.cols).toMatchObject({ complexity: 1, health: 715, moveSpeed: 7.9, clip: 19, gunDps: 53.4 });
     expect(typeof v.cols.winRate).toBe("number");
     expect(v.link).toBe("deadlock/heroes/vindicta");
     expect(v.hints[1]).toEqual({ kind: "text", text: "Snipes the unsuspecting" });

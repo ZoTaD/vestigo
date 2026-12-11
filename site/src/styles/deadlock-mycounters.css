@@ -1,0 +1,112 @@
+/*
+ * Tus counters (2026-12-09), en la pestaña Héroes del perfil. Dos columnas;
+ * la vista elegida con tinte de acento, nunca con un filo.
+ */
+.dl-myc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin: 0.8rem 0;
+}
+.dl-myc-seg {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 8px;
+  background: rgba(247, 233, 213, 0.05);
+}
+.dl-myc-seg button {
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dl-myc-seg button[aria-pressed="true"] {
+  background: rgba(221, 102, 56, 0.22);
+  color: var(--text);
+}
+.dl-myc-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.dl-myc-hero select {
+  max-width: 12rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg, #15110e);
+  color: var(--text);
+  font: inherit;
+}
+
+/* La tarjeta va en media columna del perfil: dos listas sólo si entran. */
+.dl-myc {
+  container-type: inline-size;
+}
+.dl-myc-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+@container (min-width: 40rem) {
+  .dl-myc-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dl-myc-col h3 {
+  margin: 0 0 0.4rem;
+  font: 700 1rem/1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.dl-myc-col ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.dl-myc-col li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(247, 233, 213, 0.04);
+}
+.dl-myc-col img {
+  border-radius: 4px;
+}
+.dl-myc-name {
+  display: grid;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.dl-myc-name span {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dl-myc-col b {
+  font: 700 1rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.dl-myc-col b[data-tone="up"] {
+  color: var(--good);
+}
+.dl-myc-col b[data-tone="down"] {
+  color: var(--bad);
+}

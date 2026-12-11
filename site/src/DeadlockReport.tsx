@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import DeadlockSoulCurveCard from "./DeadlockSoulCurveCard";
+import { DeadlockMatchWpa } from "./DeadlockItemWpa";
 import RouteLink from "./RouteLink";
 import type { Route } from "./route";
 import { MATCH_TABS, MATCH_TABS_COPY, type MatchTab } from "./deadlockMatchTabsCopy";
@@ -797,8 +799,15 @@ export default function DeadlockReport({
           {/* Contra tu rango (2026-11-25): el mismo héroe en salas de la misma banda. */}
           <DeadlockVsRankCard player={jugador} match={match} lang={lang} />
 
+          {/* Tus almas contra lo normal (2026-12-09): la curva del héroe en tu rango. */}
+          <DeadlockSoulCurveCard player={jugador} match={match} lang={lang} />
+
           <h3 className="dl-rep-sub">{c.buildTitle}</h3>
           <BuildOrder player={jugador} lang={lang} />
+          {/* Cuánto suelen sumar sus compras (2026-12-09), con el aporte por
+              objeto del héroe. Sin archivo del héroe no dibuja nada. */}
+          <h3 className="dl-rep-sub">{copy.deadlock.hero.itemWpa.matchTitle}</h3>
+          <DeadlockMatchWpa heroId={jugador.heroId} purchases={jugador.purchases} />
 
           <h3 className="dl-rep-sub">{c.adviceTitle}</h3>
           {consejos.length === 0 ? (

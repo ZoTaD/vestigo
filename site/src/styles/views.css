@@ -1166,3 +1166,39 @@
 .dl-trail-peak {
   color: var(--text);
 }
+
+/* Parches grandes en "Rango en el tiempo" (2026-12-09): una raya vertical
+   punteada y su rótulo arriba, del lado con aire. */
+.dl-trail-patch {
+  stroke: var(--accent-lit);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+.dl-trail-patch-label {
+  position: absolute;
+  top: -0.35rem;
+  padding: 0 4px;
+  translate: 0 -100%;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent-lit);
+  pointer-events: none;
+}
+.dl-trail-patch-label[data-side="left"] {
+  transform: translateX(-100%);
+}
+.dl-trail-plot[data-patches] {
+  margin-top: 1.6rem;
+}
+
+/* "Por encima del X %" (2026-12-09): su propio renglón bajo el rango. */
+.dl-rank-share {
+  display: block;
+  flex-basis: 100%;
+  margin-top: 0.15rem;
+}

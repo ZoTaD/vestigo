@@ -1,3 +1,4 @@
+import { QUESTION_TEXT, isQuestionSlug } from "./deadlockQuestionSlugs";
 import { TERRARIA_COPY, type TerrariaHas } from "./terrariaCopy";
 import { STARDEW_COPY } from "./stardewCopy";
 import { WF_COPY } from "./warframeCopy";
@@ -95,6 +96,11 @@ export function metaFor(
   const copy = copyOf(lang);
   const seo = copy.seo;
 
+  // Preguntas con datos (2026-12-11): cada pregunta es su propio título.
+  if (route.view === "deadlock" && route.dlSection === "questions" && isQuestionSlug(route.detail)) {
+    const q = QUESTION_TEXT[lang === "es" ? "es" : "en"][route.detail];
+    return { title: `${q.title} | Vestigo`, description: q.short };
+  }
   // Builds (2026-11-15): la biblioteca de un héroe ("Abrams") o una build ("<build>␟<héroe>").
   // La ruleta de builds (2026-11-25), dentro de Builds.
   if (route.view === "deadlock" && route.dlSection === "builds" && route.detail === "roulette") {
