@@ -142,7 +142,7 @@ export default function DeadlockArea({
               key={id}
               to={{ ...route, view: "deadlock", dlSection: id, detail: undefined }}
               // Street Brawl es la Tier list en otro modo, y el Armador vive dentro de Builds: la pestaña sigue encendida.
-              active={route.dlSection === id || (id === "meta" && route.dlSection === "street-brawl") || (id === "builds" && route.dlSection === "builder")}
+              active={route.dlSection === id || (id === "meta" && route.dlSection === "street-brawl") || (id === "builds" && route.dlSection === "builder") || (id === "questions" && route.dlSection === "comebacks")}
               onNavigate={navigate}
             >
               {copy.deadlock.tabs[id]}

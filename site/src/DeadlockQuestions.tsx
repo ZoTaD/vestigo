@@ -115,6 +115,10 @@ const COPY = {
         cols: { tier: "Rank", duration: "Length", kills: "Kills", deaths: "Deaths", netWorth: "Souls", accuracy: "Accuracy", damage: "Hero damage" },
       },
     },
+    comebacks: {
+      title: "Lose the lane, lose the game?",
+      short: "How often a team wins by how many souls ahead or behind it was at each minute of a ranked match.",
+    },
     hero: "Hero",
     diff: "Change",
     table: "Every hero",
@@ -169,6 +173,10 @@ const COPY = {
         chart: "Promedio por jugador y por partida",
         cols: { tier: "Rango", duration: "Duración", kills: "Bajas", deaths: "Muertes", netWorth: "Almas", accuracy: "Puntería", damage: "Daño a héroes" },
       },
+    },
+    comebacks: {
+      title: "¿Perdés la línea, perdés la partida?",
+      short: "Cuántas veces gana un equipo según cuántas almas de ventaja o de desventaja llevaba en cada minuto de una clasificatoria.",
     },
     hero: "Héroe",
     diff: "Cambio",
@@ -381,6 +389,9 @@ export default function DeadlockQuestions({ route, navigate }: { route: Route; n
                   {qt[s].title}
                 </RouteLink>
               ))}
+              <RouteLink to={{ ...route, view: "deadlock", dlSection: "comebacks", detail: undefined }} onNavigate={navigate}>
+                {c.comebacks.title}
+              </RouteLink>
             </nav>
           </>
         ) : (
@@ -393,6 +404,13 @@ export default function DeadlockQuestions({ route, navigate }: { route: Route; n
                 </RouteLink>
               </li>
             ))}
+            {/* Remontadas (2026-12-11) salió de la barra: es una pregunta más, con su página de siempre. */}
+            <li>
+              <RouteLink className="box dl-qs-card" to={{ ...route, view: "deadlock", dlSection: "comebacks", detail: undefined }} onNavigate={navigate}>
+                <h2>{c.comebacks.title}</h2>
+                <p>{c.comebacks.short}</p>
+              </RouteLink>
+            </li>
           </ul>
         )}
       </div>

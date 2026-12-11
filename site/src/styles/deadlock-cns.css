@@ -2171,3 +2171,19 @@ html:lang(es) [data-theme="codex"] :is(
   [data-theme="codex"][data-game="deadlock"] .dl-chalk-mark[data-level="0"] { font-size: 0.8rem; }
   [data-theme="codex"][data-game="deadlock"] .dl-chalk-n { font-size: 0.58rem; }
 }
+
+/* Doce pestañas (2026-12-11): un poco menos de aire entre ellas para que Jugador
+   entre entera en una pantalla común, sin caer en el degradado del borde. */
+[data-theme="codex"][data-game="deadlock"] .subnav-item {
+  padding-inline: 0.8rem;
+}
+[data-theme="codex"][data-game="deadlock"] .subnav-item:first-child {
+  padding-left: 0;
+}
+[data-theme="codex"][data-game="deadlock"] .subnav-item::after {
+  left: 0.8rem;
+  right: 0.8rem;
+}
+[data-theme="codex"][data-game="deadlock"] .subnav-item:first-child::after {
+  left: 0;
+}
