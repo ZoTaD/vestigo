@@ -1,6 +1,6 @@
 /**
  * El intermediario de Age of Empires II (2026-11-20): `/api/aoe2/*` le pide a la API de World's Edge (que no manda
- * CORS) y devuelve JSON chico. Lo llaman la función de Netlify (`netlify/functions/aoe2.mts`) y el plugin de dev de Vite.
+ * CORS) y devuelve JSON chico. Lo llaman el Worker (`worker/index.ts`) y el plugin de dev de Vite.
  *
  * - `leaderboard?id=<ranking>&start=1&count=50` → `{ id, start, total, rows }`.
  * - `player?id=<perfil>` → `{ profile, standings, matches }`.

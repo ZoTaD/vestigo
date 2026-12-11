@@ -1,6 +1,6 @@
 /**
  * El intermediario de CoH3 (2026-11-04): `/api/coh3/*` le pide a la API de Relic (que no manda CORS) y devuelve JSON
- * chico. La función de Netlify (`netlify/functions/coh3.mts`) y el plugin de dev de Vite llaman a `handleCoh3`.
+ * chico. El Worker (`worker/index.ts`) y el plugin de dev de Vite llaman a `handleCoh3`.
  *
  * Todas las rutas aceptan `g=coh2|coh1` (sin `g`, CoH3; otro valor → 400): cambia la API de Relic y el catálogo de
  * leaderboards contra el que se valida.
