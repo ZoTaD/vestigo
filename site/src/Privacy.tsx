@@ -9,8 +9,7 @@ import { CONTACT_EMAIL, LegalPage, Section } from "./Legal";
  *
  * - The site itself is static files. The player search on the Deadlock pages
  *   goes from the visitor's browser straight to api.deadlock-api.com; we never
- *   see it. Images load from Steam (avatars), Grinding Gear Games (PoE2 icons)
- *   and deadlock-api's bucket (ability clips, News fonts).
+ *   see it. Images load from Steam (avatars) and deadlock-api's bucket (ability clips, News fonts).
  * - Our API (`api/`, a Worker with a database) stores, for people who sign in
  *   with Steam: the Steam ID, public name and avatar (`users`), a hash of the
  *   session token that lasts 30 days and is deleted when it expires or on sign

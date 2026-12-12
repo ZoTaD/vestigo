@@ -3,7 +3,7 @@
  * en `site/patches/`:
  *
  * - `index.json`: una entrada por versión, de la más nueva a la más vieja (la Crónica, si está, y qué tenemos de esa
- *   versión). Chico (~1 KB con gzip): viaja en el chunk de la pestaña, como el índice de PoE2 (`poe2PatchesData.ts`).
+ *   versión). Chico (~1 KB con gzip): viaja en el chunk de la pestaña.
  * - `<slug>.json`: la página de cada versión, con sus highlights, sus fuentes, sus hotfixes y, si la comparamos con la
  *   anterior, el diff campo por campo. Cada una en su chunk, pedida al abrirla (`import.meta.glob` perezoso).
  *

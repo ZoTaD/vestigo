@@ -18,14 +18,11 @@ on:
     paths:
       - site/**
       - games/deadlock/data/**
-      - games/poe2/data/**
       - games/valheim/data/**
-      - games/d2r/data/**
       - games/zomboid/data/**
       - games/rust/data/**
       - games/terraria/data/**
       - games/stardew/data/**
-      - games/warframe/data/**
       # CS2: sólo el catálogo. Los precios (`games/cs2/prices`) viajan en los builds de Deadlock (ver `publish-cs2.yml`).
       - games/cs2/data/**
       # CoH3: los datos del juego. Las estadísticas (`games/coh3/stats`) viajan en los builds de Deadlock, como los precios de CS2.
@@ -39,9 +36,9 @@ on:
       - .github/workflows/deploy.yml
   # Los commits de las Actions de publicación los empuja el GITHUB_TOKEN, y
   # GitHub no dispara workflows por pushes de ese token: sin esto, los datos
-  # nuevos de Deadlock y PoE2 nunca llegarían al sitio.
+  # nuevos de Deadlock nunca llegarían al sitio.
   workflow_run:
-    workflows: [publish deadlock tier list, publish poe2 prices and patches, publish warframe data]
+    workflows: [publish deadlock tier list]
     types: [completed]
   workflow_dispatch:
 

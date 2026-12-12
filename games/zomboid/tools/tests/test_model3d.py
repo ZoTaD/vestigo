@@ -104,6 +104,7 @@ class AtuendoTest(unittest.TestCase):
         self.assertEqual(model3d.hair("f", model3d.outfit("unemployed", "f", self.defs))["style"], "Bob")
         self.assertEqual(model3d.hair("m", model3d.outfit("doctor", "m", self.defs))["style"], "Short")
 
+    @unittest.skipUnless(os.path.isdir(os.path.join(MEDIA, "textures")), "sin texturas (el servidor dedicado)")
     def test_afiche_no_vacio(self):
         img = model3d.poster("unemployed", "m", self.defs)
         self.assertEqual(img.shape, (480, 360, 4))

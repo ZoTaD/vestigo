@@ -7,7 +7,7 @@
  * una casilla, sus pisos) está en `buildings.ts`, que sí va con el visor.
  *
  * **Los nombres de las habitaciones** son los tipos de cuarto del juego (`bedroom`, `livingroom`, `depositboxes`…): hay
- * 586 distintos, pero 58 suman el 95 % de las 90.827 habitaciones del mapa (contadas el 30/9, 42.21). Esos van escritos
+ * 569 distintos, pero 56 suman el 95 % de las 90.867 habitaciones del mapa (contadas el 11/12, 42.22). Esos van escritos
  * a mano en inglés y en español rioplatense (`ROOM_NAMES`), y el test los recalcula con los datos: si un parche cambia
  * cuáles son, falla hasta que se escriban. El juego sólo traduce como etiqueta de llave los cuartos de negocios ("Tienda
  * de cámaras"); esos se usan donde el nombre del juego es el mismo cuarto dicho en palabras, pasados al rioplatense
@@ -36,7 +36,7 @@ export interface RoomGroup {
 }
 
 /**
- * Los nombres escritos a mano, `[inglés, español]`. Primero los 58 que suman el 95 % de las habitaciones del mapa, en el
+ * Los nombres escritos a mano, `[inglés, español]`. Primero los 56 que suman el 95 % de las habitaciones del mapa, en el
  * orden en que aparecen más (el test lo exige); después los que completan un edificio que se busca seguido (el banco,
  * la casa) y los cuartos de negocios que el juego traduce.
  */
@@ -71,16 +71,16 @@ export const ROOM_NAMES: Record<string, [string, string]> = {
   barn: ["Barn", "Granero"],
   officestorage: ["Office storage", "Depósito de oficina"],
   farmstorage: ["Farm storage", "Depósito de la granja"],
+  bar: ["Bar", "Bar"],
   clothesstore: ["Clothing store", "Tienda de ropa"],
   stairwell: ["Stairwell", "Escalera"],
-  bar: ["Bar", "Bar"],
   changeroom: ["Changing room", "Vestuario"],
-  church: ["Church", "Iglesia"],
-  medical: ["Medical room", "Enfermería"],
   security: ["Security", "Seguridad"],
+  church: ["Church", "Iglesia"],
+  shed: ["Shed", "Galpón"],
+  medical: ["Medical room", "Enfermería"],
   dressingrooms: ["Fitting rooms", "Probadores"],
   horsebox: ["Horse stall", "Box de caballos"],
-  shed: ["Shed", "Galpón"],
   kennels: ["Kennels", "Caniles"],
   lockerroom: ["Locker room", "Sala de lockers"],
   restaurantkitchen: ["Restaurant kitchen", "Cocina del restaurante"],

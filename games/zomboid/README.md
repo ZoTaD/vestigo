@@ -11,7 +11,8 @@ El mapa tiene su propio extractor y su carpeta `data/map/`; esto es todo lo dem�
   Es lo único que hace falta: `map.py` lee los XML con `xml.etree.ElementTree` (biblioteca
   estándar; alcanzó para `worldmap.xml` y `streets.xml`, así que ya no pide `lxml`).
 - **numpy**, sólo para `model3d.py` (la piel de los modelos y los afiches); el resto de los extractores no lo usa.
-- El juego instalado, sólo para leer. No hay `requirements.txt`.
+- El juego instalado, sólo para leer; o el **servidor dedicado** (gratis en Steam), que alcanza para casi todo: ver "Sin
+  el juego: con el servidor dedicado". No hay `requirements.txt`.
 
 ## En cada parche
 
@@ -56,7 +57,8 @@ El mapa tiene su propio extractor y su carpeta `data/map/`; esto es todo lo dem�
       (`data/patches/.cache/<gid>.txt`), guardarlo como `chronicle/<slug>.json` y borrar el `.todo.json`. Reglas:
       título = el tema de la versión en una frase corta nuestra (no el título del anuncio); resumen de 2 a 4
       oraciones con lo que cambia para quien juega; de 3 a 6 highlights, uno por tema; una oración por hotfix;
-      `updated` con la fecha del día. Nada de frases del anuncio, ni traducidas palabra por palabra (las notas son
+      `updated` con la fecha del día. Un anuncio de prueba ("42.22 Pre-Release") no
+      entra solo en el borrador: se suma a mano a `sources`. Nada de frases del anuncio, ni traducidas palabra por palabra (las notas son
       de The Indie Stone); sólo lo que dice la fuente; cifras y nombres del juego tal cual (en español, los de
       `index.json`); voseo cuando se le habla a quien lee. Nunca nada de PZwiki.
    3. `python games/zomboid/tools/patches.py check`: sale con 1 si una entrada tiene un idioma vacío, una fecha que
@@ -68,6 +70,31 @@ El mapa tiene su propio extractor y su carpeta `data/map/`; esto es todo lo dem�
    Sin resumen, la página de la versión sale igual, con el diff y una línea automática.
 
 Sólo lee la instalación: no toca nada del juego.
+
+### Sin el juego: con el servidor dedicado
+
+Desde la 42.22 (2026-12-11) los datos salen de "Project Zomboid Dedicated Server". Trae el `.jar` (en `java/`) y `media/`
+con los scripts, las traducciones, el lua y el mapa, pero no `media/texturepacks`, `media/textures` ni `media/ui`.
+
+1. Actualizar el servidor en Steam **en la rama por defecto** (la estable; `extract.py` corta con una beta, mirando el
+   appmanifest del servidor) y comprobar que el anuncio de la versión ya salió en estable.
+2. `export PZ_DIR="C:/Program Files (x86)/Steam/steamapps/common/Project Zomboid Dedicated Server"` y correr, en este
+   orden, `extract.py`, `map.py --sin-teselas`, `loot.py`, `model3d.py` y la Crónica (paso 8 de arriba). Sin texturas,
+   `model3d.py` deja los modelos y afiches publicados y sólo actualiza los nombres de las prendas en `outfits.json`; si
+   el parche cambió el atuendo de una profesión, corta y lo dice.
+3. Íconos: se usan los ya publicados, no se borra ninguno y lo que no tiene dibujo queda con `icon: null` (el sitio lo
+   muestra sin ícono). El informe los lista en la línea `SIN TEXTURAS`. `Base.Mov_IndustrialDishwasher` y
+   `Base.Mov_WhiteHalfCounter` salen siempre: tampoco tienen dibujo en el juego. Los demás se completan el día que se
+   corra `extract.py` con el juego instalado, sin hacer nada más.
+4. Teselas: el servidor trae `pyramid.zip` y `forest.pyramid.zip`, así que si el parche cambió el dibujo del mapa se
+   pueden rehacer con `map.py` a secas. En la 42.22 son iguales a las de la 42.21 (comparadas píxel por píxel, una de
+   cada cinco). Los sellos de los mapas anotados quedan los publicados; si falta uno, lo dice.
+5. El `build` de `meta.json` y de la foto es el del servidor (la app 380870), que tiene otra numeración que el juego. Si
+   después se extrae la misma versión desde el juego con los mismos datos, la foto sólo lo anota en `seen`; si algún
+   dato difiere, sale como una foto `<versión>-b<build>`: revisar ese diff antes de publicarlo.
+
+Comparado con la 42.21 sacada del juego, al servidor no le falta nada de lo que se publica: mismas cantidades de objetos,
+rasgos, profesiones, habilidades, moodles, VHS, TV, opciones de sandbox y del `.ini`, y ningún texto vaciado.
 
 ## Cuándo corta
 
@@ -150,7 +177,7 @@ orden del sorteo dejaría de ser el que emula).
 - `data/index.json`: las fichas del sitio, `{ sec, id, en, es, ref }`, de donde salen
   las direcciones, el sitemap y los slugs en español (`site/src/esSlugs.ts`). `id` es
   el slug del nombre en inglés (el mismo `slugify` que `site/src/route.ts`); `ref`, los
-  ids del juego. Los objetos van **uno por nombre en inglés** (3.826 fichas para 4.880
+  ids del juego. Los objetos van **uno por nombre en inglés** (3.824 fichas para 4.878
   objetos: los 55 "Paperback" son una); recetas, rasgos, profesiones, habilidades y
   moodles, uno por cada uno; y las dos subpáginas de Servidor (`sec: "server"`, `ref: []`): "Sandbox Presets" /
   "Presets de sandbox" y "Water and Power Shutoff" / "Cortes de agua y luz", texto nuestro en `SERVER_PAGES`.
@@ -159,6 +186,11 @@ orden del sorteo dejaría de ser el que emula).
   niveles): el suyo es texto nuestro, en inglés y en español, en `MOODLE_NAMES`
   (`extract.py`); uno nuevo de un parche va con el tipo partido en palabras
   (`HasACold` → "Has A Cold") y sin español hasta que se sume a la tabla.
+- `data/moved.json`: las direcciones de ficha que dejaron de existir, `{idioma: {sección: {slug viejo: id de hoy}}}`. Un
+  parche que retoca las traducciones cambia cientos de direcciones en español (1.052 en la 42.22): el build las manda con
+  301 a la nueva (`redirectsFile` en `site/src/sitemap.ts`). Se acumula de parche en parche. Una ficha que se va porque
+  se juntó con otra se anota a mano en `SUCCESSORS` (`extract.py`); el informe lista las que se fueron sin reemplazo. Para
+  volver a armarlo contra lo publicado, primero `git checkout HEAD -- games/zomboid/data/index.json games/zomboid/data/moved.json`.
 - `data/server.json` (`server.py`): la pestaña Servidor. Ver "Servidor".
 - `data/meta.json`: versión (del `.jar`), build de Steam (`null` fuera de Steam),
   fecha y cantidades; y tres reglas del juego que valen para todas las habilidades: `boostMultipliers`

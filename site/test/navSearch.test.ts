@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { hasNavSearch, hitIconSize, loadNavSearcher, searchEntries } from "../src/navSearch";
 
 /**
- * El buscador de la barra dentro de cada juego (2026-10-11). Antes, en Diablo II, Project Zomboid y Rust decía "Buscar
+ * El buscador de la barra dentro de cada juego (2026-10-11). Antes, en Project Zomboid y Rust decía "Buscar
  * un jugador" y mandaba a Deadlock.
  */
 const entries = [
@@ -40,19 +40,9 @@ describe("searchEntries", () => {
 });
 
 describe("hasNavSearch", () => {
-  it("los cuatro juegos con fichas buscan en la barra; Deadlock y PoE2 siguen con lo suyo", () => {
-    for (const g of ["valheim", "d2r", "zomboid", "rust", "terraria", "stardew", "warframe", "cs2"]) expect(hasNavSearch(g)).toBe(true);
-    for (const g of ["deadlock", "poe2", "home"]) expect(hasNavSearch(g)).toBe(false);
-  });
-});
-
-describe("el buscador de Warframe (2026-10-27)", () => {
-  it("busca en las cuatro listas, en los dos idiomas, y cada resultado lleva a su ficha", async () => {
-    const run = await loadNavSearcher("warframe");
-    expect(run("excalibur", "en", 10)[0]).toMatchObject({ name: "Excalibur", tab: "Arsenal", to: { view: "warframe", wfSection: "arsenal", detail: "excalibur" } });
-    expect(run("lith a1", "es", 10)[0]).toMatchObject({ name: "Lith A1", tab: "Reliquias", to: { view: "warframe", wfSection: "relics", detail: "lith-a1" } });
-    expect(run("sensores neuronales", "es", 10)[0]).toMatchObject({ tab: "Dónde farmear", to: { wfSection: "farming", detail: "neural-sensors" } });
-    expect(run("excalibur", "en", 10)[0].img).toMatch(/^\/warframe\/s\/.+\.webp$/);
+  it("los juegos con fichas buscan en la barra; Deadlock sigue con lo suyo", () => {
+    for (const g of ["valheim", "zomboid", "rust", "terraria", "stardew", "cs2"]) expect(hasNavSearch(g)).toBe(true);
+    for (const g of ["deadlock", "home"]) expect(hasNavSearch(g)).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 /**
  * Los datos de la pestaña Objetos de Project Zomboid (2026-09-30), tal como los escribe `games/zomboid/tools/site.py`:
  * la lista liviana (`items-list.json`, ~115 KB con gzip) y las fichas repartidas en 100 archivos por el hash del slug
- * (`items/<NN>.json`, ~10 KB con gzip cada uno). La forma es la de `d2r/index.ts`: `load*` pide una sola vez, `peek*`
+ * (`items/<NN>.json`, ~10 KB con gzip cada uno). `load*` pide una sola vez, `peek*`
  * devuelve lo que ya llegó para el primer render (y el prerender, que espera a `preloadItemsRoute`).
  *
  * Nada de esto viaja en el chunk de la pestaña: la lista y cada archivo de fichas son `import()` aparte, así una ficha

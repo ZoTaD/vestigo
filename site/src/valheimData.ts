@@ -8,8 +8,7 @@
  * enlace—, así que acá no se cruza nada.
  *
  * Nada entra al bundle principal: cada archivo se pide al abrir su pestaña y
- * queda en memoria. El prerender precarga lo que usa cada página (`listos`),
- * igual que la Enciclopedia de PoE2.
+ * queda en memoria. El prerender precarga lo que usa cada página (`listos`).
  */
 import type { Lang } from "./i18n";
 import type { ValheimTab } from "./route";

@@ -1,0 +1,10 @@
+{
+ "Hotfix 1.0.31": "Hotfix 1.0.31",
+ "Hello vikings!": "¡Hola, vikingos!",
+ "Unfortunately yesterday's patch made two achievements unable to be unlocked, so we have a hotfix for you today to get that sorted. We also just wanted to let you know that we're not done with the adjustments to the Forge of Potential yet, and that we're reading your feedback!": "Por desgracia, el parche de ayer dejó dos logros imposibles de desbloquear, así que hoy traemos un hotfix para resolverlo. También queríamos contarles que todavía no terminamos con los ajustes a la Forja del Potencial, ¡y que estamos leyendo sus comentarios!",
+ "Please note: This patch is network compatible with 1.0.30, so while console platforms might take some additional time to update to 1.0.31, you should still be able to access crossplay.": "Aviso: este parche es compatible en red con la 1.0.30. Aunque las consolas tarden un poco más en actualizarse a la 1.0.31, el juego cruzado debería seguir funcionando.",
+ "Made The Artisan achievable again after 1.0.30": "El logro The Artisan se puede volver a conseguir después de la 1.0.30",
+ "Made The Master Chef achievable again after 1.0.30": "El logro The Master Chef se puede volver a conseguir después de la 1.0.30",
+ "Fixed a memory leak related to the Build UI": "Se arregló una pérdida de memoria del menú de construcción",
+ "Fixed choppier / regular frame drops on PS5": "Se arreglaron los tirones y las caídas frecuentes de cuadros en PS5"
+}

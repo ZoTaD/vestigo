@@ -36,11 +36,12 @@ class OrdenTest(unittest.TestCase):
 @unittest.skipUnless(os.path.exists(LOT), "sin el juego instalado (PZ_DIR)")
 class EnElJuegoTest(unittest.TestCase):
     def test_un_chunk_conocido_de_muldraugh(self):
-        # 42.21: el chunk (12, 16) de la celda 41_37, casillas (10592, 9600) a (10599, 9607), vale 3; el traspuesto, 1.
+        # 42.22: el chunk (18, 27) de la celda 41_37 vale 4 y el traspuesto, 0. Un parche puede mover los
+        # zombis (la 42.22 cambió uno de cada tres chunks): si cambia, buscar otro par bien distinto con su traspuesto.
         d = pzmap.read_density(LOT)
         self.assertEqual(len(d), 1024)
-        self.assertEqual(d[12 * 32 + 16], 3)
-        self.assertEqual(d[16 * 32 + 12], 1)
+        self.assertEqual(d[18 * 32 + 27], 4)
+        self.assertEqual(d[27 * 32 + 18], 0)
 
     def test_lo_commiteado(self):
         with open(os.path.join(pzmap.WEB, "common.json"), encoding="utf-8") as f:
@@ -53,8 +54,8 @@ class EnElJuegoTest(unittest.TestCase):
         self.assertLess(len(raw), 150_000)
         g = zlib.decompress(raw, -15)
         self.assertEqual(len(g), head["w"] * head["h"])
-        self.assertEqual(g[1200 * head["w"] + 1324], 3)
-        self.assertEqual(g[1196 * head["w"] + 1328], 1)
+        self.assertEqual(g[(37 * 32 + 27) * head["w"] + 41 * 32 + 18], 4)
+        self.assertEqual(g[(37 * 32 + 18) * head["w"] + 41 * 32 + 27], 0)
         self.assertEqual(max(g), head["max"])
         # Entre 2 % y 6 % de los chunks tienen algo (3,6 % en la 42.21): un parche que lo vacíe o lo llene salta acá.
         self.assertTrue(0.02 < sum(1 for v in g if v) / len(g) < 0.06)

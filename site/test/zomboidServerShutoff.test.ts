@@ -138,7 +138,7 @@ describe("la página", () => {
     expect(html).toContain("Meses desde el apocalipsis");
     expect(html).toContain(">Julio<");
     expect(html).toContain(">9 AM<");
-    expect(html).toContain(">1 hora y media<");
+    expect(html).toContain(">1 Hora, 30 Minutos<");
     // El texto propio: lo que nadie explica.
     expect(html).toContain("En un servidor manda el modificador");
     expect(html).toContain("El día se cuenta desde las 7:00");

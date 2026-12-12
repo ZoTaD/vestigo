@@ -18,10 +18,10 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { blocks, field, redirectRules } from "./redirectRules.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(SITE, "dist");
-const API = "https://vestigo-api.vestigo-gg.workers.dev";
 
 if (!existsSync(DIST)) {
   console.error("cloudflare: no hay dist/. Corré `npm run build` antes.");
@@ -30,41 +30,11 @@ if (!existsSync(DIST)) {
 
 const toml = readFileSync(join(SITE, "..", "netlify.toml"), "utf-8");
 
-/** Los bloques `[[redirects]]` / `[[headers]]` de netlify.toml, en orden. Alcanza con esto: el archivo es plano. */
-const blocks = (kind) =>
-  toml
-    .split(/^\s*\[\[/m)
-    .filter((b) => b.startsWith(`${kind}]]`))
-    .map((b) => b.replace(/^\s*#.*$/gm, ""));
-const field = (block, name) => block.match(new RegExp(`^\\s*${name}\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"`, "m"))?.[1];
-
-/** Reglas en el orden en que las mira Netlify: primero `_redirects`, después netlify.toml. */
-const rules = [];
 const redirectsFile = join(DIST, "_redirects");
-if (existsSync(redirectsFile)) {
-  for (const line of readFileSync(redirectsFile, "utf-8").split("\n")) {
-    const [from, to, code = "301"] = line.trim().split(/\s+/);
-    if (!from || from.startsWith("#") || !to) continue;
-    rules.push({ from, to, status: Number(code.replace("!", "")) });
-  }
-}
-let skipped = 0;
-for (const b of blocks("redirects")) {
-  const from = field(b, "from");
-  const to = field(b, "to");
-  const status = Number(b.match(/^\s*status\s*=\s*(\d+)/m)?.[1] ?? 301);
-  if (!from || !to) continue;
-  // La API la atiende el Worker antes de mirar archivos (`run_worker_first`), y el 404 final es lo que hace cuando
-  // ninguna regla coincide.
-  if (to.startsWith(API) || from === "/*") {
-    skipped++;
-    continue;
-  }
-  rules.push({ from, to, status });
-}
+const { rules, skipped } = redirectRules(toml, existsSync(redirectsFile) ? readFileSync(redirectsFile, "utf-8") : "");
 
 /** Las cabeceras: `/*` también las pone el Worker en lo que contesta él (los `_headers` sólo tocan archivos). */
-const headerRules = blocks("headers").map((b) => {
+const headerRules = blocks(toml, "headers").map((b) => {
   const path = field(b, "for");
   const values = {};
   const body = b.split(/\[headers\.values\]/)[1] ?? "";

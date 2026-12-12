@@ -178,7 +178,7 @@ class DiffSinCronicaTest(unittest.TestCase):
         self.assertNotIn("slug", items["removed"][0])
         ch = items["changed"][0]
         self.assertEqual((ch["id"], ch["slug"]), ("Base.Axe", "axe"))
-        self.assertEqual(ch["fields"], [{"f": "stats.maxDamage", "b": 2, "a": 2.2}, {"f": "tags", "add": ["base:fireaxe"]}])
+        self.assertEqual(ch["fields"], [{"f": "stats.maxDamage", "b": 2, "a": 2.2}])
         # La opción de sandbox no tiene ficha: nunca lleva slug.
         self.assertNotIn("slug", d["kinds"]["sandbox"]["changed"][0])
         self.assertEqual(self.page["counts"]["items"], {"added": 1, "removed": 1, "changed": 1})

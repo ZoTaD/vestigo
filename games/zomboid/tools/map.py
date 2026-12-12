@@ -42,7 +42,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image
 
-from extract import _constant_pool  # lee el pool de constantes de un .class del .jar
+from extract import _constant_pool, jar_path  # lee el pool de constantes de un .class del .jar
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 PZ_DIR = os.environ.get("PZ_DIR", r"C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid")
@@ -777,7 +777,7 @@ def story_zone_names():
     clase los usa). Corta si el jar no se parece a lo esperado, en vez de escribir una lista vacía.
     """
     try:
-        with zipfile.ZipFile(os.path.join(PZ_DIR, "projectzomboid.jar")) as z:
+        with zipfile.ZipFile(jar_path()) as z:
             jar = {n for n in z.namelist() if n.startswith(STORY_PKG)}
             pool = _constant_pool(z.read("zombie/iso/IsoWorld.class"))
             registered = {pool[pool[i][1]][1] for i in pool if pool[i][0] == 7 and pool[pool[i][1]][1].startswith(STORY_PKG + "RZS")}
@@ -1201,6 +1201,10 @@ def copy_stamps(stamps):
     """
     src = os.path.join(PZ_DIR, "media", "ui", "LootableMaps")
     dst = os.path.join(PUBLIC, "stamps")
+    if not os.path.isdir(src):  # el servidor dedicado no trae media/ui
+        lost = sorted({s["file"] for s in stamps.values()} - set(os.listdir(dst)))
+        print(f"  SIN TEXTURAS: quedan los sellos ya publicados; faltan {lost}")
+        return
     shutil.rmtree(dst, ignore_errors=True)
     os.makedirs(dst)
     total = 0

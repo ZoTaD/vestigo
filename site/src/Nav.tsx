@@ -8,7 +8,7 @@ import { routeInLang, type Route } from "./route";
 import { GAME_GROUPS, GAME_LOGOS, logoFile } from "./gameGroups";
 import { hasNavSearch, hitIconSize, loadNavSearcher, type NavHit, type NavSearcher } from "./navSearch";
 
-export type Game = "deadlock" | "poe2" | "valheim" | "d2r" | "zomboid" | "rust" | "terraria" | "stardew" | "warframe" | "cs2" | "coh3" | "aoe2";
+export type Game = "deadlock" | "valheim" | "zomboid" | "rust" | "terraria" | "stardew" | "cs2" | "coh3" | "aoe2";
 /** Home is not a game's tab — it is the site's front door, one level above them. */
 export type Place = "home" | Game;
 /** The legal pages are reachable from the footer and highlight no tab. */
@@ -45,13 +45,6 @@ export default function Nav({
   /** Ir a un lugar es cambiar de vista y cerrar cualquier detalle abierto. */
   const a = (place: Place): Route => ({ ...route, view: place, detail: undefined });
 
-  /**
-   * Dentro de PoE2 el buscador busca **objetos**, no jugadores: el juego no
-   * tiene perfiles públicos que abrir, y lo que alguien busca ahí es cuánto
-   * vale lo que acaba de encontrar. Es la misma barra con otro texto; el texto
-   * viaja igual por `pendingSearch` y lo recoge la pestaña Economía.
-   */
-  const inPoe2 = active === "poe2";
   // Dentro de Valheim también se buscan objetos: el texto lo recoge el buscador
   // de la portada de la sección.
   const inValheim = active === "valheim";
@@ -59,21 +52,18 @@ export default function Nav({
   // la pestaña Jugadores, que busca por parte del nombre.
   const inAoe2 = active === "aoe2";
   /**
-   * En Valheim, Diablo II, Project Zomboid y Rust la barra busca las fichas del juego y muestra los resultados mientras
-   * se escribe; cada uno lleva a su ficha (Valheim desde el 2026-09-24, pedido de ZoTaD; los otros tres desde el
+   * En Valheim, Project Zomboid y Rust la barra busca las fichas del juego y muestra los resultados mientras
+   * se escribe; cada uno lleva a su ficha (Valheim desde el 2026-09-24, pedido de ZoTaD; los otros desde el
    * 2026-10-11, que hasta entonces decían "Buscar un jugador" y mandaban a Deadlock). Ver `navSearch.ts`.
    */
   const liveGame = hasNavSearch(active) ? active : null;
-  const itemSearch = inPoe2 || !!liveGame;
+  const itemSearch = !!liveGame;
   const gameName: Partial<Record<View, [short: string, full: string]>> = {
-    poe2: [copy.games.poe2Short, copy.games.poe2],
     valheim: [copy.games.valheim, copy.games.valheim],
-    d2r: [copy.games.diablo2Short, copy.games.diablo2],
     zomboid: [copy.games.zomboidShort, copy.games.zomboid],
     rust: [copy.games.rust, copy.games.rust],
     terraria: [copy.games.terraria, copy.games.terraria],
     stardew: [copy.games.stardew, copy.games.stardew],
-    warframe: [copy.games.warframe, copy.games.warframe],
     cs2: [copy.games.cs2Short, copy.games.cs2],
     coh3: [copy.games.coh3Short, copy.games.coh3],
     aoe2: [copy.games.aoe2Short, copy.games.aoe2],
@@ -143,14 +133,11 @@ export default function Nav({
   /** La portada de cada juego: a dónde lleva su nombre en el menú. */
   const gameHome: Record<Game, Route> = {
     deadlock: a("deadlock"),
-    poe2: { ...a("poe2"), p2Section: "economy" },
     valheim: { ...a("valheim"), vhSection: "home" },
-    d2r: { ...a("d2r"), d2Section: "home" },
     zomboid: { ...a("zomboid"), pzSection: "home" },
     rust: { ...a("rust"), rsSection: "home" },
     terraria: { ...a("terraria"), trSection: "home" },
     stardew: { ...a("stardew"), sdSection: "home" },
-    warframe: { ...a("warframe"), wfSection: "home" },
     cs2: { ...a("cs2"), c2Section: "home" },
     // La entrada del menú y sus accesos van siempre a CoH3 (desde CoH2 o CoH1 no se hereda el juego).
     coh3: { ...a("coh3"), cohGame: undefined, c3Section: "home" },
@@ -158,23 +145,20 @@ export default function Nav({
   };
   const gameFull: Record<Game, string> = {
     deadlock: copy.games.deadlock,
-    poe2: copy.games.poe2,
     valheim: copy.games.valheim,
-    d2r: copy.games.diablo2,
     zomboid: copy.games.zomboid,
     rust: copy.games.rust,
     terraria: copy.games.terraria,
     stardew: copy.games.stardew,
-    warframe: copy.games.warframe,
     cs2: copy.games.cs2,
     coh3: copy.games.coh3,
     aoe2: copy.games.aoe2,
   };
-  const gameShort: Record<Game, string> = { ...gameFull, poe2: copy.games.poe2Short, d2r: copy.games.diablo2Short, zomboid: copy.games.zomboidShort, stardew: copy.games.stardewShort, cs2: copy.games.cs2Short, coh3: copy.games.coh3Short, aoe2: copy.games.aoe2Short };
+  const gameShort: Record<Game, string> = { ...gameFull, zomboid: copy.games.zomboidShort, stardew: copy.games.stardewShort, cs2: copy.games.cs2Short, coh3: copy.games.coh3Short, aoe2: copy.games.aoe2Short };
   /** La clave de la ruta que elige la pestaña de cada juego: los accesos directos del menú la cambian. */
   const tabKey = {
-    deadlock: "dlSection", poe2: "p2Section", valheim: "vhSection", d2r: "d2Section",
-    zomboid: "pzSection", rust: "rsSection", terraria: "trSection", stardew: "sdSection", warframe: "wfSection", cs2: "c2Section", coh3: "c3Section", aoe2: "a2Section",
+    deadlock: "dlSection", valheim: "vhSection",
+    zomboid: "pzSection", rust: "rsSection", terraria: "trSection", stardew: "sdSection", cs2: "c2Section", coh3: "c3Section", aoe2: "a2Section",
   } as const satisfies Record<Game, keyof Route>;
   const quickRoute = (game: Game, tab: string): Route => ({ ...gameHome[game], [tabKey[game]]: tab });
   /** La pestaña que se está mirando, para marcar su acceso directo. */
@@ -192,19 +176,16 @@ export default function Nav({
     const q = query.trim();
     if (!q) return;
     if (liveGame && hits.length) return goTo(hits[Math.min(sel, hits.length - 1)]);
-    // Diablo II, Zomboid y Rust no tienen a dónde llevar un texto sin resultados: la lista ya dice que no hay nada.
+    // Zomboid y Rust no tienen a dónde llevar un texto sin resultados: la lista ya dice que no hay nada.
     if (liveGame && !inValheim) return;
     setPendingSearch(q);
     setQuery("");
     onNavigate(
-      inPoe2
-        ? // Se busca en la liga que ya se estaba mirando, no en la de por defecto.
-          { ...route, view: "poe2", p2Section: "economy", detail: route.p2Section === "economy" ? route.detail : undefined }
-        : inValheim
-          ? { ...route, view: "valheim", vhSection: "home", detail: undefined }
-          : inAoe2
-            ? { ...route, view: "aoe2", a2Section: "players", detail: undefined }
-            : { ...route, view: "deadlock", dlSection: "player", detail: undefined },
+      inValheim
+        ? { ...route, view: "valheim", vhSection: "home", detail: undefined }
+        : inAoe2
+          ? { ...route, view: "aoe2", a2Section: "players", detail: undefined }
+          : { ...route, view: "deadlock", dlSection: "player", detail: undefined },
     );
   };
 

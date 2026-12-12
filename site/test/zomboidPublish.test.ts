@@ -1,6 +1,6 @@
 /**
  * Objetos y Recetas publicadas en la sección (2026-09-30): cada pestaña entra al sitemap con sus fichas (3.826 objetos,
- * 1.170 recetas), el prerender escribe la ficha entera (no "cargando…") con la misma entrada que usa el build
+ * 1.166 recetas), el prerender escribe la ficha entera (no "cargando…") con la misma entrada que usa el build
  * (`renderApp`), la portada las enlaza, y los enlaces de una a la otra llevan a páginas que existen.
  */
 import { beforeAll, describe, expect, it } from "vitest";
@@ -100,7 +100,7 @@ describe("Recetas publicada", () => {
     expect(paths).toContain("/en/project-zomboid/recipes");
     expect(paths).toContain("/es/project-zomboid/recetas/aserrar-troncos");
     expect(paths).toContain("/en/project-zomboid/recipes/saw-log");
-    expect(RECIPES).toHaveLength(1170);
+    expect(RECIPES).toHaveLength(1166);
     expect(paths.filter((p) => /^\/(en|es)\/project-zomboid\/(recipes|recetas)\/./.test(p))).toHaveLength(2 * RECIPES.length);
   });
 

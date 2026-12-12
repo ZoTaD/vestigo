@@ -203,13 +203,27 @@ def build_summary(days: list[date], days_dir: Path = DAYS) -> dict:
 # Cuándo salió cada parche (UTC): las estadísticas arrancan ahí, para no mezclar partidas de antes del cambio
 # (pedido de ZoTaD el 6/11 con la 3.0). La hora sale de los datos: la primera hora en que se juegan de golpe los
 # mapas nuevos del parche (la 3.0, el 5/11 a las 17; a las 16 hay un bajón por los servidores apagados).
-# **Un parche nuevo suma acá su momento**; si falta, la ventana no se corta.
-PARCHES = {"3.0.0": "2026-11-05T17:00:00+00:00"}
+# **Sólo los parches que cambian el balance del multijugador**: uno de campaña o de arreglos (3.0.3 a 3.0.6) no corta, y
+# rige el último de la lista que no sea más nuevo que el del juego. La 3.0.2 es la hora de su anuncio en Steam.
+PARCHES = {"3.0.0": "2026-11-05T17:00:00+00:00", "3.0.2": "2026-11-18T18:00:00+00:00"}
 META = Path(__file__).resolve().parents[1] / "data" / "meta.json"
 
 
+def _numeros(patch: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in patch.split("."))
+
+
+def parche_de_balance(patch: str | None) -> str | None:
+    """El último parche de `PARCHES` que el juego (en `patch`) ya tiene."""
+    if not patch:
+        return None
+    previos = [p for p in PARCHES if _numeros(p) <= _numeros(patch)]
+    return max(previos, key=_numeros) if previos else None
+
+
 def inicio_parche(patch: str | None) -> datetime | None:
-    return datetime.fromisoformat(PARCHES[patch]) if patch in PARCHES else None
+    p = parche_de_balance(patch)
+    return datetime.fromisoformat(PARCHES[p]) if p else None
 
 
 def desde_hora(matches: list[dict], desde: datetime | None) -> list[dict]:
@@ -243,7 +257,7 @@ def main(argv: list[str]) -> None:
     summary = build_summary(window)
     if since is not None and window and window[0] == since.date():
         # La ventana arranca en el parche: la página lo dice.
-        summary["sincePatch"] = patch if not a.since else None
+        summary["sincePatch"] = parche_de_balance(patch) if not a.since else None
         summary["since"] = since.isoformat()
     STATS.mkdir(parents=True, exist_ok=True)
     (STATS / "summary.json").write_text(json.dumps(summary, separators=(",", ":")), encoding="utf-8")

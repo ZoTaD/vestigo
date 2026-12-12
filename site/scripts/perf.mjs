@@ -69,8 +69,6 @@ export const PAGES = [
   "/en/deadlock/graves",
   // Repetición de una partida (2026-11-20): pide la metadata a la API y dibuja el mapa en canvas.
   "/en/deadlock/match/138041748/replay",
-  "/en/poe2/economy",
-  "/en/poe2/encyclopedia",
   "/en/valheim",
   "/en/valheim/foods",
   "/en/valheim/weapons",
@@ -80,11 +78,6 @@ export const PAGES = [
   "/en/valheim/calculators/comfort",
   "/en/valheim/calculators/skills",
   "/en/valheim/progress",
-  "/en/d2r",
-  "/en/d2r/runewords",
-  "/en/d2r/uniques",
-  "/en/d2r/sets",
-  "/en/d2r/bases",
   "/en/project-zomboid",
   "/en/project-zomboid/map",
   "/en/project-zomboid/items",
@@ -191,35 +184,6 @@ export const PAGES = [
   // El Planificador de granja vacío (lo que se abre en frío): el mapa de la granja estándar y la barra de cultivos.
   "/en/stardew-valley/planner",
   "/es/stardew-valley/planificador",
-  // Warframe (2026-10-27): la portada en los dos idiomas, cada lista (819 piezas del Arsenal, 1.750 mods), una ficha de
-  // cada pestaña y una en español abierta en frío.
-  "/en/warframe",
-  "/es/warframe",
-  "/en/warframe/arsenal",
-  "/en/warframe/arsenal/excalibur",
-  "/es/warframe/reliquias/lith-a1",
-  "/en/warframe/farming/neural-sensors",
-  "/es/warframe/mods",
-  "/en/warframe/mods/serration",
-  // El Mapa estelar (etapa 2): el dibujo con los 269 nodos en la tabla, un planeta elegido y una ficha en español en frío.
-  "/en/warframe/star-chart",
-  "/es/warframe/mapa-estelar?planet=sedna",
-  "/es/warframe/mapa-estelar/hidron",
-  // La Maestría (etapa 2): unas 780 filas con ícono, dibujadas de a tandas.
-  "/en/warframe/mastery",
-  "/es/warframe/maestria",
-  // Prime Vault (176 casilleros de a tandas) y Baro (bloque en vivo después de montar y el historial).
-  "/en/warframe/prime-vault",
-  "/es/warframe/prime-vault",
-  "/en/warframe/baro",
-  "/es/warframe/baro",
-  // El armador (etapa 3): sin objeto, un Warframe en español y el Braton con una build de 6 mods en la dirección.
-  "/en/warframe/builder",
-  "/es/warframe/armador?i=excalibur",
-  "/en/warframe/builder?i=braton&m=0.serration.10,1.split-chamber.5,2.point-strike.5,3.vital-sense.5,4.hellfire.5,5.infected-clip.5&p=0.madurai,1.madurai&o=1",
-  // Rivens (etapa 3): sin arma y el Braton en español (590 armas en el buscador, tabla de 38 stats).
-  "/en/warframe/rivens",
-  "/es/warframe/rivens?w=braton",
   // CS2 (2026-11-03): la portada, la lista de Skins (~2.100 filas de a tandas), una skin, las cajas en español con una
   // ficha en frío y una colección.
   "/en/cs2",

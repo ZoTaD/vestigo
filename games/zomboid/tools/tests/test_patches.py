@@ -5,7 +5,7 @@ guardan (`record`). Desde el 2026-10-02 también la Crónica: los títulos de St
 
 Casi todo corre sobre un juego de datos sintético chico (`files_old` / `files_new`), armado con la misma forma que los
 JSON de `extract.py`: así el diff esperado se puede escribir a mano y comparar entero. El último test lee los datos de
-verdad (`games/zomboid/data`) y se saltea si no están: fija las cantidades de la 42.21 y que la foto comprimida siga
+verdad (`games/zomboid/data`) y se saltea si no están: fija las cantidades de la 42.22 y que la foto comprimida siga
 siendo chica. Si un parche mueve esas cantidades, se revisa primero qué cambió y recién después se toca el número.
 
 Uso (desde la raíz del worktree, con el resto de los tests de Python):
@@ -90,7 +90,7 @@ def many(n, foo):
 
 EXPECTED_KINDS = {
     "items": {"added": ["Base.Fork"], "removed": ["Base.Spoon"],
-              "changed": {"Base.Axe": [{"f": "stats.maxDamage", "b": 2, "a": 2.2}, {"f": "tags", "add": ["base:fireaxe"]}]}},
+              "changed": {"Base.Axe": [{"f": "stats.maxDamage", "b": 2, "a": 2.2}]}},
     "recipes": {"added": [], "removed": [], "changed": {"MakeStake": [
         {"f": "inputs", "add": ["1× Base.TreeBranch2"], "rem": ["1× Base.Plank|Base.TreeBranch2"]},
         {"f": "time", "b": 50, "a": 40}]}},
@@ -586,7 +586,7 @@ class RealDataTest(unittest.TestCase):
         snap = patches.snapshot(load_real(), "42.21", 25485521, "2026-10-01")
         k = snap["kinds"]
         self.assertEqual({t: len(k[t]) for t in ("items", "recipes", "traits", "professions", "skills", "moodles")},
-                         {"items": 4878, "recipes": 1170, "traits": 97, "professions": 25, "skills": 35, "moodles": 26})
+                         {"items": 4878, "recipes": 1166, "traits": 97, "professions": 25, "skills": 35, "moodles": 26})
         self.assertGreaterEqual(len(k["sandbox"]), 250)
         size = len(patches.gz_bytes(snap))
         self.assertLess(size, 400 * 1024, f"la foto pesa {size / 1024:.0f} KB con gzip")
@@ -629,6 +629,8 @@ class TitleVersionsTest(unittest.TestCase):
         self.assertEqual(tv("Unstable 42 MP Released"), [])
         # Sin rama en el título (un blog que nombra la versión): afuera.
         self.assertEqual(tv("42.20: The Big Glow Up"), [])
+        # Un aviso previo no es la salida.
+        self.assertEqual(tv("Prepping for 42.23 Stable"), [])
 
     def test_parent_y_notes(self):
         self.assertEqual(patches.parent("42.20.4"), "42.20")

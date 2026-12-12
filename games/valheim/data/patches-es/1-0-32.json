@@ -1,0 +1,7 @@
+{
+ "Hotfix 1.0.32": "Hotfix 1.0.32",
+ "We've noticed some issues with alt-biomes, where Peaceful Meadows suddenly turned into Dark Meadows. This was obviously not ideal, so this hotfix should put things back the way they were.": "Notamos problemas con los biomas alternativos: las Praderas pacíficas se convertían de golpe en Praderas oscuras. No era la idea, así que este hotfix debería dejar todo como estaba.",
+ "Please note: This patch is network compatible with 1.0.30 and later, so while console platforms might take some additional time to update to 1.0.32, you should still be able to access crossplay.": "Aviso: este parche es compatible en red con la 1.0.30 y las posteriores. Aunque las consolas tarden un poco más en actualizarse a la 1.0.32, el juego cruzado debería seguir funcionando.",
+ "Peaceful Meadows and Dark Meadows are back in their previous places": "Las Praderas pacíficas y las Praderas oscuras volvieron a sus lugares de antes",
+ "(Xbox only) Fixed a crash occurring on Quick Resume": "(Sólo Xbox) Se arregló un cierre al usar Quick Resume"
+}

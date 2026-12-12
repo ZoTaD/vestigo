@@ -100,6 +100,7 @@ RADIO_DATA = os.path.join(MEDIA, "radio", "RadioData.xml")
 DATA = os.path.join(ROOT, "games", "zomboid", "data")
 PUBLIC = os.path.join(ROOT, "site", "public", "zomboid")
 APP_ID = "108600"
+SERVER_APP_ID = "380870"  # el servidor dedicado, que sirve de fuente cuando el juego no está instalado (ver README)
 
 EN = "EN"
 ES = ["ES_MX", "ES"]  # el primero manda; el segundo sólo tapa huecos
@@ -135,6 +136,7 @@ AMMO_ITEM = {
 
 # Tags de receta que no son una estación: dónde o cómo se puede hacer.
 RECIPE_FLAG_TAGS = {"AnySurfaceCraft", "InHandCraft", "CanBeDoneInDark", "CanBeDoneFromFloor", "RightClickOnly",
+                    "CanBeDoneWhileWalking",
                     "RemoveResultItems", "CannotBeResearched", "CanAlwaysBeResearched"}
 # Flags de ingrediente que sólo dicen en qué mano se ve el objeto durante la animación.
 ANIM_FLAGS = {"Prop1", "Prop2"}
@@ -512,7 +514,7 @@ TOP_KEYS = {"DisplayCategory", "ItemType", "Weight", "Icon", "IconsForTexture", 
 # funciones Lua y detalles de dibujo. Si un parche trae una clave que no está
 # ni en STATS ni acá, el extractor la lista para decidir qué hacer con ella.
 IGNORED = set("""
-StaticModel WorldStaticModel StaticModelsByIndex WorldStaticModelsByIndex WeaponSprite WeaponSpritesByIndex
+StaticModel StaticModelOn WorldStaticModel StaticModelsByIndex WorldStaticModelsByIndex WeaponSprite WeaponSpritesByIndex
 ClothingItem ClothingItemExtraOption ClothingExtraSubmenu IconColorMask IconFluidMask ColorRed ColorGreen ColorBlue
 ReplaceInPrimaryHand ReplaceInSecondHand WorldRender ScaleWorldIcon UseWorldItem SplatNumber SplatSize
 SplatBloodOnNoDeath MuzzleFlashModelKey PhysicsObject primaryAnimMask secondaryAnimMask OriginX OriginY originZ
@@ -541,8 +543,20 @@ class Icons:
     """
     Índice de los sprites de los .pack. Los íconos se escriben al final, sólo
     los que usa algún dato publicado.
+
+    Sin media/texturepacks (el servidor dedicado no la trae) no hay de dónde sacar un dibujo: `published` son los
+    íconos que ya están en el sitio, cada cosa usa el suyo, no se borra ninguno y lo que no tiene queda sin ícono y
+    anotado en `pending`. El hash sale igual, de los píxeles publicados (son sin pérdida).
     """
     def __init__(self):
+        self.published = None
+        self.pending = []  # "carpeta/archivo" que el juego pide y todavía no está publicado
+        self.kept = []  # objetos cuyo ícono cambió de nombre: queda el que ya tenían
+        if not os.path.isdir(os.path.join(MEDIA, "texturepacks")):
+            self.published = {f"{folder}/{os.path.basename(p)[:-5]}".lower(): p for folder in ICON_FOLDERS
+                              for p in glob.glob(os.path.join(PUBLIC, folder, "*.webp"))}
+            with open(os.path.join(DATA, "items.json"), encoding="utf-8") as f:
+                self.before = {i["id"]: i["icon"] for i in json.load(f)["items"]}
         tp = os.path.join(MEDIA, "texturepacks")
         self.ui = {}  # sprite → Pack (gana el último pack, como en el juego)
         self.ui_packs = {name: Pack(os.path.join(tp, name + ".pack")) for name in UI_PACKS
@@ -562,7 +576,32 @@ class Icons:
                 self.tiles.setdefault(sprite, name)  # el primero de TILE_PACKS: el de 2x
         self.want = {}  # carpeta/archivo → (fuente, sprite o ruta)
 
-    def item_icon(self, name, props):
+    def from_site(self, folder, name):
+        """El ícono ya publicado, con el nombre que tiene en disco (el hosting distingue mayúsculas), o None."""
+        path = self.published.get(f"{folder}/{name}".lower())
+        if not path:
+            return None
+        found = os.path.basename(path)[:-5]
+        self.want[f"{folder}/{found}"] = ("file", path)
+        return found
+
+    def item_from_site(self, iid, cands):
+        """
+        Sin texturas. Vale el ícono que el objeto ya tenía si el script lo sigue pidiendo, y si no, el primero que pide.
+        Los de más abajo en la lista no: sin los .pack no se sabe si los de arriba existen, y podría ser otro dibujo.
+        """
+        old = self.before.get(iid)
+        if old in cands:
+            return self.from_site("items", old)
+        if cands and (c := self.from_site("items", cands[0])):
+            return c
+        self.pending.append(f"items/{cands[0]} ({iid})")
+        if old:
+            self.kept.append(iid)
+            return self.from_site("items", old)
+        return None
+
+    def item_icon(self, name, props, iid=None):
         """
         El ícono de inventario: `Icon = X` → sprite `Item_X`; si no hay Icon, el
         primero de `IconsForTexture` (la ropa y herramientas con variantes); si
@@ -575,6 +614,11 @@ class Icons:
             cands.append(icon)
         cands += lst(props.get("IconsForTexture", ""))
         cands.append(name)
+        if self.published is not None:
+            tile = props.get("WorldObjectSprite")
+            tiles = [tile, re.sub(r"_01_(\d+)$", r"_\1", tile)] if tile else []
+            # Un mueble (`Icon = default`) pide primero el dibujo de su baldosa.
+            return self.item_from_site(iid, tiles + cands if (icon or "").lower() == "default" else cands + tiles)
         for c in cands:
             if "Item_" + c in self.ui:
                 self.want["items/" + c] = ("ui", "Item_" + c)
@@ -599,6 +643,8 @@ class Icons:
         if loose and os.path.exists(loose):
             self.want[f"{folder}/{sprite}"] = ("file", loose)
             return sprite
+        if self.published is not None:
+            return self.from_site(folder, sprite) or self.pending.append(f"{folder}/{sprite}")
         if sprite in self.ui:
             self.want[f"{folder}/{sprite}"] = ("ui", sprite)
             return sprite
@@ -608,6 +654,8 @@ class Icons:
         if os.path.exists(path):
             self.want[f"{folder}/{name}"] = ("file", path)
             return name
+        if self.published is not None:
+            return self.from_site(folder, name) or self.pending.append(f"{folder}/{name}")
         return None
 
     def check_names(self):
@@ -698,7 +746,7 @@ class Icons:
                 except OSError:
                     pass
             im.save(path, "WEBP", lossless=True, quality=100, method=6)
-        for folder in ICON_FOLDERS:
+        for folder in ICON_FOLDERS if self.published is None else ():
             for path in glob.glob(os.path.join(PUBLIC, folder, "*.webp")):
                 if os.path.normcase(os.path.abspath(path)) not in written:
                     os.remove(path)
@@ -902,6 +950,22 @@ def _tidy_float(x):
     return int(x) if x.is_integer() else x
 
 
+def is_server():
+    """Si GAME_DIR es el servidor dedicado: trae el .jar en java/ y no al lado de media/."""
+    return (not os.path.exists(os.path.join(GAME_DIR, "projectzomboid.jar"))
+            and os.path.exists(os.path.join(GAME_DIR, "java", "projectzomboid.jar")))
+
+
+def jar_path():
+    """El projectzomboid.jar del juego o del servidor dedicado."""
+    return os.path.join(GAME_DIR, *(["java"] if is_server() else []), "projectzomboid.jar")
+
+
+def manifest_path():
+    """El appmanifest de Steam de lo instalado (el juego o el servidor dedicado), dos carpetas más arriba."""
+    return os.path.join(GAME_DIR, "..", "..", f"appmanifest_{SERVER_APP_ID if is_server() else APP_ID}.acf")
+
+
 def game_version():
     """
     "42.21" desde projectzomboid.jar: Core arma `gameVersion = new GameVersion(42, 21, "")`
@@ -909,7 +973,7 @@ def game_version():
     `putstatic gameVersion` en el bytecode (no hace falta Java).
     """
     try:
-        with zipfile.ZipFile(os.path.join(GAME_DIR, "projectzomboid.jar")) as z:
+        with zipfile.ZipFile(jar_path()) as z:
             d = z.read("zombie/core/Core.class")
     except (OSError, KeyError, zipfile.BadZipFile):  # sin .jar, sin la clase o .jar a medio bajar de Steam
         return None
@@ -962,11 +1026,11 @@ def steam_build():
     """
     El buildid de Steam, del appmanifest que está dos carpetas más arriba
     (steamapps/common/ProjectZomboid → steamapps/appmanifest_108600.acf). None si no
-    está: una copia del juego fuera de Steam es válida, sólo que sin build.
+    está: una copia del juego fuera de Steam es válida, sólo que sin build. El del servidor
+    dedicado es de otra app: sirve para saber si cambió, no para compararlo con el del juego.
     """
-    path = os.path.join(GAME_DIR, "..", "..", f"appmanifest_{APP_ID}.acf")
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(manifest_path(), encoding="utf-8") as f:
             m = re.search(r'"buildid"\s+"(\d+)"', f.read())
         return int(m.group(1)) if m else None
     except OSError:
@@ -983,7 +1047,7 @@ def moodle_textures():
     # Si el parche cambió esa clase y no se entiende, vuelve vacío: build_moodles() corta con su mensaje (pide un piso
     # de moodles) en vez de un traceback.
     try:
-        with zipfile.ZipFile(os.path.join(GAME_DIR, "projectzomboid.jar")) as z:
+        with zipfile.ZipFile(jar_path()) as z:
             d = z.read("zombie/ui/MoodleTextureSet.class")
         return _moodle_textures(d)
     except (OSError, KeyError, zipfile.BadZipFile, StopIteration, IndexError, TypeError, struct.error):
@@ -1029,7 +1093,7 @@ XP_CLASS = "zombie/characters/IsoGameCharacter$XP"
 
 
 def _jar_class(path):
-    with zipfile.ZipFile(os.path.join(GAME_DIR, "projectzomboid.jar")) as z:
+    with zipfile.ZipFile(jar_path()) as z:
         return _class_code(z.read(path))
 
 
@@ -1422,7 +1486,7 @@ def build_items(scripts, T, icons):
             "name": T.get(iid, fallback=name),
             "type": strip_ns(p.get("ItemType", "")),
             "displayCategory": p.get("DisplayCategory"),
-            "icon": icons.item_icon(name, p),
+            "icon": icons.item_icon(name, p, iid),
             "weight": num(p["Weight"]) if "Weight" in p else None,
             "tags": sorted({t.lower() for t in lst(p.get("Tags", ""))}),
         }
@@ -2304,6 +2368,54 @@ def slugify(name):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+# Las fichas que se fueron en un parche y la que ocupa su lugar (sección, id viejo → id nuevo), a mano: la dirección vieja
+# manda a la nueva. Una que se va sin reemplazo no se anota (da 404) y sale en el informe.
+SUCCESSORS = {
+    # 42.22: las recetas de serrar metal, una por material, se juntaron por forma.
+    ("recipes", "saw-bar"): "saw-into-halves",
+    ("recipes", "saw-bar-half"): "saw-into-halves",
+    ("recipes", "saw-circular-sawblade"): "saw-into-halves",
+    ("recipes", "saw-iron-block-into-chunks"): "saw-block-into-chunks",
+    ("recipes", "saw-steel-block-into-chunks"): "saw-block-into-chunks",
+    ("recipes", "saw-iron-ingot-into-blocks"): "saw-ingot-into-blocks",
+    ("recipes", "saw-steel-ingot-into-blocks"): "saw-ingot-into-blocks",
+    ("recipes", "saw-copper-sheet-into-small-sheets"): "saw-sheet",
+    ("recipes", "saw-steel-sheet"): "saw-sheet",
+}
+
+
+def es_slugs(index):
+    """{(sección, id): slug en español}, la misma cuenta que `buildEsSlugs` (site/src/esSlugs.ts)."""
+    base = {(e["sec"], e["id"]): slugify(e["es"] or "") or e["id"] for e in index}
+    uses = Counter((sec, es) for (sec, _), es in base.items())
+    return {(sec, i): f"{es}-{i}" if uses[sec, es] > 1 or (es != i and (sec, es) in base) else es
+            for (sec, i), es in base.items()}
+
+
+def moved_pages(old_index, index, old_moved):
+    """
+    Las direcciones que dejaron de existir → el id de la ficha de hoy, `{idioma: {sección: {slug viejo: id}}}`: un parche
+    que retoca las traducciones cambia cientos de direcciones en español. Se acumulan de parche en parche; sale la que
+    vuelve a ser de una ficha. Devuelve también las fichas que se fueron sin reemplazo en `SUCCESSORS`.
+    """
+    today = es_slugs(index)
+    live = {"en": set(today), "es": {(sec, s) for (sec, _), s in today.items()}}
+    olds = [("en", sec, i, i) for sec, i in es_slugs(old_index)]
+    olds += [("es", sec, s, i) for (sec, i), s in es_slugs(old_index).items()]
+    olds += [(lang, sec, s, i) for lang, secs in old_moved.items() for sec, m in secs.items() for s, i in m.items()]
+    out, lost = {"en": {}, "es": {}}, set()
+    for lang, sec, s, i in olds:
+        if (sec, s) in live[lang]:
+            continue
+        while (sec, i) not in today and (sec, i) in SUCCESSORS:
+            i = SUCCESSORS[sec, i]
+        if (sec, i) in today:
+            out[lang].setdefault(sec, {}).setdefault(s, i)
+        else:
+            lost.add(f"{sec}/{i}")
+    return {lang: {sec: dict(sorted(m.items())) for sec, m in sorted(secs.items())} for lang, secs in out.items()}, sorted(lost)
+
+
 # TEXTO PROPIO (2026-09-30), no del juego: el nombre de cada moodle en inglés y en español. El juego sólo nombra cada
 # nivel (Hungry: "Peckish", "Hungry", "Very Hungry", "Starving to Death"), no el moodle. En inglés va el tipo partido en
 # palabras, que es como los llama la comunidad; salvo CantSprint, que tiene un solo nivel y en la partida se lee
@@ -2450,7 +2562,7 @@ def main():
     version = game_version()
     if version is None:
         raise SystemExit(
-            f"No pude leer la versión del juego: no encuentro {os.path.join(GAME_DIR, 'projectzomboid.jar')}, "
+            f"No pude leer la versión del juego: no encuentro {jar_path()}, "
             "o no trae zombie/core/Core.class, o el parche cambió cómo se arma GameVersion. "
             "No se extrajo nada y se dejó todo como estaba. Si el juego está en otra carpeta, "
             "pasala con la variable PZ_DIR (PZ_DIR=D:/ruta/ProjectZomboid python games/zomboid/tools/extract.py).")
@@ -2462,7 +2574,7 @@ def main():
     # El build de Steam, en cambio, no corta: una copia del juego fuera de Steam es válida.
     build = steam_build()
     if build is None:
-        print(f"AVISO: no encontré steamapps/appmanifest_{APP_ID}.acf junto a {GAME_DIR} (¿el juego está fuera de Steam?): "
+        print(f"AVISO: no encontré {os.path.basename(manifest_path())} junto a {GAME_DIR} (¿el juego está fuera de Steam?): "
               "`build` queda en null en meta.json.", file=sys.stderr)
     scripts = load_scripts()
     T = Texts()
@@ -2623,6 +2735,16 @@ def main():
     patches.branch_guard(patches.steam_branch(), accept=os.environ.get("PZ_ACEPTO_RAMA_BETA") == "1")
     estado, sid = patches.record(files, version, build, datetime.date.today().isoformat(),
                                  accept=os.environ.get("PZ_ACEPTO_CAMBIOS_MASIVOS") == "1")
+    # Las direcciones que cambian contra el index.json que todavía está en disco. Fuera del hash: no es un dato del juego.
+    before = {}
+    for name in ("index.json", "moved.json"):
+        path = os.path.join(DATA, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                before[name] = json.load(f)
+    moved, lost_pages = moved_pages(before.get("index.json", []), site, before.get("moved.json", {}))
+    with open(os.path.join(DATA, "moved.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(dumps(moved))
     for old in glob.glob(os.path.join(DATA, "items", "*.json")):
         if os.path.relpath(old, DATA).replace(os.sep, "/") not in files:
             os.remove(old)
@@ -2692,6 +2814,8 @@ def main():
     print(f"Project Zomboid {meta['version']} ({steam}) · datos {'cambiaron' if changed else 'sin cambios'} ({meta['extractedAt']})")
     print("Cantidades:", json.dumps(counts, ensure_ascii=False))
     print("Fichas del sitio (index.json):", json.dumps(Counter(e["sec"] for e in site), ensure_ascii=False))
+    print("Direcciones que redirigen (moved.json):", {k: sum(map(len, v.values())) for k, v in moved.items()},
+          f"· fichas que se fueron sin reemplazo en SUCCESSORS: {lost_pages}")
     print(server.report(server_data, server_info))
     print(patches.report(estado, sid))
     xp_tables = Counter(tuple(s["xp"]) for s in skills.values())
@@ -2720,6 +2844,9 @@ def main():
         print(f"Recetas definidas dos veces (queda la última): {sorted(recipe_dups)}")
     no_icon = sorted(i for i, it in items.items() if not it["icon"])
     print(f"Íconos escritos: {n_icons} ({removed} viejos borrados) · ítems sin ícono: {len(no_icon)} {no_icon[:15]}")
+    if icons.published is not None:
+        print(f"SIN TEXTURAS (no hay media/texturepacks): se usan los íconos ya publicados y no se borró ninguno. Faltan "
+              f"dibujar {len(icons.pending)}: {sorted(icons.pending)}. Siguen con su ícono anterior: {sorted(icons.kept)}")
     print(f"Sin inglés (quedó el id): {len(T.missing_en)} {sorted(T.missing_en)[:10]}")
     print(f"Claves ES faltantes: {len(T.missing_es)} {sorted(T.missing_es)[:10]}")
     if unknown:

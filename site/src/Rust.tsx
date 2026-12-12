@@ -70,7 +70,7 @@ export const preloadTab = (route: Route): Promise<void> => {
 
 /**
  * La dirección a la que llevó el último Atrás o Adelante del navegador, hasta que la vuelta arriba la consulte. Igual que
- * en `Zomboid.tsx` y `D2r.tsx` (no se importa de ahí: arrastraría el chunk de esa sección). La anota un listener del
+ * en `Zomboid.tsx` (no se importa de ahí: arrastraría el chunk de esa sección). La anota un listener del
  * módulo y no del componente: con Atrás desde otra sección, `Rust` se monta después del `popstate` y tiene que saberlo.
  */
 let poppedTo: string | null = null;

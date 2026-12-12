@@ -3,7 +3,7 @@
  * oficiales de Iron Gate, cada línea marcada como novedad, cambio o arreglo, y
  * los objetos, criaturas y biomas que nombra enlazados a su ficha con su ícono.
  *
- * Mismo esquema que el diario de PoE2 (edición + hemeroteca al costado) con la
+ * Esquema de diario (edición + hemeroteca al costado) con la
  * madera y el latón de la sección. Las notas salen sólo en inglés: el español
  * se carga a mano (ver `games/valheim/pipeline/patches.py`).
  */

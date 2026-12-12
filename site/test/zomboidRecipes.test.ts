@@ -23,7 +23,7 @@ const added: PzTab[] = [];
 const USED = [
   "saw-log", "make-mildew-cure", "wooden-chair-basic", "forge-bar-from-chunks", "open-dented-unlabeled-can",
   "make-bucket-maul", "make-western-boots", "harvest-roe", "craft-twine", "dry-parsley", "forge-crowbar",
-  "dye-clothes", "roll-one-dice", "draw-random-card", "scrap-jewellery", "cut-up-denim-leather-clothing", "slice-animal-head",
+  "dye-clothes", "roll-one-dice", "draw-random-card", "scrap-jewellery", "cut-up-denim-leather-clothing", "assemble-medium-implement",
 ];
 
 beforeAll(async () => {
@@ -65,15 +65,15 @@ const ROWS = recipesList.rows;
 const links = (html: string, prefix: string) => new Set(html.match(new RegExp(`href="${prefix}/[^"]+"`, "g")) ?? []);
 
 describe("la lista de recetas", () => {
-  it("en español tiene un <a> por cada receta (1.170), con su texto y los filtros", () => {
+  it("en español tiene un <a> por cada receta (1.166), con su texto y los filtros", () => {
     const html = render("/es/project-zomboid/recetas");
-    expect(ROWS.length).toBe(1170);
+    expect(ROWS.length).toBe(1166);
     expect(links(html, "/es/project-zomboid/recetas").size).toBe(ROWS.length);
     expect(html).toContain(`href="${recipeHref("es", "saw-log")}"`);
     expect(recipeHref("es", "saw-log")).toBe("/es/project-zomboid/recetas/aserrar-troncos");
     // El texto que lee Google: cuántas hay, de cada tipo.
-    expect(html).toContain("1.170 recetas");
-    expect(html).toContain("969");
+    expect(html).toContain("1.166 recetas");
+    expect(html).toContain("965");
     expect(html).toContain("201");
     // Fabricación / Construcción, y las categorías del juego.
     expect(html).toMatch(/aria-pressed="true"[^>]*>Todas/);
@@ -89,7 +89,7 @@ describe("la lista de recetas", () => {
     const html = render("/en/project-zomboid/recipes");
     expect(links(html, "/en/project-zomboid/recipes").size).toBe(ROWS.length);
     expect(html).toContain('href="/en/project-zomboid/recipes/saw-log"');
-    expect(html).toContain("1,170 recipes");
+    expect(html).toContain("1,166 recipes");
     expect(html).toContain("Crafting");
     expect(html).toContain("Building");
     expect(html).not.toContain("Aserrar troncos");
@@ -247,9 +247,9 @@ describe("la ficha de una receta", () => {
   });
 
   it("el resultado según el ingrediente: los que entran son alternativas con «o», y la flecha va con su resultado", () => {
-    // Mazo de olla: la barra de acero o el tubo de hierro dan el mango de metal, cada uno por su cuenta.
+    // Mazo de cubeta: la varilla de acero o el tubo de hierro dan el mango de metal, cada uno por su cuenta.
     const es = sheet(ficha("es", "make-bucket-maul"), "pzr-out");
-    expect(es).toMatch(/Barra de acero[\s\S]*?<span class="pzr-or">o<\/span>[\s\S]*?Tubo de hierro/);
+    expect(es).toMatch(/Varilla de acero[\s\S]*?<span class="pzr-or">o<\/span>[\s\S]*?Tubo de hierro/);
     const en = sheet(ficha("en", "make-bucket-maul"), "pzr-out");
     expect(en).toMatch(/Steel Rod[\s\S]*?<span class="pzr-or">or<\/span>[\s\S]*?Iron Pipe/);
     // La flecha no se lee (aria-hidden): el lector de pantalla oye "da" / "gives", y flecha, "da" y resultado van en una
@@ -257,7 +257,7 @@ describe("la ficha de una receta", () => {
     expect(es).toMatch(/<span class="pzr-gives"><span class="visually-hidden">da<\/span><span class="pzr-arrow" aria-hidden="true">→<\/span><span class="pzr-to">/);
     expect(en).toContain('<span class="visually-hidden">gives</span><span class="pzr-arrow" aria-hidden="true">');
     // Un solo origen no lleva «o».
-    const row = es.split("<li>").find((r) => r.includes("Mango grande") && r.includes("Mazo de olla - Mango de madera"))!;
+    const row = es.split("<li>").find((r) => r.includes("Mango largo") && r.includes("Mazo de cubeta- Mango de madera"))!;
     expect(row).toBeTruthy();
     expect(row).not.toContain("pzr-or");
   });
@@ -346,12 +346,12 @@ describe("la ficha de una receta", () => {
   });
 
   it("los resultados de filas distintas que se llaman igual también se distinguen", () => {
-    // Cráneo de ciervo: `deer-skull` y `stag-skull` se llaman igual en español, cada uno en su fila.
-    const out = sheet(ficha("es", "slice-animal-head"), "pzr-out");
-    expect(out).toContain("Cráneo de ciervo (Deer Skull)");
-    expect(out).toContain("Cráneo de ciervo (Stag Skull)");
+    // Hacha de mano: `hatchet` y `hand-axe` se llaman igual en español, cada uno en su fila.
+    const out = sheet(ficha("es", "assemble-medium-implement"), "pzr-out");
+    expect(out).toContain("Hacha de mano (Hatchet)");
+    expect(out).toContain("Hacha de mano (Hand Axe)");
     // Y los de nombre propio quedan sin paréntesis.
-    expect(out).toContain("Cráneo de vaca</span>");
+    expect(out).toContain("Martillo de bola</span>");
   });
 
   it("mientras la ficha no llega, una hoja de «cargando…»", () => {
@@ -369,6 +369,6 @@ describe("la carga de datos", () => {
     expect(peekRecipe("saw-large-branch")).toBeTruthy();
     await preloadRecipesRoute({ ...parseRoute("/es/project-zomboid/recetas"), detail: "tampoco-existe" });
     expect(peekRecipe("tampoco-existe")).toBeNull();
-    expect(peekRecipesList()?.rows.length).toBe(1170);
+    expect(peekRecipesList()?.rows.length).toBe(1166);
   });
 });

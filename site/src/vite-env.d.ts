@@ -16,13 +16,7 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
-/** Los slugs en español de las fichas de Diablo II, armados en el build (`esSlugsModule` en vite.config.ts). */
-declare module "virtual:d2r-slugs-es" {
-  const slugs: import("./d2r/slugs").D2rSlugsEs;
-  export default slugs;
-}
-
-/** Los de Project Zomboid, igual: del `index.json` que escribe su extractor. */
+/** Los slugs en español de las fichas de Project Zomboid, armados en el build (`esSlugsModule` en vite.config.ts). */
 declare module "virtual:pz-slugs-es" {
   const slugs: Partial<Record<import("./route").PzTab, Record<string, string>>>;
   export default slugs;
