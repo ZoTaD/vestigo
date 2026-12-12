@@ -256,7 +256,7 @@ describe("lo que dice cada zona al tocarla", () => {
       [" ConstructionSite", " Factory", " Offices", " ThunderGas", "Athletics", "Butcher", "Cafe", "Church", "church", "CoffeShop", "FancyRestaurant", "Farmer", "Football", "MusicFest", "Office", "shootingrange", "StreetSport"].sort(),
     );
     const vehicles = [...new Set(zones.ParkingStall.map((z) => z.n ?? ""))].filter((n) => label("ParkingStall", n).endsWith(es.zone.noVehicles)).sort();
-    expect(vehicles).toEqual(["army", "burnt", "racecar12", "racecar34", "racecar58", "rtrafficjamns", "shitmobile", "spiffos", "trafficjamne"]);
+    expect(vehicles).toEqual(["army", "burnt", "racecar12", "racecar34", "racecar58", "rtrafficjamns", "shitmobile", "trafficjamne"]);
   });
 
   it("el sótano aclara que es posible y al azar en cada partida", () => {

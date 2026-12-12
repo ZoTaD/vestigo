@@ -826,7 +826,7 @@ class _Site:
         {tabla: [(id del edificio, centro x, centro y), …]} de cada habitación del mapa (cada piso) que tira esa tabla:
         la habitación se llama como la tabla o como uno de sus alias, o sea ({t} ∩ cuartos del mapa) ∪ alias[t].
 
-        Una tabla que no queda acá (`Hoarderkitchen`, `hunterstorage`…) nunca llena nada en Knox County: el juego busca
+        Una tabla que no queda acá (`Hoarderkitchen`…) nunca llena nada en Knox County: el juego busca
         la tabla por el nombre del cuarto, y ningún cuarto del mapa se llama así. Por eso no va en "Dónde aparece"
         (sería mandar a buscar un lugar que no existe), con la misma regla que el Mapa usó para las historias que el
         juego nunca pone.

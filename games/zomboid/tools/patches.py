@@ -72,7 +72,7 @@ import urllib.request
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(__file__))
-from extract import APP_ID, DATA, GAME_DIR, dumps, moodle_name  # noqa: E402
+from extract import APP_ID, DATA, dumps, manifest_path, moodle_name  # noqa: E402
 
 PATCHES = os.path.join(DATA, "patches")
 KINDS = ("items", "recipes", "traits", "professions", "skills", "moodles", "sandbox")
@@ -393,7 +393,7 @@ def steam_branch(path=None):
     `UserConfig` (la rama elegida) y en `MountedConfig` (la instalada): alcanza con que uno sea una beta, porque si se
     eligió la beta Steam la baja en la próxima actualización.
     """
-    path = path or os.path.join(GAME_DIR, "..", "..", f"appmanifest_{APP_ID}.acf")
+    path = path or manifest_path()
     try:
         with open(path, encoding="utf-8") as f:
             text = f.read()
@@ -413,7 +413,7 @@ def branch_guard(branch, accept=False):
     """
     if branch and not accept:
         raise SystemExit(
-            f"El juego instalado está en la rama beta «{branch}» de Steam (BetaKey en appmanifest_{APP_ID}.acf), y "
+            f"El juego instalado está en la rama beta «{branch}» de Steam (BetaKey en {os.path.basename(manifest_path())}), y "
             "Vestigo sigue sólo la estable. No se extrajo nada ni se grabó la foto. Volvé a la estable (Steam → "
             "Project Zomboid → Propiedades → Betas → Ninguna) y corré de nuevo; si de verdad querés extraer la beta, "
             "PZ_ACEPTO_RAMA_BETA=1.")
@@ -545,8 +545,11 @@ def title_versions(title):
     """
     Las versiones de un título de Steam con su rama: [(versión, "stable" | "unstable")]. Un título puede traer varias
     ("42.20.4 STABLE & 42.19.2 UNSTABLE & 41.78.21 LEGACY"): se parte por `&` y `+`, y cada parte dice su rama. Sin
-    STABLE, UNSTABLE ni BETA (un blog que nombra la versión) se descarta. `\\b` hace que UNSTABLE no cuente como STABLE.
+    STABLE, UNSTABLE ni BETA (un blog que nombra la versión) se descarta, y también "Prepping for
+    42.23 Stable", que anuncia una que todavía no salió. `\\b` hace que UNSTABLE no cuente como STABLE.
     """
+    if re.match(r"(?:prepping|preparing)\b", title.strip(), re.IGNORECASE):  # un aviso previo: todavía no salió
+        return []
     out = []
     for part in re.split(r"[&+]", title):
         if re.search(r"\b(?:UNSTABLE|BETA)\b", part, re.IGNORECASE):

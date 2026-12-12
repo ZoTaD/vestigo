@@ -75,10 +75,10 @@ describe("peekPzName y loadPzNames", () => {
     expect(peekPzName("traits", "keen-cook-cook")).toEqual({ en: "Keen Cook", es: "Cocinar" });
   });
 
-  it("dos rasgos que el juego llama igual en español traen su nombre para el <head>, el mismo que el prerender", async () => {
-    await loadPzNames("traits");
-    expect(peekPzName("traits", "handy")?.esHead).toBe("Manitas (Handy)");
-    expect(peekPzName("traits", "tinkerer")?.esHead).toBe("Manitas (Tinkerer)");
+  it("dos fichas que el juego llama igual en español traen su nombre para el <head>, el mismo que el prerender", async () => {
+    await Promise.all([loadPzNames("items"), loadPzNames("traits")]);
+    expect(peekPzName("items", "briefs")?.esHead).toBe("Calzoncillos (Briefs)");
+    expect(peekPzName("items", "underpants")?.esHead).toBe("Calzoncillos (Underpants)");
     // Los gemelos (mismo nombre en los dos idiomas) no: los distingue `via`.
     expect(peekPzName("traits", "keen-cook-cook2")?.esHead).toBeUndefined();
   });

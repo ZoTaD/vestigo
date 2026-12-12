@@ -233,7 +233,7 @@ describe("los nombres del juego van sin barras de escape", () => {
     const INDEX_NAMES = (pzIndex as { en: string; es: string }[]).flatMap((e) => [e.en, e.es]);
     expect(INDEX_NAMES.filter((n) => /\\["']/.test(n))).toEqual([]);
     // Soldadura IV venía con las dos comillas escapadas; Carpintería V, con la de cierre.
-    expect(INDEX_NAMES).toContain('Soldadura IV: "Del mineral a placas: Manual completo de soldadura"');
+    expect(INDEX_NAMES).toContain('Soldadura IV: "Del mineral a las láminas: Manual completo de soldadura"');
     const v = carpentry.books.find((b) => b.from === 9)!;
     expect(v.item.es).toBe('Carpintería V: "Ensamblaje de Obra y Carpintería Arquitectónica"');
   });

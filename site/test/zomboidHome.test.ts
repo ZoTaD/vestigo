@@ -23,9 +23,9 @@ describe("la portada de Project Zomboid", () => {
     const html = render("es", "/es/project-zomboid");
     expect(html).toContain("Project Zomboid");
     expect(html).toContain("Lo que hay");
-    // Las recetas son todas las que lista su pestaña (fabricar y construir: 1.170), no sólo las de fabricar (969).
+    // Las recetas son todas las que lista su pestaña (fabricar y construir: 1.166), no sólo las de fabricar (965).
     const recipes = meta.counts.recipes + meta.counts.buildRecipes;
-    expect(recipes).toBe(1170);
+    expect(recipes).toBe(1166);
     expect(html).toMatch(new RegExp(`Recetas<b>${recipes.toLocaleString("es-AR").replace(".", "\\.")}</b>`));
     expect(html).not.toContain(meta.counts.recipes.toLocaleString("es-AR"));
     expect(html).toContain(`Build ${meta.version}`);

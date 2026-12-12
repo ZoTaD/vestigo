@@ -113,6 +113,7 @@ export const LOOT_ROOM_NAMES: Record<string, [string, string]> = {
   hoopgame: ["Hoop game", "Juego del aro de básquet"],
   hospitalhallway: ["Hospital hallway", "Pasillo del hospital"],
   hotdogstand: ["Hot dog stand", "Puesto de panchos"],
+  hunterstorage: ["Hunter's storage", "Depósito de caza"],
   hunting: ["Hunting store", "Casa de caza"],
   icecream: ["Ice cream shop", "Heladería"],
   icecreamkitchen: ["Ice cream shop kitchen", "Cocina de la heladería"],

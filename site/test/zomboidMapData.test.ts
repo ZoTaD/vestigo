@@ -252,7 +252,7 @@ describe("los edificios con habitaciones", () => {
     for (const list of byRegion.values()) for (const b of list) expect(b, b.id).toEqual(src.get(b.id));
     const rooms = common.rooms;
     expect(rooms).toEqual(buildings.rooms);
-    expect(rooms.length).toBe(586);
+    expect(rooms.length).toBe(569);
   });
 });
 
@@ -582,7 +582,7 @@ describe("el buscador", () => {
     expect(bank!.x).toBeLessThanOrEqual(10633);
     expect(bank!.y).toBeGreaterThanOrEqual(9685);
     expect(bank!.y).toBeLessThanOrEqual(9706);
-    expect(find("building", "Nolan's Used Cars")?.es).toBe("Coches de Ocasión Nolan");
+    expect(find("building", "Nolan's Used Cars")?.es).toBe("Coches seminuevos de Nolan");
     expect(find("building", "Kentucky State Prison"), "los rótulos del mapa de papel también").toBeTruthy();
   });
 

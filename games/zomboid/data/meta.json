@@ -1,11 +1,11 @@
 {
  "game": "Project Zomboid",
- "version": "42.21",
- "build": 25485521,
- "extractedAt": "2026-10-02",
+ "version": "42.22",
+ "build": 26486687,
+ "extractedAt": "2026-12-11",
  "counts": {
   "items": 4878,
-  "recipes": 969,
+  "recipes": 965,
   "evolvedRecipes": 63,
   "fixing": 29,
   "traits": 97,
@@ -14,7 +14,7 @@
   "magazines": 87,
   "moodles": 26,
   "buildRecipes": 201,
-  "tags": 454,
+  "tags": 458,
   "icons": 3758
  },
  "excluded": {
@@ -38,7 +38,7 @@
    "Piano"
   ]
  },
- "dataHash": "695d4a15f9023e1c64f3d21fe68e12b77c903f24d11898b880d5ca8b64f04b36",
+ "dataHash": "fbf5d755200c222242583fb5863ee57c0fbed92ac37f1a307a53ebb0f4cdf518",
  "boostMultipliers": {
   "0": 0.25,
   "1": 1,

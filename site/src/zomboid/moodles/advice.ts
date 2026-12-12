@@ -25,7 +25,7 @@ export const ADVICE: Record<string, { en: string; es: string }> = {
   },
   bleeding: {
     en: "Open the Health panel and bandage every bleeding part right away: a [bandage](bandage), or a [rag](rag) if that's all you have. A deep wound also needs stitches, with a [suture needle](suture-needle) or a [needle](needle) and [thread](thread), but glass or a bullet has to come out first: a bullet with [tweezers](tweezers), glass with them or by hand. Clean it with [disinfectant](bottle-of-disinfectant) or use a [sterilized bandage](bandage-sterilized) so it doesn't get infected.",
-    es: "Abrí el panel de salud y vendá ya cada parte que sangra: con una [venda](bandage), o con un [trapo](rag) si no tenés otra cosa. Una herida profunda además hay que coserla, con una [aguja de sutura](suture-needle) o con [aguja](needle) e [hilo](thread), pero si tiene vidrio o una bala, primero hay que sacarlos: la bala con [pincitas](tweezers), el vidrio con ellas o a mano. Limpiala con [desinfectante](bottle-of-disinfectant) o usá un [vendaje esterilizado](bandage-sterilized) para que no se infecte.",
+    es: "Abrí el panel de salud y vendá ya cada parte que sangra: con una [venda](bandage), o con un [trapo](rag) si no tenés otra cosa. Una herida profunda además hay que coserla, con una [aguja de sutura](suture-needle) o con [aguja](needle) e [hilo](thread), pero si tiene vidrio o una bala, primero hay que sacarlos: la bala con [pincitas](tweezers), el vidrio con ellas o a mano. Limpiala con [desinfectante](bottle-of-disinfectant) o usá una [venda esterilizada](bandage-sterilized) para que no se infecte.",
   },
   bored: {
     en: "Read something: a [book](book) does the most, and a [comic book](comic-book) or a [magazine](magazine) help too. TV, the radio and music CDs also take the edge off.",
@@ -133,9 +133,9 @@ export const ADVICE: Record<string, { en: string; es: string }> = {
  */
 export const ADVICE_ITEM_SLUGS_ES: Record<string, string> = {
   antibiotics: "antibioticos",
-  antidepressants: "anti-depresivos",
+  antidepressants: "antidepresivos",
   bandage: "venda",
-  "bandage-sterilized": "vendaje-esterilizado",
+  "bandage-sterilized": "venda-esterilizada",
   "bath-towel": "toalla-de-bano",
   "beta-blockers": "tranquilizantes",
   book: "libro",
@@ -145,14 +145,14 @@ export const ADVICE_ITEM_SLUGS_ES: Record<string, string> = {
   coffee: "cafe",
   "comic-book": "comic",
   "dish-towel": "micro-fibra-de-cocina",
-  "gas-mask": "mascara-antigas",
+  "gas-mask": "mascara-de-gas",
   magazine: "revista",
   needle: "aguja",
   painkillers: "analgesicos",
   rag: "trapo",
-  "sleeping-pills": "pastillas-para-dormir",
+  "sleeping-pills": "somniferos",
   splint: "ferula",
-  "surgical-mask": "mascarilla-quirurgica",
+  "surgical-mask": "cubrebocas-quirurgico",
   "suture-needle": "aguja-de-sutura",
   sweater: "sueter",
   thread: "hilo-thread",
@@ -161,7 +161,7 @@ export const ADVICE_ITEM_SLUGS_ES: Record<string, string> = {
   tweezers: "pincitas",
   umbrella: "paraguas",
   "water-bottle": "botella-de-agua",
-  "water-purification-tablets": "pastillas-para-purificar-el-agua",
+  "water-purification-tablets": "tabletas-purificadoras-de-agua",
 };
 
 /** Un pedazo del consejo: texto suelto, o un enlace a una ficha. */

@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pzMeta from "../../games/zomboid/data/meta.json";
 import pzIndex from "../../games/zomboid/data/index.json";
+import pzMoved from "../../games/zomboid/data/moved.json";
 import { buildEsSlugs } from "../src/esSlugs";
 import { parseRoute, PZ_DETAILS_PENDING, PZ_PUBLISHED, PZ_SECTION_ES, registerPzSlugs, routeUrl, type PzTab } from "../src/route";
-import { sitemapIndexXml, sitemapLastmod, sitemapPaths, sitemapXml, type SitemapData } from "../src/sitemap";
+import { redirectsFile, sitemapIndexXml, sitemapLastmod, sitemapPaths, sitemapXml, type SitemapData } from "../src/sitemap";
 import { jsonLdFor, metaFor, prerenderPages } from "../src/prerender";
 import { PZ_TABS, tidyTitleName, ZOMBOID_COPY } from "../src/zomboidCopy";
 
@@ -182,17 +183,17 @@ describe("las fichas de Project Zomboid en el sitemap y el <head>", () => {
     });
   });
 
-  // Handy y Tinkerer son "Manitas" los dos en el juego y no son gemelos (otro rasgo, otro costo): en español el <head>
+  // Briefs y Underpants son "Calzoncillos" los dos en el juego y son dos prendas: en español el <head>
   // lleva el inglés entre paréntesis, así no son dos páginas con el mismo título. En inglés ya se distinguen.
   it("dos fichas que el juego llama igual en español llevan el inglés en el <head> en español", () => {
-    withPublished("traits", () => {
+    withPublished("items", () => {
       const pages = prerenderPages(withIndex);
-      const handy = pages.find((p) => p.path === "/es/project-zomboid/rasgos/manitas-handy")!;
-      const tinkerer = pages.find((p) => p.path === "/es/project-zomboid/rasgos/manitas-tinkerer")!;
-      expect(handy.title).toMatch(/^Manitas \(Handy\)/);
-      expect(tinkerer.title).toMatch(/^Manitas \(Tinkerer\)/);
-      expect(handy.description).not.toBe(tinkerer.description);
-      expect(pages.find((p) => p.path === "/en/project-zomboid/traits/handy")!.title).toMatch(/^Handy/);
+      const briefs = pages.find((p) => p.path === "/es/project-zomboid/objetos/calzoncillos-briefs")!;
+      const underpants = pages.find((p) => p.path === "/es/project-zomboid/objetos/calzoncillos-underpants")!;
+      expect(briefs.title).toMatch(/^Calzoncillos \(Briefs\)/);
+      expect(underpants.title).toMatch(/^Calzoncillos \(Underpants\)/);
+      expect(briefs.description).not.toBe(underpants.description);
+      expect(pages.find((p) => p.path === "/en/project-zomboid/items/briefs")!.title).toMatch(/^Briefs/);
       // Una que no comparte nombre queda como está.
       expect(pages.find((p) => p.path === "/es/project-zomboid/objetos/palanca")!.title).toMatch(/^Palanca /);
     });
@@ -301,5 +302,24 @@ describe("el <head> de Parches", () => {
       const crumbs = page.jsonLd.find((j) => (j as { "@type": string })["@type"] === "BreadcrumbList") as { itemListElement: { name: string }[] };
       expect(crumbs.itemListElement.map((c) => c.name)).toEqual(["Vestigo", "Project Zomboid", "Parches", "42.21"]);
     });
+  });
+});
+
+describe("las direcciones de Project Zomboid que cambiaron con un parche", () => {
+  const index = pzIndex as NonNullable<NonNullable<SitemapData["zb"]>["index"]>;
+  const moved = pzMoved as NonNullable<NonNullable<SitemapData["zb"]>["moved"]>;
+  const full = { ...data, zb: { ...data.zb!, index, moved } } as SitemapData;
+
+  it("cada una manda con 301 a una página que existe, y ninguna pisa una que está viva", () => {
+    registerPzSlugs(buildEsSlugs(index, []));
+    const live = new Set(sitemapPaths(full));
+    const lines = redirectsFile(full).trim().split("\n").map((l) => l.split(/\s+/)).filter(([from]) => from.includes("/project-zomboid/"));
+    const count = Object.values(moved).flatMap((secs) => Object.values(secs!)).reduce((n, m) => n + Object.keys(m!).length, 0);
+    expect(lines.length).toBe(count);
+    expect(new Set(lines.map(([from]) => from)).size).toBe(count);
+    expect(lines.filter(([from, to, code]) => live.has(from) || !live.has(to) || code !== "301")).toEqual([]);
+    // Una que cambió de traducción y una receta que se juntó con otras en la 42.22.
+    expect(lines).toContainEqual(["/es/project-zomboid/objetos/anti-depresivos", "/es/project-zomboid/objetos/antidepresivos", "301"]);
+    expect(lines).toContainEqual(["/en/project-zomboid/recipes/saw-bar", "/en/project-zomboid/recipes/saw-into-halves", "301"]);
   });
 });

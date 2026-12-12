@@ -214,6 +214,8 @@ export interface ZomboidSitemapData {
    * igual en los dos idiomas. Su `lastmod` es `updated` (cuándo se tocó su Crónica o su diff) o, sin eso, su fecha.
    */
   patches?: { slug: string; version: string; date: string; updated?: string }[];
+  /** Las direcciones de fichas que cambiaron con un parche: slug viejo → id de la ficha de hoy (`data/moved.json`). */
+  moved?: Partial<Record<"en" | "es", Partial<Record<PzTab, Record<string, string>>>>>;
 }
 
 /** Las categorías de la enciclopedia, en el orden de sus pestañas. */
@@ -667,6 +669,7 @@ export function sitemapPaths(data: SitemapData): string[] {
  * - La tier list de Deadlock: `/deadlock` → `/deadlock/tier-list` (ver `DL_TIER_LIST`).
  * - Cada página de Diablo II en español con la dirección de las palabras en inglés (`/es/d2r/runewords/enigma`,
  *   publicada el 29/9) → la de ahora (`/es/d2r/palabras-runicas/enigma`).
+ * - Las fichas de Project Zomboid que cambiaron de nombre (o se juntaron en otra) con un parche.
  * - La liga por defecto de PoE2 con su nombre (`/poe2/economy/forbidden-rites`) → `/poe2`, que es su página
  *   (2026-10-11): la app armaba esa dirección al elegir la liga y las fichas de únicos la enlazaban.
  */
@@ -683,6 +686,15 @@ export function redirectsFile(data: SitemapData): string {
   for (const lang of LANGS) {
     const root = routePath({ lang, view: "warframe", dlSection: "meta", wfSection: "mods" });
     for (const [from, to] of Object.entries(data.wf?.modsMoved?.[lang] ?? {})) lines.push(`${root}/${from}  ${root}/${to}  301`);
+  }
+  // Project Zomboid (2026-12-11): cada parche retoca las traducciones, y con el nombre cambia la dirección en español.
+  for (const lang of LANGS) {
+    for (const [sec, map] of Object.entries(data.zb?.moved?.[lang] ?? {}) as [PzTab, Record<string, string>][]) {
+      const root = routePath({ lang, view: "zomboid", dlSection: "meta", pzSection: sec });
+      for (const [from, id] of Object.entries(map)) {
+        lines.push(`${root}/${from}  ${routePath({ lang, view: "zomboid", dlSection: "meta", pzSection: sec, detail: id })}  301`);
+      }
+    }
   }
   return lines.length ? lines.join("\n") + "\n" : "";
 }
