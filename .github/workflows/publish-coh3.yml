@@ -45,19 +45,23 @@ jobs:
         with:
           python-version: "3.13"
 
-      # Los lunes (o a mano) se renuevan los datos del juego: el tag más nuevo de coh3-data, las fichas y los íconos.
+      # Los lunes, a mano o si salió un parche se renuevan los datos del juego: el tag más nuevo de coh3-data, las fichas y los íconos.
       - name: game data
         env:
           A_MANO: ${{ inputs.game }}
+          # Sin token, GitHub corta a los 60 pedidos por hora (el 7/12 tumbó la corrida).
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if [ "$A_MANO" = "true" ] || [ "$(date -u +%u)" = "1" ]; then
+          nuevo=$(curl -sf -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/cohstats/coh3-data/tags?per_page=1" | jq -r '.[0].name // empty' || true)
+          actual=$(jq -r .tag games/coh3/data/meta.json)
+          if [ "$A_MANO" = "true" ] || [ "$(date -u +%u)" = "1" ] || { [ -n "$nuevo" ] && [ "$nuevo" != "$actual" ]; }; then
             python games/coh3/tools/fetch.py
             python games/coh3/tools/site_data.py
             python games/coh3/tools/images.py
             python games/coh3/tools/achievements.py
             python games/coh3/tools/achievements.py --game coh2
           else
-            echo "no es lunes: sólo estadísticas"
+            echo "ni lunes ni parche nuevo: sólo estadísticas"
           fi
 
       - name: stats
