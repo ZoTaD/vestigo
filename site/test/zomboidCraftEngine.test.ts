@@ -136,9 +136,9 @@ describe("lo que sólo sale de abrir, deshacer o recargar (todas sus recetas con
   it("pedidos, se fabrican igual", () => {
     const s = st({ q: [{ id: "steel-rod-quarter", qty: 2 }] });
     const t = tot(s);
-    // saw-bar-half: 1 media varilla → 2 cuartos (la única receta, con x: "undo"). La media varilla sí tiene una receta
+    // saw-into-halves: 1 media varilla → 2 cuartos (la única receta, con x: "undo"). La media varilla sí tiene una receta
     // normal (forjarla de una barra), así que el plan sigue para abajo.
-    expect(t.steps.at(-1)).toEqual({ id: "steel-rod-quarter", recipe: "saw-bar-half", crafts: 1 });
+    expect(t.steps.at(-1)).toEqual({ id: "steel-rod-quarter", recipe: "saw-into-halves", crafts: 1 });
     expect(t.steps.map((x) => x.id)).toContain("steel-rod-half");
     expect(tree(D, s, ctx, "carrot-seeds", 1).recipe).toBeTruthy();
   });

@@ -156,7 +156,7 @@ describe("la ficha de un rasgo", () => {
     const html = ficha("en", "traits", "burglar");
     expect(html).toMatch(/<h1 class="pzi-h1"[^>]*>Burglar<\/h1>/);
     expect(html).toContain("in Spanish: Ladrón");
-    expect(html).toContain("Can hotwire vehicles. Less chance of breaking window locks.");
+    expect(html).toContain("Can hotwire vehicles. Bonuses to forcing open doors and windows.");
     expect(html).toContain("profession only");
     expect(sheet(html, "pzt-by-profession")).toContain('href="/en/project-zomboid/professions/burglar"');
   });
@@ -319,10 +319,10 @@ describe("después de la revisión", () => {
     expect(amateur).toContain("<li>Intermediate Mechanics</li>");
   });
 
-  it("dos enlaces con el mismo nombre se distinguen (dos recetas «Forjar bandeja de horno» en Herrería)", () => {
-    const recipes = sheet(ficha("es", "traits", "blacksmith-knowledge-blacksmith"), "pzt-recipes");
-    expect(recipes).toContain("Forjar bandeja de horno (Forge Baking Tray)");
-    expect(recipes).toContain("Forjar bandeja de horno (Forge Roasting Pan)");
+  it("dos enlaces con el mismo nombre se distinguen (dos recetas «Tejer gorro de lana» en el Sastre)", () => {
+    const recipes = sheet(ficha("es", "professions", "tailor"), "pzt-recipes");
+    expect(recipes).toContain("Tejer gorro de lana (Knit Beanie)");
+    expect(recipes).toContain("Tejer gorro de lana (Knit Wool Hat)");
     // Un nombre que no choca queda como está.
     expect(recipes).not.toMatch(/Forjar sartén \(/);
   });

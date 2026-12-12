@@ -20,8 +20,8 @@ describe("la grilla de densidad", () => {
     const v = await inflateDensity(new Uint8Array(readFileSync(join(WEB, "zombies.bin"))), head.w * head.h);
     expect(v.length).toBe(head.w * head.h);
     // El mismo chunk que fija el test de Python (Muldraugh, casillas 10592–10599 × 9600–9607), y su traspuesto.
-    expect(v[1200 * head.w + 1324]).toBe(3);
-    expect(v[1196 * head.w + 1328]).toBe(1);
+    expect(v[(37 * 32 + 27) * head.w + 41 * 32 + 18]).toBe(4);
+    expect(v[(37 * 32 + 18) * head.w + 41 * 32 + 27]).toBe(0);
     // Con un bucle: `Math.max(...v)` con 5 millones de argumentos revienta la pila.
     let top = 0;
     for (const x of v) if (x > top) top = x;

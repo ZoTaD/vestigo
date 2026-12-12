@@ -10,8 +10,8 @@ const craft = craftJson as any;
 const fichas = Object.assign({}, ...Object.values(import.meta.glob("../../games/zomboid/data/site/recipes/*.json", { eager: true, import: "default" }))) as Record<string, any>;
 
 describe("craft.json", () => {
-  it("tiene las 1.170 recetas, con las mismas opciones que su ficha", () => {
-    expect(Object.keys(craft.recipes)).toHaveLength(1170);
+  it("tiene las 1.166 recetas, con las mismas opciones que su ficha", () => {
+    expect(Object.keys(craft.recipes)).toHaveLength(1166);
     for (const [id, r] of Object.entries<any>(craft.recipes)) {
       const f = fichas[id];
       expect(f, id).toBeTruthy();
@@ -28,7 +28,7 @@ describe("craft.json", () => {
     }
   });
   it("las cifras", () => {
-    expect(craft.counts).toMatchObject({ craftable: 1584, builds: 201, multi: 242, recipes: 1170 });
+    expect(craft.counts).toMatchObject({ craftable: 1584, builds: 201, multi: 242, recipes: 1166 });
   });
   it("aserrar troncos: 1 tronco y una sierra dan 3 tablas", () => {
     const r = craft.recipes["saw-log"];

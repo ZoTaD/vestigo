@@ -31,7 +31,7 @@ describe("el generador en el servidor", () => {
 
   it("en español: el título, el texto con las cifras de los datos y las nueve hojas del juego", () => {
     expect(es).toMatch(/<h1 class="pzi-h1"[^>]*>Generador de servidor de Project Zomboid<\/h1>/);
-    expect(es).toContain("las 269 opciones de sandbox y las 144 del servertest.ini de la Build 42.21");
+    expect(es).toContain("las 269 opciones de sandbox y las 144 del servertest.ini de la Build 42.22");
     for (const name of ["Opciones de tiempo", "Zombi", "Saqueo", "Mundo", "Naturaleza", "Meta", "Personaje", "Vehículo", "Ganado"]) {
       expect(es, name).toMatch(new RegExp(`<summary[^>]*>[\\s\\S]*?${name}[\\s\\S]*?</summary>`));
     }
@@ -102,7 +102,7 @@ describe("el generador en el servidor", () => {
   it("en inglés, con los textos en inglés", () => {
     const en = render(route("en"));
     expect(en).toMatch(/<h1 class="pzi-h1"[^>]*>Project Zomboid Server Settings Generator<\/h1>/);
-    expect(en).toContain("all 269 sandbox options and the 144 options of servertest.ini in Build 42.21");
+    expect(en).toContain("all 269 sandbox options and the 144 options of servertest.ini in Build 42.22");
     expect(en).toMatch(/class="pzsv-preset is-on"[^>]*aria-pressed="true"[^>]*><b>Apocalypse<\/b>/);
     expect(plain(en)).toContain("Default (Apocalypse): Random");
     expect(en).toContain("Livestock");

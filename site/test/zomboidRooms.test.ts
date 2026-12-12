@@ -117,7 +117,7 @@ describe("el Knox Bank de Muldraugh", () => {
   const bank = buildingAt([list], 10623, 9685);
 
   it("es el edificio de esa casilla", () => {
-    expect(bank).toMatchObject({ id: "41_37_45", name: "KnoxBank", tone: "Bank" });
+    expect(bank).toMatchObject({ id: "41_37_44", name: "KnoxBank", tone: "Bank" });
   });
 
   it("tiene sótano, planta baja y primer piso, y arranca en la planta baja", () => {

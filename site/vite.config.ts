@@ -221,7 +221,14 @@ function readSitemapData(): { data: OgData } {
     } catch {
       patches = undefined;
     }
-    zb = { version: m.version, extractedAt: m.extractedAt, mapExtractedAt, lootExtractedAt, index, patches };
+    // Las direcciones que cambiaron con un parche, para redirigirlas (`moved.json`, lo acumula extract.py).
+    let moved: ZomboidSitemapData["moved"];
+    try {
+      moved = JSON.parse(readFileSync(`${zomboidDir}/moved.json`, "utf-8"));
+    } catch {
+      moved = undefined;
+    }
+    zb = { version: m.version, extractedAt: m.extractedAt, mapExtractedAt, lootExtractedAt, index, patches, moved };
     // Las direcciones en español de esas fichas (`/es/project-zomboid/objetos/palanca`), antes de armar ninguna, igual
     // que Diablo II.
     registerPzSlugs(buildEsSlugs(index, []));
