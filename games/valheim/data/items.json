@@ -12591,6 +12591,11 @@
     "amount": 50,
     "item": "skull_pile",
     "kind": "piece"
+   },
+   {
+    "amount": 5,
+    "item": "piece_chest_grausten",
+    "kind": "piece"
    }
   ],
   "value": 0,
@@ -14461,7 +14466,6 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 140.0,
    "pierce": 200.0
   },
   "damagePerLevel": {
@@ -14504,11 +14508,9 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 180.0,
    "pierce": 264.0
   },
   "damagePerLevel": {
-   "chop": 5.0,
    "pierce": 8.0
   },
   "desc": {
@@ -14607,12 +14609,10 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 180.0,
    "lightning": 45.0,
    "pierce": 274.0
   },
   "damagePerLevel": {
-   "chop": 5.0,
    "lightning": 5.0,
    "pierce": 8.0
   },
@@ -14666,13 +14666,11 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 180.0,
    "fire": 12.0,
    "frost": 88.0,
    "pierce": 232.0
   },
   "damagePerLevel": {
-   "chop": 5.0,
    "fire": 3.0,
    "frost": 3.0,
    "pierce": 8.0
@@ -14714,7 +14712,6 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 160.0,
    "pierce": 220.0
   },
   "damagePerLevel": {
@@ -14773,7 +14770,6 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 160.0,
    "pierce": 220.0
   },
   "damagePerLevel": {
@@ -14817,7 +14813,6 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 160.0,
    "lightning": 10.0,
    "pierce": 220.0
   },
@@ -14873,7 +14868,6 @@
   "armorPerLevel": 1.0,
   "blockPower": 3.0,
   "damage": {
-   "chop": 160.0,
    "pierce": 220.0,
    "poison": 10.0
   },
@@ -49757,11 +49751,6 @@
     "amount": 1,
     "item": "FishingBaitAshlands",
     "kind": "recipe"
-   },
-   {
-    "amount": 5,
-    "item": "piece_chest_grausten",
-    "kind": "piece"
    }
   ],
   "value": 0,
