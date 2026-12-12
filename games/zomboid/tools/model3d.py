@@ -634,16 +634,62 @@ def poster(prof_id: str, sex: str, defs: dict | None = None):
         return Kit(tmp, Out()).dress(sex, outfit(prof_id, sex, defs or definitions()))[1]
 
 
-def build(check: bool = False) -> dict:
-    import tempfile
-    meta, items, index = _need("meta.json"), _need("items.json"), _need("index.json")
-    profs = [p["id"] for p in _need("professions.json")]
-    names = {it["id"]: it["name"] for it in items["items"]}
+def _names_and_slugs(items: dict, index: list) -> tuple:
+    """El nombre de cada objeto y el slug de su ficha, por id del juego."""
     slugs = {}
     for e in index:
         if e["sec"] == "items":
             for r in e.get("ref") or []:
                 slugs.setdefault(r, e["id"])
+    return {it["id"]: it["name"] for it in items["items"]}, slugs
+
+
+def _wear(who: str, pieces: list, names: dict, slugs: dict) -> list:
+    """Lo que lleva puesto, de la cabeza a los pies, con el nombre y la ficha de cada prenda."""
+    wear = []
+    for p in sorted(pieces, key=lambda p: _wear_rank(p["loc"])):
+        nm = names.get(p["item"])
+        if not nm:
+            _fail(f"{who}: {p['item']} no está en data/items.json")
+        w = {"ref": p["item"]}
+        if p["item"] in slugs:
+            w["slug"] = slugs[p["item"]]
+        w["en"], w["es"] = nm["en"], nm["es"]
+        wear.append(w)
+    return wear
+
+
+def refresh_wear(check: bool = False):
+    """
+    Sin texturas (el servidor dedicado) no se puede rehacer ningún modelo: queda lo publicado y sólo se ponen al día los
+    nombres de las prendas. Corta sin escribir si un parche cambió el atuendo de alguien: el dibujo ya no sería ése.
+    """
+    doc = _need("outfits.json")
+    names, slugs = _names_and_slugs(_need("items.json"), _need("index.json"))
+    defs, changed = definitions(), []
+    if set(doc["outfits"]) != {p["id"] for p in _need("professions.json")}:
+        changed.append("la lista de profesiones")
+    for prof, by_sex in doc["outfits"].items():
+        for s, a in by_sex.items():
+            wear = _wear(f"{prof}/{s}", outfit(prof, s, defs), names, slugs)
+            if [w["ref"] for w in wear] != [w["ref"] for w in a["wear"]]:
+                changed.append(f"{prof}/{s}")
+            a["wear"] = wear
+    if changed:
+        _fail(f"cambió el atuendo de {', '.join(changed)} y sin media/textures no se puede volver a dibujar. No se "
+              "escribió nada: queda el modelo publicado hasta correrlo con el juego instalado.")
+    if not check:
+        with open(OUTFITS_JSON, "wb") as h:
+            h.write((extract.dumps(doc) + "\n").encode("utf-8"))
+    print("model3d.py: SIN TEXTURAS (no hay media/textures): los atuendos son los mismos; quedan los modelos publicados y "
+          "se pusieron al día los nombres de las prendas.")
+
+
+def build(check: bool = False) -> dict:
+    import tempfile
+    meta, items, index = _need("meta.json"), _need("items.json"), _need("index.json")
+    profs = [p["id"] for p in _need("professions.json")]
+    names, slugs = _names_and_slugs(items, index)
     defs = definitions()
     out = Out()
     doc = {"version": meta["version"], "body": {s: f"body-{s}.glb" for s in SEXES}, "outfits": {}}
@@ -656,17 +702,7 @@ def build(check: bool = False) -> dict:
                 pieces = outfit(prof, s, defs)
                 entry, img = kit.dress(s, pieces)
                 entry["poster"] = out.put(f"poster/{prof}-{s}.webp", _webp(img, POSTER_LIMIT))
-                wear = []
-                for p in sorted(pieces, key=lambda p: _wear_rank(p["loc"])):
-                    nm = names.get(p["item"])
-                    if not nm:
-                        _fail(f"{prof}/{s}: {p['item']} no está en data/items.json")
-                    w = {"ref": p["item"]}
-                    if p["item"] in slugs:
-                        w["slug"] = slugs[p["item"]]
-                    w["en"], w["es"] = nm["en"], nm["es"]
-                    wear.append(w)
-                entry["wear"] = wear
+                entry["wear"] = _wear(f"{prof}/{s}", pieces, names, slugs)
                 doc["outfits"][prof][s] = entry
                 report["outfits"][(prof, s)] = (pieces, entry)
     js = (extract.dumps(doc) + "\n").encode("utf-8")
@@ -750,6 +786,8 @@ def main():
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     if not os.path.isdir(os.path.join(MEDIA, "models_X")):
         raise SystemExit(f"No encuentro el juego en {extract.GAME_DIR} (definí PZ_DIR)")
+    if not os.path.isdir(os.path.join(MEDIA, "textures")):
+        return refresh_wear(check="--check" in sys.argv[1:])
     build(check="--check" in sys.argv[1:])
 
 
