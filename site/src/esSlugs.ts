@@ -1,10 +1,9 @@
 /**
- * Los slugs en español de las fichas de un juego (2026-09-30): `/es/d2r/unicos/la-rechinante` en vez de
- * `/es/d2r/unicos/the-gnasher`, `/es/project-zomboid/objetos/palanca` en vez de `…/objetos/crowbar`. Nació en Diablo II
- * (`d2r/slugs.ts`) y se sacó acá cuando llegó Project Zomboid, que arma los suyos igual.
+ * Los slugs en español de las fichas de un juego (2026-09-30): `/es/project-zomboid/objetos/palanca` en vez
+ * de `…/objetos/crowbar`.
  *
  * Cada juego los arma en el build, desde el mismo índice de fichas que usan el sitemap y el `<head>`, y los sirve como
- * módulo (`virtual:d2r-slugs-es`, `virtual:pz-slugs-es`, ver `vite.config.ts`). La sección los anota en `route.ts` al
+ * módulo (`virtual:pz-slugs-es` y los demás, ver `vite.config.ts`). La sección los anota en `route.ts` al
  * cargarse.
  */
 import { slugify } from "./route";
@@ -13,8 +12,7 @@ import { slugify } from "./route";
  * Por pestaña, id → slug en español. Sólo las fichas cuyo slug cambia: una que no aparece se llama igual en los dos
  * idiomas.
  *
- * `sameSlug` son las pestañas que no se traducen (en Diablo II, las runas, que se llaman igual en los dos idiomas, y
- * los parches, que son un número).
+ * `sameSlug` son las pestañas que no se traducen (los parches, que son un número).
  *
  * `route.ts` traduce el slug en los dos idiomas (`/en/…/objetos/palanca` abre la palanca), así que un slug en español
  * nunca puede ser el inglés de otra ficha de su pestaña: abriría la equivocada. Ni dos fichas pueden compartir uno.

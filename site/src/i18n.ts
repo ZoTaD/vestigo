@@ -6,7 +6,7 @@ import { createContext, useContext } from "react";
  * English is the default and the source of truth. Spanish is typed against the
  * English shape, so a missing translation is a compile error rather than a
  * blank on the page. Each game's own copy lives next to it (`deadlockCopy.ts`,
- * `poe2Copy.ts`, `valheimCopy.ts`) and travels in that game's chunk.
+ * `valheimCopy.ts`) and travels in that game's chunk.
  *
  * Prose lives here and only here. Nothing that renders text should hold a
  * sentence of its own — that is what let the whole app end up single-language.
@@ -31,18 +31,13 @@ const EN = {
   brand: "Vestigo",
   games: {
     deadlock: "Deadlock",
-    poe2: "Path of Exile 2",
-    poe2Short: "PoE 2",
     valheim: "Valheim",
-    diablo2: "Diablo II: Resurrected",
-    diablo2Short: "Diablo II",
     zomboid: "Project Zomboid",
     zomboidShort: "Zomboid",
     rust: "Rust",
     terraria: "Terraria",
     stardew: "Stardew Valley",
     stardewShort: "Stardew",
-    warframe: "Warframe",
     cs2: "Counter-Strike 2",
     cs2Short: "CS2",
     coh3: "Company of Heroes",
@@ -55,20 +50,17 @@ const EN = {
     /** Los accesos directos de cada juego en el menú: sus tres pestañas más buscadas (`Nav.tsx`). */
     quick: {
       deadlock: { meta: "Tier list", heroes: "Heroes", player: "Player" },
-      poe2: { economy: "Economy", tree: "Passive tree", regex: "Regex" },
       valheim: { map: "Map", planner: "Planner", bosses: "Bosses" },
-      d2r: { runewords: "Runewords", planner: "Planner", grail: "Holy Grail" },
       zomboid: { map: "Map", items: "Items", recipes: "Recipes" },
       rust: { raid: "Raiding", electricity: "Electricity", items: "Items" },
       terraria: { items: "Items", bosses: "Bosses", crafting: "Crafting" },
       stardew: { crops: "Crops", villagers: "Villagers", predict: "Predictor" },
-      warframe: { arsenal: "Arsenal", relics: "Relics", farming: "Where to farm" },
       cs2: { cases: "Cases", skins: "Skins", "trade-up": "Trade-up" },
       coh3: { units: "Units", penetration: "Penetration", leaderboards: "Leaderboards" },
       aoe2: { leaderboards: "Leaderboards", civilizations: "Civilizations", matchups: "Matchups" },
     },
     /** Las categorías del menú y de la portada (`gameGroups.ts`). */
-    groups: { survival: "Survival & sandbox", arpg: "ARPG", shooters: "Shooters", rts: "RTS" },
+    groups: { survival: "Survival & sandbox", shooters: "Shooters", rts: "RTS" },
     /** La insignia de una pestaña que ya se puede usar pero todavía se mueve. */
     beta: "Beta",
     /** La fila de herramientas al pie del menú (2026-11-17): las que sirven para cualquier juego. */
@@ -139,7 +131,7 @@ const EN = {
      *
      * "Every game" and not "every match" since 2026-09-23: the site stopped being
      * only match analysis — tier lists, builds, a wiki for Valheim, tools for
-     * Diablo II — and "match" left half of it out. Chosen by ZoTaD.
+     * the rest — and "match" left half of it out. Chosen by ZoTaD.
      *
      * It is set in two parts because the home prints the second one as an
      * outline — see `title-break` in `styles/home.css`.
@@ -189,7 +181,6 @@ const EN = {
       cta: "Open",
       deadlock: "Hero and item tier lists, live now.",
       valheim: "A wiki and tools for Valheim 1.0.",
-      diablo2: "Breakpoints, runewords and terror zones.",
       deadlockCta: (n: string) => `Hero tier list · ${n}`,
       profile: "Your profile",
       valheimLive: "Every recipe, food, weapon, piece and creature in Valheim 1.0, where each thing comes from, and every patch.",
@@ -197,10 +188,6 @@ const EN = {
       valheimPatches: "Patch notes",
       valheimEntries: "entries, with official names in English and Spanish",
       valheimBiomes: "biomes, each with its guide and its boss",
-      d2rLive: "All 33 runes with their level and runewords, and everything that can drop in Sanctuary, with the game's official names.",
-      d2rCta: "Runes and runewords",
-      d2rRunewords: "runewords",
-      d2rUniques: "uniques that can drop",
       zomboidLive: "The Knox County map, every item and recipe of Build 42, and the planners to last one more day.",
       zomboidCta: "Open the notebook",
       zomboidItems: "items",
@@ -217,10 +204,6 @@ const EN = {
       stardewCta: "Open the menu",
       stardewItems: "items",
       stardewVillagers: "villagers",
-      warframeLive: "Open fissures, Baro Ki'Teer and the day's Sortie, then every Warframe and weapon with its parts, every relic with its drops, where to farm each resource and every mod.",
-      warframeCta: "Open the Arsenal",
-      warframeArsenal: "Warframes and weapons",
-      warframeMods: "mods",
       cs2Live: "Every skin, case and collection with today's price in each wear, the odds of each case and what opening it gives back on average.",
       cs2Cta: "Open the cases",
       cs2Skins: "skins",
@@ -231,71 +214,18 @@ const EN = {
       coh3Weapons: "weapons",
       aoe2Civs: "civilizations",
       aoe2Leaderboards: "ranked ladders",
-      poe2Live: "Currency and unique prices for every league, the passive tree with build export, the item encyclopedia and every patch.",
-      poe2Cta: "League prices",
-      poe2Patches: "Patch notes",
-      poe2Latest: "latest patch, change by change",
-      poe2Editions: "patches broken down since 0.5",
     },
     tools: {
       heading: "Tools",
       vhMap: { name: "World map", note: "Any seed: biomes, bosses and every place." },
       vhPlanner: { name: "Gear planner", note: "Pick what to craft and get the route." },
-      d2Drops: { name: "Drop calculator", note: "Odds per monster, with magic find." },
       rsRaid: { name: "Raid calculator", note: "What it costs to break each wall and door." },
       trTree: { name: "Crafting tree", note: "Every material of any item, down to the ore." },
-      p2Tree: { name: "Passive tree", note: "Plan your points and export the build." },
-      p2Regex: { name: "Regex builder", note: "Search strings for maps, vendors and stash." },
       dlBuilder: { name: "Build maker", note: "The in-game shop, to plan and share a build." },
       pzMap: { name: "Knox County map", note: "The whole map, with what spawns where." },
     },
   },
 
-
-  /** Path of Exile 2 (2026-09-23): por ahora sólo la pestaña Economía. */
-  poe2: {
-    tabs: { economy: "Economy", encyclopedia: "Encyclopedia", patches: "Patches", tree: "Passive Tree", regex: "Regex" },
-    soon: "Soon",
-    league: "League",
-    title: "Economy",
-    lede: "What everything is worth this league, and what is moving this week.",
-    loading: "Loading prices…",
-    loadError: "We couldn't load this league's prices.",
-    empty: "This league has no prices yet.",
-    fewData: "Too little trading in this league to tell.",
-    mode: "Mode",
-    softcore: "Softcore",
-    hardcore: "Hardcore",
-    permanent: "permanent",
-    market: (league: string) => `${league} market`,
-    reference: "Reference currency",
-    perDivine: "per divine",
-    days7: "7 d",
-    rising: "Rising",
-    falling: "Falling",
-    traded: "Most traded",
-    tradedWord: "traded",
-    priceList: "Price list",
-    exchange: "Exchange",
-    uniques: "Uniques",
-    searchTab: "Search this tab… (name, base or modifier)",
-    count: (n: number) => `${n} items`,
-    colItem: "Item",
-    colPrice: "Price",
-    colWeek: "7 days",
-    colChange: "Change",
-    colVolume: "Volume",
-    colListings: "Listings",
-    fewSales: "few sales",
-    priceIn: (league: string) => `Price in ${league}`,
-    reqLevel: "Requires level",
-    corrupted: "Corrupted",
-    listings: (n: string) => `${n} listings`,
-    chaos: "chaos",
-    exalted: "exalted",
-    note: (league: string, date: string) =>
-      `${league} league prices, updated ${date}. "Rising", "Falling" and "Most traded" only count items with at least 5 divines of volume, so things that barely sell don't take over.`,
-  },
 
   footer: {
     // The footer is on every page, but the sources are not the same on every
@@ -303,7 +233,6 @@ const EN = {
     // follows the game.
     sourcesDeadlock:
       "Match data from the public deadlock-api.com snapshot · Hero and item art from Valve",
-    sourcesPoe2: "Fontin typeface by Jos Buivenga (exljbris)",
     sourcesValheim: "Averia typeface by Dan Sayers (SIL Open Font License).",
     privacy: "Privacy Policy",
     terms: "Terms of Service",
@@ -325,27 +254,18 @@ const EN = {
     disclaimerAoe2:
       "Vestigo is an unofficial fan site and isn't endorsed by or affiliated with Microsoft or World's Edge. " +
       "Age of Empires is a trademark of Microsoft Corporation. Images and game data are property of Microsoft, used under its Game Content Usage Rules.",
-    disclaimerBlizzard:
-      "Vestigo is a fan site and isn't endorsed by or affiliated with Blizzard Entertainment. Diablo and " +
-      "Diablo II: Resurrected are trademarks or registered trademarks of Blizzard Entertainment, Inc.",
     disclaimerTis:
       "Vestigo is a fan site and isn't endorsed by or affiliated with The Indie Stone. Project Zomboid and its " +
       "content belong to The Indie Stone.",
     disclaimerReLogic:
       "Vestigo is an unofficial fan site and isn't endorsed by or affiliated with Re-Logic. Terraria and its " +
       "content belong to Re-Logic.",
-    disclaimerDigitalExtremes:
-      "Vestigo is an unofficial fan site and isn't endorsed by or affiliated with Digital Extremes. Warframe is a " +
-      "trademark of Digital Extremes Ltd., and its content belongs to Digital Extremes.",
     disclaimerConcernedApe:
       "Vestigo is an unofficial fan site and isn't endorsed by or affiliated with ConcernedApe. Stardew Valley and its " +
       "content belong to ConcernedApe LLC.",
     disclaimerFacepunch:
       "Vestigo is an unofficial fan site and isn't endorsed by or affiliated with Facepunch Studios. Rust and its " +
       "content belong to Facepunch Studios.",
-    disclaimerGgg:
-      "Vestigo is a fan site and isn't endorsed by or affiliated with Grinding Gear Games. Path of Exile is a " +
-      "trademark of Grinding Gear Games.",
     disclaimerIronGate:
       "Vestigo is a fan site and isn't endorsed by or affiliated with Iron Gate or Coffee Stain. Valheim is a " +
       "trademark of its owners.",
@@ -374,18 +294,13 @@ const ES: typeof EN = {
   brand: "Vestigo",
   games: {
     deadlock: "Deadlock",
-    poe2: "Path of Exile 2",
-    poe2Short: "PoE 2",
     valheim: "Valheim",
-    diablo2: "Diablo II: Resurrected",
-    diablo2Short: "Diablo II",
     zomboid: "Project Zomboid",
     zomboidShort: "Zomboid",
     rust: "Rust",
     terraria: "Terraria",
     stardew: "Stardew Valley",
     stardewShort: "Stardew",
-    warframe: "Warframe",
     cs2: "Counter-Strike 2",
     cs2Short: "CS2",
     coh3: "Company of Heroes",
@@ -396,19 +311,16 @@ const ES: typeof EN = {
     close: "Cerrar el menú",
     quick: {
       deadlock: { meta: "Tier list", heroes: "Héroes", player: "Jugador" },
-      poe2: { economy: "Economía", tree: "Árbol de pasivas", regex: "Regex" },
       valheim: { map: "Mapa", planner: "Planificador", bosses: "Jefes" },
-      d2r: { runewords: "Palabras rúnicas", planner: "Planificador", grail: "Grial" },
       zomboid: { map: "Mapa", items: "Objetos", recipes: "Recetas" },
       rust: { raid: "Raideo", electricity: "Electricidad", items: "Objetos" },
       terraria: { items: "Objetos", bosses: "Jefes", crafting: "Crafteo" },
       stardew: { crops: "Cultivos", villagers: "Aldeanos", predict: "Predictor" },
-      warframe: { arsenal: "Arsenal", relics: "Reliquias", farming: "Dónde farmear" },
       cs2: { cases: "Cajas", skins: "Skins", "trade-up": "Trade-up" },
       coh3: { units: "Unidades", penetration: "Penetración", leaderboards: "Ranking" },
       aoe2: { leaderboards: "Ranking", civilizations: "Civilizaciones", matchups: "Matchups" },
     },
-    groups: { survival: "Supervivencia y sandbox", arpg: "ARPG", shooters: "Shooters", rts: "Estrategia (RTS)" },
+    groups: { survival: "Supervivencia y sandbox", shooters: "Shooters", rts: "Estrategia (RTS)" },
     /** La insignia de una pestaña que ya se puede usar pero todavía se mueve. */
     beta: "Beta",
     tools: "Herramientas",
@@ -507,7 +419,6 @@ const ES: typeof EN = {
       cta: "Entrar",
       deadlock: "Tier list de héroes e ítems, funcionando ya.",
       valheim: "Una wiki y herramientas para Valheim 1.0.",
-      diablo2: "Breakpoints, palabras rúnicas y zonas de terror.",
       deadlockCta: (n: string) => `Tier list de héroes · ${n}`,
       profile: "Tu perfil",
       valheimLive: "Cada receta, comida, arma, pieza y criatura de Valheim 1.0, de dónde sale cada cosa y todos los parches.",
@@ -515,10 +426,6 @@ const ES: typeof EN = {
       valheimPatches: "Parches",
       valheimEntries: "fichas, con los nombres oficiales en español e inglés",
       valheimBiomes: "biomas, cada uno con su guía y su jefe",
-      d2rLive: "Las 33 runas con su nivel y sus palabras rúnicas, y todo lo que puede caer en Santuario, con los nombres oficiales del juego.",
-      d2rCta: "Runas y palabras rúnicas",
-      d2rRunewords: "palabras rúnicas",
-      d2rUniques: "únicos que pueden caer",
       zomboidLive: "El mapa de Knox County, todos los objetos y recetas de la Build 42, y los planificadores para durar un día más.",
       zomboidCta: "Abrir la libreta",
       zomboidItems: "objetos",
@@ -535,10 +442,6 @@ const ES: typeof EN = {
       stardewCta: "Abrir el menú",
       stardewItems: "objetos",
       stardewVillagers: "aldeanos",
-      warframeLive: "Las fisuras abiertas, Baro Ki'Teer y la incursión del día, y después cada Warframe y arma con sus partes, cada reliquia con sus recompensas, dónde farmear cada recurso y todos los mods.",
-      warframeCta: "Abrir el Arsenal",
-      warframeArsenal: "Warframes y armas",
-      warframeMods: "mods",
       cs2Live: "Cada skin, caja y colección con el precio de hoy en cada desgaste, las probabilidades de cada caja y cuánto devuelve abrirla en promedio.",
       cs2Cta: "Ver las cajas",
       cs2Skins: "skins",
@@ -549,75 +452,22 @@ const ES: typeof EN = {
       coh3Weapons: "armas",
       aoe2Civs: "civilizaciones",
       aoe2Leaderboards: "rankings",
-      poe2Live: "Los precios de monedas y únicos de cada liga, el árbol de pasivas con exportación de build, la enciclopedia de objetos y cada parche.",
-      poe2Cta: "Precios de la liga",
-      poe2Patches: "Parches",
-      poe2Latest: "último parche, cambio por cambio",
-      poe2Editions: "parches desglosados desde la 0.5",
     },
     tools: {
       heading: "Herramientas",
       vhMap: { name: "Mapa del mundo", note: "Cualquier semilla: biomas, jefes y cada lugar." },
       vhPlanner: { name: "Planificador", note: "Elegí qué fabricar y te arma la ruta." },
-      d2Drops: { name: "Calculadora de drops", note: "Probabilidad por monstruo, con hallazgo mágico." },
       rsRaid: { name: "Calculadora de raideo", note: "Cuánto cuesta romper cada pared y puerta." },
       trTree: { name: "Árbol de crafteo", note: "Cada material de cualquier objeto, hasta el mineral." },
-      p2Tree: { name: "Árbol de pasivas", note: "Planeá tus puntos y exportá la build." },
-      p2Regex: { name: "Armador de regex", note: "Cadenas de búsqueda para mapas, vendedores y alijo." },
       dlBuilder: { name: "Armador de builds", note: "La tienda del juego, para planear y compartir una build." },
       pzMap: { name: "Mapa de Knox County", note: "El mapa entero, con qué aparece en cada lugar." },
     },
   },
 
 
-  poe2: {
-    tabs: { economy: "Economía", encyclopedia: "Enciclopedia", patches: "Parches", tree: "Árbol de pasivas", regex: "Regex" },
-    soon: "Pronto",
-    league: "Liga",
-    title: "Economía",
-    lede: "Qué vale cada cosa en la liga y qué se está moviendo esta semana.",
-    loading: "Cargando precios…",
-    loadError: "No pudimos cargar los precios de esta liga.",
-    empty: "Esta liga todavía no tiene precios.",
-    fewData: "En esta liga se comercia demasiado poco para saberlo.",
-    mode: "Modo",
-    softcore: "Softcore",
-    hardcore: "Hardcore",
-    permanent: "permanente",
-    market: (league: string) => `Mercado de ${league}`,
-    reference: "Moneda de referencia",
-    perDivine: "por divino",
-    days7: "7 d",
-    rising: "Lo que más sube",
-    falling: "Lo que más baja",
-    traded: "Lo más comerciado",
-    tradedWord: "comerciados",
-    priceList: "Lista de precios",
-    exchange: "Intercambio",
-    uniques: "Únicos",
-    searchTab: "Buscar en la pestaña… (nombre, base o modificador)",
-    count: (n: number) => `${n} objetos`,
-    colItem: "Objeto",
-    colPrice: "Precio",
-    colWeek: "7 días",
-    colChange: "Cambio",
-    colVolume: "Volumen",
-    colListings: "Publicaciones",
-    fewSales: "pocas ventas",
-    priceIn: (league: string) => `Precio en ${league}`,
-    reqLevel: "Requiere nivel",
-    corrupted: "Corrompido",
-    listings: (n: string) => `${n} publicaciones`,
-    chaos: "caos",
-    exalted: "exaltados",
-    note: (league: string, date: string) =>
-      `Precios de la liga ${league}, actualizados el ${date}. "Sube", "baja" y "comerciado" cuentan sólo objetos con al menos 5 divinos de volumen, para que no manden los que casi no se venden.`,
-  },
-
   footer: {
     sourcesDeadlock:
       "Datos de partidas del snapshot público de deadlock-api.com · Arte de héroes y objetos de Valve",
-    sourcesPoe2: "Tipografía Fontin de Jos Buivenga (exljbris)",
     sourcesValheim: "Tipografía Averia de Dan Sayers (SIL Open Font License).",
     privacy: "Política de Privacidad",
     terms: "Términos del Servicio",
@@ -637,27 +487,18 @@ const ES: typeof EN = {
     disclaimerAoe2:
       "Vestigo es un sitio de fans no oficial y no está avalado por Microsoft ni World's Edge ni afiliado a ellos. " +
       "Age of Empires es una marca de Microsoft Corporation. Las imágenes y datos del juego son propiedad de Microsoft, usados según sus Game Content Usage Rules.",
-    disclaimerBlizzard:
-      "Vestigo es un sitio de fans y no está avalado por Blizzard Entertainment ni afiliado a ella. Diablo y " +
-      "Diablo II: Resurrected son marcas comerciales o marcas registradas de Blizzard Entertainment, Inc.",
     disclaimerTis:
       "Vestigo es un sitio de fans y no está avalado por The Indie Stone ni afiliado a ella. Project Zomboid y su " +
       "contenido pertenecen a The Indie Stone.",
     disclaimerReLogic:
       "Vestigo es un sitio de fans no oficial: Re-Logic no lo avala ni está afiliado a él. Terraria y su " +
       "contenido pertenecen a Re-Logic.",
-    disclaimerDigitalExtremes:
-      "Vestigo es un sitio de fans no oficial: Digital Extremes no lo avala ni está afiliado a él. Warframe es marca de " +
-      "Digital Extremes Ltd., y su contenido pertenece a Digital Extremes.",
     disclaimerConcernedApe:
       "Vestigo es un sitio de fans no oficial: ConcernedApe no lo avala ni está afiliado a él. Stardew Valley y su " +
       "contenido pertenecen a ConcernedApe LLC.",
     disclaimerFacepunch:
       "Vestigo es un sitio de fans no oficial y no está avalado por Facepunch Studios ni afiliado a ella. Rust y su " +
       "contenido pertenecen a Facepunch Studios.",
-    disclaimerGgg:
-      "Vestigo es un sitio de fans y no está avalado por Grinding Gear Games ni afiliado a ella. Path of Exile es " +
-      "una marca comercial de Grinding Gear Games.",
     disclaimerIronGate:
       "Vestigo es un sitio de fans y no está avalado por Iron Gate ni Coffee Stain, ni afiliado a ellas. Valheim es " +
       "una marca comercial de sus dueños.",

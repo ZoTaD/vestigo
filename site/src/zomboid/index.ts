@@ -6,8 +6,7 @@
  * Es uno por sección (`virtual:pz-names/<sec>`, ver `pzNamesModule` en `vite.config.ts`) y no el `index.json` entero:
  * con sus `ref` y sus cinco secciones de más son 691 KB, 143 KB con gzip, para poner un título. Por sección, con gzip:
  * objetos 74,6 KB (el más grande: 3.826 fichas), recetas 22,6 KB, rasgos 1,7 KB, habilidades 0,6 KB, profesiones
- * 0,5 KB y moodles 0,4 KB. Una ficha de rasgos baja 1,7 KB; una de objetos, la mitad de lo que bajaba antes. El índice
- * de Diablo II (`d2r/index.ts`) trae todas sus secciones juntas porque entra en 14 KB.
+ * 0,5 KB y moodles 0,4 KB. Una ficha de rasgos baja 1,7 KB; una de objetos, la mitad de lo que bajaba antes.
  *
  * `patches` no tiene fichas en el índice: su `<head>` lo sigue poniendo la pestaña con sus propios nombres.
  */

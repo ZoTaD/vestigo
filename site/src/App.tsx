@@ -46,7 +46,7 @@ function Shell({
 }) {
   const copy = useCopy();
   const { view: place } = route;
-  const { D2rArea, DeadlockArea, HomeArea, PageMeta, Poe2Area, PrivacyPage, RustArea, StardewArea, TermsPage, TerrariaArea, ValheimArea, WarframeArea, ZomboidArea, Cs2Area, Coh3Area, Aoe2Area } = areas();
+  const { DeadlockArea, HomeArea, PageMeta, PrivacyPage, RustArea, StardewArea, TermsPage, TerrariaArea, ValheimArea, ZomboidArea, Cs2Area, Coh3Area, Aoe2Area } = areas();
   const [consent, setConsent] = useState<Consent | null>(storedConsent);
   // Reopening the notice from the footer is how a decision gets withdrawn,
   // which the GDPR requires to be as easy as giving it.
@@ -113,7 +113,7 @@ function Shell({
     <div
       className="app"
       data-theme="codex"
-      data-game={place === "deadlock" || place === "poe2" || place === "valheim" || place === "d2r" || place === "zomboid" || place === "rust" || place === "terraria" || place === "stardew" || place === "warframe" || place === "cs2" || place === "coh3" || place === "aoe2" ? place : undefined}
+      data-game={place === "deadlock" || place === "valheim" || place === "zomboid" || place === "rust" || place === "terraria" || place === "stardew" || place === "cs2" || place === "coh3" || place === "aoe2" ? place : undefined}
       /**
        * La home es el único lugar que no es el códex.
        *
@@ -144,14 +144,11 @@ function Shell({
         {place === "deadlock" && (
           <DeadlockArea route={route} navigate={navigate} band={dlBand} onBand={setDlBand} />
         )}
-        {place === "poe2" && <Poe2Area route={route} navigate={navigate} />}
         {place === "valheim" && <ValheimArea route={route} navigate={navigate} />}
-        {place === "d2r" && <D2rArea route={route} navigate={navigate} />}
         {place === "zomboid" && <ZomboidArea route={route} navigate={navigate} />}
         {place === "rust" && <RustArea route={route} navigate={navigate} />}
         {place === "terraria" && <TerrariaArea route={route} navigate={navigate} />}
         {place === "stardew" && <StardewArea route={route} navigate={navigate} />}
-        {place === "warframe" && <WarframeArea route={route} navigate={navigate} />}
         {place === "cs2" && <Cs2Area route={route} navigate={navigate} />}
         {place === "coh3" && <Coh3Area route={route} navigate={navigate} />}
         {place === "aoe2" && <Aoe2Area route={route} navigate={navigate} />}
@@ -195,12 +192,10 @@ function Shell({
         </nav>
 
         {/* Las fuentes siguen al juego de la página: nombrar la que no es, es
-            peor que no nombrar ninguna. En PoE2 no se nombra a Valve (no es su juego) ni a los proveedores
-            de datos, a pedido de ZoTaD; sí el crédito que pide la licencia de
-            la tipografía Fontin. */}
-        {place !== "d2r" && place !== "zomboid" && place !== "rust" && place !== "terraria" && place !== "stardew" && place !== "warframe" && place !== "cs2" && place !== "coh3" && place !== "aoe2" && (
+            peor que no nombrar ninguna. */}
+        {place !== "zomboid" && place !== "rust" && place !== "terraria" && place !== "stardew" && place !== "cs2" && place !== "coh3" && place !== "aoe2" && (
           <p className="foot-sources">
-            {place === "poe2" ? copy.footer.sourcesPoe2 : place === "valheim" ? copy.footer.sourcesValheim : copy.footer.sourcesDeadlock}
+            {place === "valheim" ? copy.footer.sourcesValheim : copy.footer.sourcesDeadlock}
           </p>
         )}
 
@@ -216,23 +211,16 @@ function Shell({
         )}
 
         {/* Lo piden las directrices de contenido de Valve. El de Riot, que iba
-            arriba de este, se fue con TFT el 2026-09-25. En Diablo II va el de
-            Blizzard: nombrar a Valve en un juego de Blizzard no avisa nada. En
-            Rust, el de Facepunch: su política de UGC pide que quede claro que
-            no es oficial (2026-10-05). En PoE2, el de Grinding Gear Games, y
-            en Valheim, el de Iron Gate: salía el de Valve, que no es su juego
-            (2026-10-11). */}
+            arriba de este, se fue con TFT el 2026-09-25. En Rust, el de Facepunch: su política de UGC pide que quede claro que
+            no es oficial (2026-10-05). En Valheim, el de Iron
+            Gate: salía el de Valve, que no es su juego (2026-10-11). */}
         <p className="foot-legal">
-          {place === "d2r"
-            ? copy.footer.disclaimerBlizzard
-            : place === "zomboid"
+          {place === "zomboid"
               ? copy.footer.disclaimerTis
               : place === "rust"
                 ? copy.footer.disclaimerFacepunch
                 : place === "terraria"
                   ? copy.footer.disclaimerReLogic
-                  : place === "warframe"
-                  ? copy.footer.disclaimerDigitalExtremes
                   : place === "coh3"
                   ? copy.footer.disclaimerRelic
                   : place === "aoe2"
@@ -241,8 +229,6 @@ function Shell({
                   ? copy.footer.disclaimerValveCs2
                   : place === "stardew"
                   ? copy.footer.disclaimerConcernedApe
-                  : place === "poe2"
-                  ? copy.footer.disclaimerGgg
                   : place === "valheim"
                     ? copy.footer.disclaimerIronGate
                     : copy.footer.disclaimerValve}

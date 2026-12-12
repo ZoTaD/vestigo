@@ -7,18 +7,13 @@ import { heroes as dlHeroSlugs, items as dlItemSlugs } from "./deadlockSlugs";
 import { buildHeroes, PUBLISHED_BAND as DL_PUBLISHED_BAND } from "./deadlockData";
 import { buildItems as buildDlItems } from "./deadlockItemsData";
 import { loadHeroCommunityBuilds, peekHeroCommunityBuilds } from "./deadlockCommunityBuilds";
-import { LEAGUES } from "./poe2EconomyData";
-import { EDITIONS as P2_EDITIONS } from "./poe2PatchesData";
-import { loadIndex as loadP2Index, peekIndex as peekP2Index } from "./poe2EncyclopediaData";
 import { loadIndex as loadVhIndex, peekIndex as peekVhIndex } from "./valheimData";
-import { loadD2Index, peekD2Index } from "./d2r/index";
 import { loadPzNames, peekPzName } from "./zomboid/index";
 import { pzPatchName } from "./zomboid/patches/slug";
 import { loadItem as loadRsItem, peekItem as peekRsItem } from "./rust/items/data";
 import { loadItem as loadTrItem, peekItem as peekTrItem } from "./terraria/data";
 import { loadPatch as loadTrPatch, peekPatch as peekTrPatch } from "./terraria/patches/data";
 import { findMonster as findSdMonster, findVillager as findSdVillager, loadItem as loadSdItem, loadMines as loadSdMines, loadVillagers as loadSdVillagers, HAS as SD_HAS, peekItem as peekSdItem, peekMines as peekSdMines, peekVillagers as peekSdVillagers } from "./stardew/data";
-import { isDataTab as isWfTab, loadFicha as loadWfFicha, peekFicha as peekWfFicha } from "./warframe/data";
 import { isDataTab as isCs2Tab, loadFicha as loadCs2Ficha, peekFicha as peekCs2Ficha } from "./cs2/data";
 import { isDataTab as isCoh3Tab, loadFicha as loadCoh3Ficha, peekFicha as peekCoh3Ficha } from "./coh3/data";
 import { loadPatchIndex, peekPatchIndex } from "./cs2/patches/data";
@@ -136,14 +131,6 @@ function dlDetailName(route: Route, lang: "en" | "es"): string | null {
     }
     return null;
   }
-  if (route.view === "poe2") {
-    const section = route.p2Section ?? "economy";
-    if (section === "economy") return LEAGUES.find((l) => l.slug === route.detail)?.name ?? null;
-    if (section === "patches") return P2_EDITIONS.find((e) => e.slug === route.detail)?.version ?? null;
-    if (section === "tree" || section === "regex") return null;
-    const e = peekP2Index()?.find((x) => x.id === route.detail);
-    return e ? (lang === "es" ? e.es || e.en : e.en) : null;
-  }
   if (route.view === "valheim" && route.vhSection === "patches" && route.detail) {
     const e = peekVhEditions()?.find((x) => x.slug === route.detail);
     if (!e) return null;
@@ -152,10 +139,6 @@ function dlDetailName(route: Route, lang: "en" | "es"): string | null {
   }
   if (route.view === "valheim" && route.detail) {
     const e = peekVhIndex()?.find((x) => x.tab === route.vhSection && x.slug === route.detail);
-    return e ? (lang === "es" ? e.es || e.en : e.en) : null;
-  }
-  if (route.view === "d2r" && route.detail) {
-    const e = peekD2Index()?.find((x) => x.sec === route.d2Section && x.id === route.detail);
     return e ? (lang === "es" ? e.es || e.en : e.en) : null;
   }
   // Una versión de Parches de Zomboid: el nombre es la versión, que sale del slug sin bajar nada; una que no tiene
@@ -190,12 +173,6 @@ function dlDetailName(route: Route, lang: "en" | "es"): string | null {
     const d = peekSdMines();
     const m = d && findSdMonster(d, route.detail);
     return m ? (lang === "es" && m.name[1]) || m.name[0] : null;
-  }
-  // Una ficha de Warframe (Arsenal, Reliquias, Dónde farmear, Mods o un nodo del mapa estelar): el nombre sale de su archivo (uno de los 32 de la
-  // pestaña), que la pestaña pide igual. Una que no existe (`null`) no tiene nombre y el <head> queda el de la lista.
-  if (route.view === "warframe" && isWfTab(route.wfSection) && route.detail) {
-    const f = peekWfFicha(route.wfSection, route.detail);
-    return f ? (lang === "es" && f.name[1]) || f.name[0] : null;
   }
   // Una ficha de la etapa 6b de CS2 (equipo, jugador o torneo): su nombre sale del índice de fichas.
   if (route.view === "cs2" && (route.c2Section === "teams" || route.c2Section === "players" || route.c2Section === "esports") && route.detail) {
@@ -268,11 +245,7 @@ export default function PageMeta({ route }: { route: Route }) {
         (sdItem.recipes.make.length || sdItem.recipes.use.length ? SD_HAS.recipe : 0) |
         (sdItem.sources.length ? SD_HAS.shop : 0)
       : null;
-    // Un mod o un arcano: la ficha dice cuál (el título cambia). Un nodo del mapa estelar: su planeta y su tipo de misión.
-    const wfMod = route.view === "warframe" && route.wfSection === "mods" && route.detail ? peekWfFicha("mods", route.detail) : null;
-    const wfNode = route.view === "warframe" && route.wfSection === "star-chart" && route.detail ? peekWfFicha("star-chart", route.detail) : null;
-    const wfHead = wfMod ? { arcane: wfMod.kind === "arcane" } : wfNode ? { planet: wfNode.planet, type: wfNode.type } : null;
-    const { title, description } = metaFor(route, lang, detail, via, rsHas, trHas, sdHas, wfHead);
+    const { title, description } = metaFor(route, lang, detail, via, rsHas, trHas, sdHas);
     const url = routeUrl(route);
 
     document.title = title;
@@ -305,15 +278,8 @@ export default function PageMeta({ route }: { route: Route }) {
     setMeta("name", "twitter:image", image);
     };
     apply(dlDetailName(route, lang));
-    // Una ficha de la enciclopedia de PoE2 saca su nombre del índice, que se
-    // pide aparte: si todavía no llegó, se vuelve a escribir el <head> cuando
-    // llega, así el título no se queda en el genérico de la pestaña.
-    if (route.view === "poe2" && route.p2Section === "encyclopedia" && route.detail?.includes("/") && !peekP2Index()) {
-      let vivo = true;
-      loadP2Index().then(() => vivo && apply(dlDetailName(route, lang)), () => undefined);
-      return () => { vivo = false; };
-    }
-    // Igual para una ficha de Valheim: el nombre sale del índice de la sección.
+    // Una ficha de Valheim saca su nombre del índice de la sección, que se pide aparte: si todavía no llegó, se vuelve a
+    // escribir el <head> cuando llega, así el título no se queda en el genérico de la pestaña.
     if (route.view === "valheim" && route.vhSection === "patches" && route.detail && !peekVhEditions()) {
       let vivo = true;
       loadVhEditions().then(() => vivo && apply(dlDetailName(route, lang)), () => undefined);
@@ -332,12 +298,6 @@ export default function PageMeta({ route }: { route: Route }) {
         loadHeroCommunityBuilds(heroId).then(() => vivo && apply(dlDetailName(route, lang)), () => undefined);
         return () => { vivo = false; };
       }
-    }
-    // Y para una ficha de Diablo II, con el índice de su wiki.
-    if (route.view === "d2r" && route.detail && !peekD2Index()) {
-      let vivo = true;
-      loadD2Index().then(() => vivo && apply(dlDetailName(route, lang)), () => undefined);
-      return () => { vivo = false; };
     }
     // Y para una de Project Zomboid, con los nombres de su sección (no los de todas: ver `zomboid/index.ts`).
     const pz = pzNameKey(route);
@@ -377,12 +337,6 @@ export default function PageMeta({ route }: { route: Route }) {
     if (route.view === "stardew" && route.sdSection === "mines" && route.detail && !peekSdMines()) {
       let vivo = true;
       loadSdMines().then(() => vivo && apply(dlDetailName(route, lang)), () => undefined);
-      return () => { vivo = false; };
-    }
-    // Y para una ficha de Warframe: su archivo.
-    if (route.view === "warframe" && isWfTab(route.wfSection) && route.detail && peekWfFicha(route.wfSection, route.detail) === undefined) {
-      let vivo = true;
-      loadWfFicha(route.wfSection, route.detail).then(() => vivo && apply(dlDetailName(route, lang)), () => undefined);
       return () => { vivo = false; };
     }
     // Y para una ficha de la etapa 6b de CS2: el índice de fichas.

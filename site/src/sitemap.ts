@@ -3,7 +3,7 @@ import type { RustPage } from "./rust/sitemapPages";
 import { DLE_RANKING_OPEN } from "./dle/modes";
 import { isIndexable } from "./indexPolicy";
 import { AOE2_OCULTO } from "./gameGroups";
-import { LANGS, DEADLOCK_PAGES, D2R_SECTIONS, POE2_SECTIONS, PZ_DETAIL_SECTIONS, PZ_DETAILS_PENDING, PZ_PUBLISHED,PZ_SEGMENT, RUST_PUBLISHED, RUST_SEGMENT, STARDEW_DETAIL_SECTIONS, STARDEW_PUBLISHED, STARDEW_SEGMENT, WF_DETAIL_SECTIONS, WF_PUBLISHED, WF_SEGMENT, CS2_SEGMENT, CS2_SECTIONS, CS2_DETAIL_SECTIONS, COH3_SEGMENT, COH3_SECTIONS, cohTabs, AOE2_SEGMENT, AOE2_SECTIONS, TERRARIA_PUBLISHED, TERRARIA_SEGMENT, SITE_ORIGIN, VALHEIM_TABS, CALC_TOOLS, parseRoute, routePath, slugify, type D2rTab, type PzTab, type ValheimTab } from "./route";
+import { LANGS, DEADLOCK_PAGES, PZ_DETAIL_SECTIONS, PZ_DETAILS_PENDING, PZ_PUBLISHED, PZ_SEGMENT, RUST_PUBLISHED, RUST_SEGMENT, STARDEW_DETAIL_SECTIONS, STARDEW_PUBLISHED, STARDEW_SEGMENT, CS2_SEGMENT, CS2_SECTIONS, CS2_DETAIL_SECTIONS, COH3_SEGMENT, COH3_SECTIONS, cohTabs, AOE2_SEGMENT, AOE2_SECTIONS, TERRARIA_PUBLISHED, TERRARIA_SEGMENT, SITE_ORIGIN, VALHEIM_TABS, CALC_TOOLS, parseRoute, routePath, slugify, type PzTab, type ValheimTab } from "./route";
 
 /**
  * The list of addresses we ask Google to crawl.
@@ -39,19 +39,6 @@ export interface NewsEntry {
 }
 
 /**
- * Lo que el sitemap necesita de Path of Exile 2 (2026-09-23): las ligas de la
- * economía, las fichas de la enciclopedia y las ediciones del diario de
- * parches, tal como las escriben los pipelines de `games/poe2`.
- */
-export interface Poe2SitemapData {
-  /** La primera es la de por defecto, que ya es `/poe2` a secas. */
-  leagues: { slug: string; name: string }[];
-  /** Cada ficha, con su id `<cat>/<slug>`, que es su dirección. */
-  entries: { id: string; cat: string; en: string; es: string }[];
-  editions: { slug: string; version: string; date: string; title: { en: string; es: string | null } }[];
-}
-
-/**
  * Lo que el sitemap necesita de Valheim (2026-09-24): las fichas del índice
  * de la sección y las ediciones de la Crónica, tal como las escriben
  * `games/valheim/pipeline/site.py` y `patches.py`.
@@ -59,25 +46,6 @@ export interface Poe2SitemapData {
 export interface ValheimSitemapData {
   entries: { slug: string; tab: ValheimTab; en: string; es: string }[];
   editions: { slug: string; version: string; date: string; title: { en?: string; es?: string } }[];
-}
-
-/**
- * Lo que el sitemap necesita de Diablo II (2026-09-29): el `meta.json` que
- * escribe `games/d2r/tools/extract.py`, más los índices de fichas (la wiki y los
- * jefes de la calculadora de drops) y los parches resumidos.
- */
-export interface D2rSitemapData {
-  build: string;
-  patch: string;
-  /** Cuándo cambiaron los datos de verdad (el extractor no la mueve si no cambió nada). */
-  extractedAt: string;
-  /**
-   * Las fichas, con su pestaña: las de la wiki (`wiki/index.json`: runas, palabras rúnicas, únicos, conjuntos y clases) y
-   * las de los jefes y superúnicos de la calculadora de drops (`drops/index.json`).
-   */
-  index?: { sec: D2rTab; id: string; en: string; es: string }[];
-  /** Los parches resumidos (`patches/index.json`), con su fecha: es su `lastmod`. */
-  patches?: { slug: string; version: string; date: string }[];
 }
 
 /** Lo que el sitemap necesita de Terraria (2026-10-12): `meta.json` y las fichas de `site/list.json` con sus nombres. */
@@ -103,24 +71,6 @@ export interface StardewSitemapData {
   villagers?: { slug: string; en: string; es: string }[];
   /** Los monstruos con ficha en Minas y combate (`mines.json`): slug inglés y nombres. */
   monsters?: { slug: string; en: string; es: string }[];
-}
-
-/**
- * Lo que el sitemap necesita de Warframe (2026-10-27): el sello de `meta.json` y la lista de cada pestaña con ficha (slug
- * inglés y nombres). Lo arma `warframe/sitemapData.ts`, que además anota los slugs en español.
- */
-export interface WarframeSitemapData {
-  generatedAt?: string;
-  arsenal?: { slug: string; en: string; es: string }[];
-  /** Los nombres van sin la palabra "Relic"/"Reliquia". */
-  relics?: { slug: string; en: string; es: string }[];
-  farming?: { slug: string; en: string; es: string }[];
-  /** `arcane`: es un arcano y no un mod. */
-  mods?: { slug: string; en: string; es: string; arcane?: true }[];
-  /** Los nodos del mapa estelar, con su planeta y su tipo de misión (en inglés), que el título nombra. */
-  "star-chart"?: { slug: string; en: string; es: string; planet: [en: string, es: string]; type: string }[];
-  /** Fichas de mods que cambiaron de dirección (`mods/moved.json`): slug viejo -> nuevo, por idioma. */
-  modsMoved?: { en: Record<string, string>; es: Record<string, string> };
 }
 
 /** Lo que el sitemap necesita de CS2 (2026-11-03): el sello del catálogo y cada ficha (nombre en inglés en los dos idiomas). */
@@ -216,9 +166,6 @@ export interface ZomboidSitemapData {
   patches?: { slug: string; version: string; date: string; updated?: string }[];
 }
 
-/** Las categorías de la enciclopedia, en el orden de sus pestañas. */
-export const POE2_CATS = ["gems", "uniques", "bases", "currency"] as const;
-
 export interface SitemapData {
   /** Deadlock's catalog: hero and item name, in both languages. */
   dlHeroes: Record<string, { name: Localized }>;
@@ -236,12 +183,8 @@ export interface SitemapData {
    * prerenderizada. Opcional: un checkout sin el pipeline corrido no tiene fichas de builds.
    */
   dlBuilds?: Record<string, { id: number; name: string }[]>;
-  /** Path of Exile 2. Opcional por lo mismo que `dlNews`. */
-  p2?: Poe2SitemapData;
   /** Valheim. Opcional por lo mismo. */
   vh?: ValheimSitemapData;
-  /** Diablo II: Resurrected. Opcional por lo mismo. */
-  d2?: D2rSitemapData;
   /** Project Zomboid. Opcional por lo mismo. */
   zb?: ZomboidSitemapData;
   /** Rust. Opcional por lo mismo. */
@@ -250,8 +193,6 @@ export interface SitemapData {
   tr?: TerrariaSitemapData;
   /** Stardew Valley. Opcional por lo mismo. */
   sd?: StardewSitemapData;
-  /** Warframe. Opcional por lo mismo. */
-  wf?: WarframeSitemapData;
   /** CS2. Opcional por lo mismo. */
   c2?: Cs2SitemapData;
   /** Company of Heroes 3. Opcional por lo mismo. */
@@ -262,7 +203,7 @@ export interface SitemapData {
    * Cuándo cambió de verdad cada juego, tal como lo sella su pipeline (ver
    * `sitemapLastmod`). Lo que no tiene sello va sin fecha.
    */
-  dates?: { deadlock?: string; poe2Economy?: string; valheim?: string; d2r?: string; zomboid?: string; rust?: string; terraria?: string; stardew?: string; warframe?: string; cs2?: string; coh3?: string; aoe2?: string; coh2?: string; coh1?: string; coh2Data?: string; coh1Data?: string };
+  dates?: { deadlock?: string; valheim?: string; zomboid?: string; rust?: string; terraria?: string; stardew?: string; cs2?: string; coh3?: string; aoe2?: string; coh2?: string; coh1?: string; coh2Data?: string; coh1Data?: string };
 }
 
 /**
@@ -274,20 +215,18 @@ export interface SitemapData {
  * indexadas. El de cada juego se queda con sus fichas y sus ediciones de parches.
  */
 /**
- * Los juegos escondidos (2026-11-05): PoE2, Diablo II y Warframe salen del sitemap, del menú y de la portada, pero sus
- * páginas siguen publicadas y prerenderizadas, así lo que Google ya conoce no da 404. Se borran el 2026-12-05 con 301 al
- * Home. `sitemapPaths` los sigue listando porque de ahí sale también el prerender.
+ * Los juegos escondidos: publicados y prerenderizados, pero fuera del sitemap. Hoy sólo AoE2 si `AOE2_OCULTO`
+ * (`gameGroups.ts`) vuelve a `true`. `sitemapPaths` los sigue listando porque de ahí sale también el prerender.
  */
-export const SITEMAP_HIDDEN: SitemapGroup[] = ["poe2", "d2r", "warframe", ...(AOE2_OCULTO ? (["aoe2"] as const) : [])];
-// AoE2 también, mientras está oculto (2026-11-26, `AOE2_OCULTO` en `gameGroups.ts`).
-const HIDDEN_SEGMENTS = new Set(["poe2", "d2r", WF_SEGMENT, ...(AOE2_OCULTO ? [AOE2_SEGMENT] : [])]);
+export const SITEMAP_HIDDEN: SitemapGroup[] = AOE2_OCULTO ? ["aoe2"] : [];
+const HIDDEN_SEGMENTS = new Set<string>(AOE2_OCULTO ? [AOE2_SEGMENT] : []);
 
 /** Si una dirección es de un juego escondido (no va a ningún sitemap). */
 export function isHiddenPath(path: string): boolean {
   return HIDDEN_SEGMENTS.has(path.split("/")[2]);
 }
 
-export const SITEMAP_GROUPS = ["main", "deadlock", "poe2", "valheim", "d2r", "zomboid", "rust", "terraria", "stardew", "warframe", "cs2", "coh3", "aoe2"] as const;
+export const SITEMAP_GROUPS = ["main", "deadlock", "valheim", "zomboid", "rust", "terraria", "stardew", "cs2", "coh3", "aoe2"] as const;
 export type SitemapGroup = (typeof SITEMAP_GROUPS)[number];
 
 function sitemapGroup(path: string): SitemapGroup {
@@ -298,11 +237,10 @@ function sitemapGroup(path: string): SitemapGroup {
   if (game === RUST_SEGMENT) return "rust";
   if (game === TERRARIA_SEGMENT) return "terraria";
   if (game === STARDEW_SEGMENT) return "stardew";
-  if (game === WF_SEGMENT) return "warframe";
   if (game === CS2_SEGMENT) return "cs2";
   if (game === COH3_SEGMENT || game === "coh2" || game === "coh1") return "coh3";
   if (game === AOE2_SEGMENT) return "aoe2";
-  return game === "deadlock" || game === "poe2" || game === "valheim" || game === "d2r" ? game : "main";
+  return game === "deadlock" || game === "valheim" ? game : "main";
 }
 
 /** La más nueva de unas fechas, o nada si no hay ninguna. */
@@ -315,7 +253,7 @@ function newest(dates: (string | undefined)[]): string | undefined {
  *
  * Hasta el 2026-09-26 todas las URLs llevaban la fecha de los datos de
  * Deadlock, que se regeneran cada día: el sitemap decía que las 10.500 páginas
- * (fichas de Valheim y PoE2 incluidas) cambiaron hoy. Google usa `lastmod` sólo
+ * (fichas de Valheim incluidas) cambiaron hoy. Google usa `lastmod` sólo
  * si es "consistently and verifiably accurate", y cuando no lo es deja de
  * leerlo en todo el sitio. Por eso cada página lleva la fecha de lo que la
  * alimenta, y la que no tiene sello va sin `lastmod` antes que con uno falso.
@@ -330,15 +268,6 @@ export function sitemapLastmod(path: string, data: SitemapData): string | undefi
     }
     return day(data.dates?.deadlock);
   }
-  if (game === "poe2") {
-    const editions = data.p2?.editions ?? [];
-    if (section === "patches") {
-      return day(detail ? editions.find((e) => e.slug === detail)?.date : newest(editions.map((e) => e.date)));
-    }
-    // `/poe2` a secas es la economía de la liga por defecto.
-    if (!section || section === "economy") return day(data.dates?.poe2Economy);
-    return undefined;
-  }
   if (game === "valheim") {
     const editions = data.vh?.editions ?? [];
     if (section === "patches") {
@@ -346,22 +275,13 @@ export function sitemapLastmod(path: string, data: SitemapData): string | undefi
     }
     return day(data.dates?.valheim);
   }
-  if (game === "d2r") {
-    // En español la pestaña se llama "parches": se lee la ruta y no el segmento.
-    const route = parseRoute(path);
-    const patches = data.d2?.patches ?? [];
-    if (route.d2Section === "patches") {
-      return day(route.detail ? patches.find((p) => p.slug === route.detail)?.date : newest(patches.map((p) => p.date)));
-    }
-    return day(data.dates?.d2r);
-  }
   if (game === PZ_SEGMENT) {
     // En español la pestaña se llama "mapa" y "objetos": se lee la ruta y no el segmento. Sin el sello del mapa, la
     // fecha de la sección antes que ninguna. El botín mueve la del Mapa y la de Objetos (lista y fichas): la más
     // reciente entre su sello y la propia de cada una; sin el sello del botín, queda como estaba.
     const route = parseRoute(path);
     const sec = route.pzSection;
-    // Parches, como Diablo II: cada versión con la fecha en que se tocó su página, y la lista con la más nueva.
+    // Parches: cada versión con la fecha en que se tocó su página, y la lista con la más nueva.
     if (sec === "patches") {
       const patches = data.zb?.patches ?? [];
       const when = (p: { date: string; updated?: string }) => p.updated ?? p.date;
@@ -377,7 +297,6 @@ export function sitemapLastmod(path: string, data: SitemapData): string | undefi
   }
   if (game === TERRARIA_SEGMENT) return day(data.dates?.terraria);
   if (game === STARDEW_SEGMENT) return day(data.dates?.stardew);
-  if (game === WF_SEGMENT) return day(data.dates?.warframe);
   // CS2: la fecha del catálogo. Los precios cambian todos los días y no mueven el `lastmod` (si no, cambiaría en todas).
   if (game === CS2_SEGMENT) return day(data.dates?.cs2);
   if (game === COH3_SEGMENT) return day(data.dates?.coh3);
@@ -504,19 +423,6 @@ export function sitemapPaths(data: SitemapData): string[] {
       paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "dle", detail }));
     }
 
-    // Path of Exile 2 entero (2026-09-23): cada pestaña, cada liga de la
-    // economía salvo la de por defecto (que ya es /poe2), cada categoría y cada
-    // ficha de la enciclopedia, y cada edición del diario de parches.
-    if (data.p2) {
-      const p2 = (p2Section: (typeof POE2_SECTIONS)[number], detail?: string) =>
-        routePath({ ...base, lang, view: "poe2", p2Section, detail });
-      for (const s of POE2_SECTIONS) paths.push(p2(s));
-      for (const l of data.p2.leagues.slice(1)) paths.push(p2("economy", l.slug));
-      for (const c of POE2_CATS) if (data.p2.entries.some((e) => e.cat === c)) paths.push(p2("encyclopedia", c));
-      for (const e of data.p2.entries) paths.push(p2("encyclopedia", e.id));
-      for (const e of data.p2.editions) paths.push(p2("patches", e.slug));
-    }
-
     // Valheim entero (2026-09-24): la portada, las diez pestañas, cada ficha
     // (objetos, piezas, criaturas, biomas y jefes) y la Crónica con cada edición.
     if (data.vh) {
@@ -529,15 +435,6 @@ export function sitemapPaths(data: SitemapData): string[] {
       paths.push(routePath({ ...base, lang, view: "valheim", vhSection: "progress" }));
       for (const tool of CALC_TOOLS) paths.push(routePath({ ...base, lang, view: "valheim", vhSection: "calculators", detail: tool === "food" ? undefined : tool }));
       for (const e of data.vh.editions) paths.push(routePath({ ...base, lang, view: "valheim", vhSection: "patches", detail: e.slug }));
-    }
-
-    // Diablo II: Resurrected (2026-09-29): la portada, cada pestaña, cada ficha (la wiki y los jefes de la calculadora de
-    // drops) y cada parche resumido.
-    if (data.d2) {
-      paths.push(routePath({ ...base, lang, view: "d2r", d2Section: "home" }));
-      for (const s of D2R_SECTIONS) paths.push(routePath({ ...base, lang, view: "d2r", d2Section: s }));
-      for (const e of data.d2.index ?? []) paths.push(routePath({ ...base, lang, view: "d2r", d2Section: e.sec, detail: e.id }));
-      for (const p of data.d2.patches ?? []) paths.push(routePath({ ...base, lang, view: "d2r", d2Section: "patches", detail: p.slug }));
     }
 
     // Project Zomboid (2026-09-30): la portada, las pestañas que ya tienen página (`PZ_PUBLISHED`) y las fichas de las
@@ -576,16 +473,6 @@ export function sitemapPaths(data: SitemapData): string[] {
       for (const s of STARDEW_PUBLISHED) {
         if (!STARDEW_DETAIL_SECTIONS.includes(s) || !(s in fichas)) continue;
         for (const f of fichas[s as keyof typeof fichas]) paths.push(routePath({ ...base, lang, view: "stardew", sdSection: s, detail: f.slug }));
-      }
-    }
-    // Warframe (2026-10-27): la portada, las pestañas publicadas y una ficha por parte del Arsenal, reliquia, recurso, mod o
-    // arcano y nodo del mapa estelar.
-    if (data.wf) {
-      paths.push(routePath({ ...base, lang, view: "warframe", wfSection: "home" }));
-      for (const s of WF_PUBLISHED) paths.push(routePath({ ...base, lang, view: "warframe", wfSection: s }));
-      for (const s of WF_PUBLISHED) {
-        if (!WF_DETAIL_SECTIONS.includes(s)) continue;
-        for (const f of (data.wf as Partial<Record<string, { slug: string }[]>>)[s] ?? []) paths.push(routePath({ ...base, lang, view: "warframe", wfSection: s, detail: f.slug }));
       }
     }
     // CS2 (2026-11-03): la portada, las pestañas (Trade-up, de la etapa 2, sin fichas) y una ficha por skin, caja y colección.
@@ -665,26 +552,9 @@ export function sitemapPaths(data: SitemapData): string[] {
  * un enlace compartido que abría otra cosa. Netlify lee este archivo antes que las reglas de `netlify.toml`.
  *
  * - La tier list de Deadlock: `/deadlock` → `/deadlock/tier-list` (ver `DL_TIER_LIST`).
- * - Cada página de Diablo II en español con la dirección de las palabras en inglés (`/es/d2r/runewords/enigma`,
- *   publicada el 29/9) → la de ahora (`/es/d2r/palabras-runicas/enigma`).
- * - La liga por defecto de PoE2 con su nombre (`/poe2/economy/forbidden-rites`) → `/poe2`, que es su página
- *   (2026-10-11): la app armaba esa dirección al elegir la liga y las fichas de únicos la enlazaban.
  */
-export function redirectsFile(data: SitemapData): string {
-  const lines = LANGS.map((lang) => `/${lang}/deadlock  ${routePath({ lang, view: "deadlock", dlSection: "meta" })}  301`);
-  const league = data.p2?.leagues[0]?.slug;
-  if (league) for (const lang of LANGS) lines.push(`/${lang}/poe2/economy/${league}  /${lang}/poe2  301`);
-  for (const path of sitemapPaths(data)) {
-    if (!path.startsWith("/es/d2r/")) continue;
-    const old = "/es" + routePath({ ...parseRoute(path), lang: "en" }).slice("/en".length);
-    if (old !== path) lines.push(`${old}  ${path}  301`);
-  }
-  // Warframe (2026-10-27): las variantes de mods que salieron de la pestaña, a la que quedó con su nombre.
-  for (const lang of LANGS) {
-    const root = routePath({ lang, view: "warframe", dlSection: "meta", wfSection: "mods" });
-    for (const [from, to] of Object.entries(data.wf?.modsMoved?.[lang] ?? {})) lines.push(`${root}/${from}  ${root}/${to}  301`);
-  }
-  return lines.length ? lines.join("\n") + "\n" : "";
+export function redirectsFile(): string {
+  return LANGS.map((lang) => `/${lang}/deadlock  ${routePath({ lang, view: "deadlock", dlSection: "meta" })}  301`).join("\n") + "\n";
 }
 
 /**
@@ -697,9 +567,9 @@ export function redirectsFile(data: SitemapData): string {
 export function sitemapXml(data: SitemapData, group?: SitemapGroup): string {
   const paths = sitemapPaths(data).filter((p) => !isHiddenPath(p) && isIndexable(p) && (!group || sitemapGroup(p) === group));
   // Group by the page, so both languages of one page list each other. La página
-  // es la dirección en inglés de su ruta, no la dirección sin el idioma: desde el
-  // 2026-09-30 Diablo II en español lleva otras palabras (`/es/d2r/unicos/…` es
-  // `/en/d2r/uniques/…`) y, sacando sólo el idioma, cada una quedaba sola.
+  // es la dirección en inglés de su ruta, no la dirección sin el idioma: varios
+  // juegos llevan otras palabras en español (`/es/project-zomboid/objetos/…` es
+  // `/en/project-zomboid/items/…`) y, sacando sólo el idioma, cada una quedaba sola.
   const byPage = new Map<string, string[]>();
   for (const path of paths) {
     const key = routePath({ ...parseRoute(path), lang: "en" });

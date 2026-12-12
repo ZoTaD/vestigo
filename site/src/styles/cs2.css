@@ -29,7 +29,7 @@
 }
 /* --- La cáscara alrededor de la sección ------------------------------------------------------------------------------
    La barra y el pie del sitio en la tinta azul marino, con la piedra y el dorado de acento; la sección ocupa todo el
-   ancho y sin el grano del sitio, como Warframe y Stardew. */
+   ancho y sin el grano del sitio, como Stardew. */
 [data-theme="codex"][data-game="cs2"] {
   --bg: #1d2a3a;
   --bg-2: #24344a;

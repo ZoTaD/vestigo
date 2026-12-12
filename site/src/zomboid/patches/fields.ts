@@ -62,7 +62,7 @@ export function recipeLine(line: string, names: Record<string, Loc>, lang: Lang)
 }
 
 /**
- * Una fecha `AAAA-MM-DD` con el idioma de la página ("28 de septiembre de 2026"), como en Diablo II. Al mediodía UTC y
+ * Una fecha `AAAA-MM-DD` con el idioma de la página ("28 de septiembre de 2026"). Al mediodía UTC y
  * en UTC: el mismo día en el servidor y en el navegador, sin corrimiento por la zona horaria.
  */
 export const fmtDate = (d: string, lang: Lang): string =>

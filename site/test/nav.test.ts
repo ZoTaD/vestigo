@@ -46,7 +46,7 @@ describe("la barra: el menú de juegos", () => {
     expect(render("en", "/en/rust", "rust")).toMatch(/class="top-here"[^>]*>Rust</);
   });
 
-  it("PoE2, Diablo II y Warframe, escondidos desde el 2026-11-05, tampoco", () => {
+  it("PoE2, Diablo II y Warframe, que salieron el 2026-12-11, tampoco", () => {
     const home = render("en", "/en", "home");
     for (const logo of ["poe2.png", "d2r.png", "warframe.svg"]) expect(home).not.toContain(`/logos/${logo}`);
     expect(home).not.toMatch(/href="\/en\/(poe2|d2r|warframe)/);

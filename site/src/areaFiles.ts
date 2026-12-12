@@ -1,4 +1,4 @@
-import type { D2rSection, DeadlockSection, PzSection, Route, RustSection, StardewSection, TerrariaSection, ValheimSection, View, WfSection, Cs2Section, Coh3Section, Aoe2Section } from "./route";
+import type { DeadlockSection, PzSection, Route, RustSection, StardewSection, TerrariaSection, ValheimSection, View, Cs2Section, Coh3Section, Aoe2Section } from "./route";
 
 /**
  * El archivo de cada vista, para que `vite.config.ts` encuentre su chunk en el
@@ -12,14 +12,11 @@ import type { D2rSection, DeadlockSection, PzSection, Route, RustSection, Starde
 export const AREA_FILES: Partial<Record<View, string>> = {
   home: "src/Home.tsx",
   deadlock: "src/DeadlockArea.tsx",
-  poe2: "src/Poe2Area.tsx",
   valheim: "src/Valheim.tsx",
-  d2r: "src/D2r.tsx",
   zomboid: "src/Zomboid.tsx",
   rust: "src/Rust.tsx",
   terraria: "src/Terraria.tsx",
   stardew: "src/Stardew.tsx",
-  warframe: "src/Warframe.tsx",
   cs2: "src/Cs2.tsx",
   coh3: "src/Coh3.tsx",
   aoe2: "src/Aoe2.tsx",
@@ -48,26 +45,6 @@ export const DEADLOCK_TAB_FILES: Partial<Record<DeadlockSection, string>> = {
   map: "src/DeadlockMap.tsx",
   player: "src/DeadlockPlayer.tsx",
   match: "src/DeadlockReport.tsx",
-};
-
-/**
- * Las pestañas de Diablo II que viajan en su propio chunk, igual que `TABS` en
- * `D2r.tsx` (2026-09-29). La portada viene con el área.
- */
-export const D2R_TAB_FILES: Partial<Record<D2rSection, string>> = {
-  runes: "src/d2r/D2rRunes.tsx",
-  runewords: "src/d2r/D2rRunewords.tsx",
-  uniques: "src/d2r/D2rUniques.tsx",
-  sets: "src/d2r/D2rSets.tsx",
-  bases: "src/d2r/D2rBases.tsx",
-  cube: "src/d2r/D2rCube.tsx",
-  classes: "src/d2r/D2rClasses.tsx",
-  "terror-zones": "src/d2r/D2rZones.tsx",
-  breakpoints: "src/d2r/D2rBreakpoints.tsx",
-  drops: "src/d2r/D2rDrops.tsx",
-  planner: "src/d2r/D2rPlanner.tsx",
-  grail: "src/d2r/D2rGrail.tsx",
-  patches: "src/d2r/D2rPatches.tsx",
 };
 
 /**
@@ -127,23 +104,6 @@ export const STARDEW_TAB_FILES: Partial<Record<StardewSection, string>> = {
   quests: "src/stardew/quests/StardewQuests.tsx",
   predict: "src/stardew/predict/StardewPredict.tsx",
   planner: "src/stardew/planner/StardewPlanner.tsx",
-};
-
-/**
- * Las pestañas de Warframe que viajan en su propio chunk, igual que `TABS` en `Warframe.tsx` (2026-10-27; lo cuida
- * `test/areas.test.ts`). Cada una suma acá su línea el día que tiene página. La portada viene con el área.
- */
-export const WF_TAB_FILES: Partial<Record<WfSection, string>> = {
-  arsenal: "src/warframe/arsenal/WfArsenal.tsx",
-  relics: "src/warframe/relics/WfRelics.tsx",
-  farming: "src/warframe/farming/WfFarming.tsx",
-  mods: "src/warframe/mods/WfMods.tsx",
-  "star-chart": "src/warframe/starchart/WfStarChart.tsx",
-  mastery: "src/warframe/mastery/WfMastery.tsx",
-  "prime-vault": "src/warframe/vault/WfVault.tsx",
-  baro: "src/warframe/baro/WfBaro.tsx",
-  builder: "src/warframe/builder/WfBuilder.tsx",
-  rivens: "src/warframe/rivens/WfRivens.tsx",
 };
 
 /**
@@ -254,9 +214,7 @@ export function filesFor(route: Route): string[] {
         : isDuosDetail(route)
           ? "src/DeadlockDuos.tsx"
           : DEADLOCK_TAB_FILES[route.dlSection]
-      : route.view === "d2r"
-        ? D2R_TAB_FILES[route.d2Section ?? "home"]
-        : route.view === "zomboid"
+      : route.view === "zomboid"
           ? PZ_TAB_FILES[route.pzSection ?? "home"]
           : route.view === "rust"
             ? RUST_TAB_FILES[route.rsSection ?? "home"]
@@ -266,9 +224,7 @@ export function filesFor(route: Route): string[] {
               ? TERRARIA_TAB_FILES[route.trSection ?? "home"]
               : route.view === "stardew"
                 ? STARDEW_TAB_FILES[route.sdSection ?? "home"]
-                : route.view === "warframe"
-                  ? WF_TAB_FILES[route.wfSection ?? "home"]
-                  : route.view === "cs2"
+                : route.view === "cs2"
                     ? CS2_TAB_FILES[route.c2Section ?? "home"]
                     : route.view === "coh3"
                     ? COH3_TAB_FILES[route.c3Section ?? "home"]

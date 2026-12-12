@@ -1,7 +1,7 @@
 import type { Game } from "./Nav";
 
 /** Las categorías en las que se reparten los juegos, en el menú de la barra y en la portada. */
-export type GameGroup = "survival" | "arpg" | "shooters" | "rts";
+export type GameGroup = "survival" | "shooters" | "rts";
 
 /**
  * Qué juego va en qué categoría y en qué orden (2026-10-12). Un juego nuevo se suma acá y a `GAME_LOGOS`, y aparece
@@ -11,8 +11,8 @@ export type GameGroup = "survival" | "arpg" | "shooters" | "rts";
  * así lo que Google ya conoce no da 404, pero no se ofrece en el menú ni en la portada. Para volver a mostrarlo, va
  * de nuevo acá y en `Home.tsx` (ver el historial de git).
  *
- * PoE2, Diablo II y Warframe (la categoría ARPG entera) tampoco desde el 2026-11-05: además salen del sitemap
- * (`SITEMAP_HIDDEN` en `sitemap.ts`) y se borran el 2026-12-05 con 301 al Home.
+ * PoE2, Diablo II y Warframe (la categoría ARPG) salieron del sitio el 2026-12-11: sus direcciones van con 301 a la
+ * portada (`netlify.toml`).
  */
 /**
  * Age of Empires II sale oculto (2026-11-26): publicado para que el colector diario junte partidas antes de anunciarlo,
@@ -40,13 +40,10 @@ export const GAME_LOGOS: Record<Game, [w: number, h: number]> = {
   stardew: [86, 39],
   rust: [119, 29],
   terraria: [121, 28],
-  d2r: [106, 32],
-  poe2: [78, 40],
-  warframe: [116, 30],
   cs2: [88, 34],
   coh3: [66, 40],
   aoe2: [59, 40],
 };
 
-/** El archivo del logo de un juego en `public/logos/`: casi todos son PNG sacados de la caché de Steam; el de Warframe es un SVG propio. */
-export const logoFile = (game: Game): string => (game === "warframe" ? "warframe.svg" : `${game}.png`);
+/** El archivo del logo de un juego en `public/logos/`. */
+export const logoFile = (game: Game): string => `${game}.png`;

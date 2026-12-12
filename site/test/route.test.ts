@@ -68,6 +68,14 @@ describe("parseRoute", () => {
   });
 });
 
+/** Path of Exile 2, Diablo II y Warframe salieron el 2026-12-11: lo mismo que TFT (abajo). */
+it("las direcciones de PoE2, Diablo II y Warframe caen en la portada de su idioma", () => {
+  for (const p of ["poe2", "poe2/encyclopedia/gems/comet", "d2r/unicos/la-rechinante", "warframe/arsenal/excalibur"]) {
+    expect(parseRoute(`/en/${p}`)).toMatchObject({ lang: "en", view: "home" });
+    expect(parseRoute(`/es/${p}`)).toMatchObject({ lang: "es", view: "home" });
+  }
+});
+
 /**
  * TFT salió del sitio el 2026-09-15 (ver `route.ts`). Sus direcciones estaban
  * indexadas y compartidas, así que siguen llegando; en producción las contesta
@@ -189,90 +197,44 @@ describe("las páginas de héroe e ítem de Deadlock", () => {
   });
 });
 
-describe("Path of Exile 2", () => {
-  it("/poe2 es la Economía, sin el nombre de la pestaña en la URL", () => {
-    const r = parseRoute("/es/poe2");
-    expect(r.view).toBe("poe2");
-    expect(r.p2Section).toBe("economy");
-    expect(routePath(r)).toBe("/es/poe2");
-  });
-
-  it("una pestaña desconocida cae en Economía en vez de dar una página vacía", () => {
-    const r = parseRoute("/en/poe2/nada");
-    expect(r.view).toBe("poe2");
-    expect(r.p2Section).toBe("economy");
-    expect(routePath(r)).toBe("/en/poe2");
-  });
-
-  it("cambiar de idioma conserva la página", () => {
-    expect(routePath({ ...parseRoute("/es/poe2"), lang: "en" })).toBe("/en/poe2");
-  });
-
-  it("la liga de la Economía va en la URL y sobrevive al cambio de idioma", () => {
-    const r = parseRoute("/es/poe2/economy/hc-forbidden-rites");
-    expect(r.p2Section).toBe("economy");
-    expect(r.detail).toBe("hc-forbidden-rites");
-    expect(routePath(r)).toBe("/es/poe2/economy/hc-forbidden-rites");
-    expect(routePath({ ...r, lang: "en" })).toBe("/en/poe2/economy/hc-forbidden-rites");
-  });
-
-  it("la enciclopedia lleva categoría y ficha; parches, la edición", () => {
-    const r = parseRoute("/es/poe2/encyclopedia/gems/untether");
-    expect(r.p2Section).toBe("encyclopedia");
-    expect(r.detail).toBe("gems/untether");
-    expect(routePath(r)).toBe("/es/poe2/encyclopedia/gems/untether");
-    expect(parseRoute("/es/poe2/encyclopedia/gems").detail).toBe("gems");
-    expect(routePath(parseRoute("/en/poe2/encyclopedia"))).toBe("/en/poe2/encyclopedia");
-    const p = parseRoute("/es/poe2/patches/0-5-5c/sobra");
-    expect(p.detail).toBe("0-5-5c");
-    expect(routePath(p)).toBe("/es/poe2/patches/0-5-5c");
-  });
-
-  it("una pestaña desconocida no se lleva lo que viene después como liga", () => {
-    const r = parseRoute("/es/poe2/nada/standard");
-    expect(r.detail).toBeUndefined();
-    expect(routePath(r)).toBe("/es/poe2");
-  });
-});
-
 /**
  * La dirección que escribe la barra al navegar (2026-09-29): el selector de idioma lleva a la misma página en el otro
- * idioma y tiene que llevarse lo que la página guarda en la query (el ítem de la calculadora de drops, el equipo del
- * planificador, el Grial que se mira). Cualquier otra navegación empieza limpia.
+ * idioma y tiene que llevarse lo que la página guarda en la query (la semilla del mapa de Valheim, el personaje del
+ * planificador de Zomboid). Cualquier otra navegación empieza limpia.
  */
 describe("navigationPath: la dirección al navegar", () => {
-  const at = { search: "?i=u.harlequin-crest&d=2", hash: "#jefes" };
+  const at = { search: "?b=abc&d=2", hash: "#rasgos" };
 
   it("la misma página en el otro idioma se lleva la query y el hash", () => {
-    const drops = parseRoute("/es/d2r/drops");
-    expect(navigationPath(drops, { ...drops, lang: "en" }, at)).toBe("/en/d2r/drops?i=u.harlequin-crest&d=2#jefes");
-    expect(navigationPath({ ...drops, lang: "en" }, drops, at)).toBe("/es/d2r/drops?i=u.harlequin-crest&d=2#jefes");
+    const planner = parseRoute("/es/project-zomboid/personaje");
+    expect(navigationPath(planner, { ...planner, lang: "en" }, at)).toBe("/en/project-zomboid/planner?b=abc&d=2#rasgos");
+    expect(navigationPath({ ...planner, lang: "en" }, planner, at)).toBe("/es/project-zomboid/personaje?b=abc&d=2#rasgos");
   });
 
-  it("vale para cualquier juego y con detalle: la ficha de un jefe, el planificador, el mapa de Valheim", () => {
-    for (const path of ["/es/d2r/drops/mefisto", "/es/d2r/planificador", "/es/valheim/map", "/es/deadlock/items/basic-magazine", "/es"]) {
+  it("vale para cualquier juego y con detalle: la ficha de un objeto, el planificador, el mapa de Valheim", () => {
+    for (const path of ["/es/project-zomboid/objetos/crowbar", "/es/project-zomboid/personaje", "/es/valheim/map", "/es/deadlock/items/basic-magazine", "/es"]) {
       const from = parseRoute(path);
       expect(navigationPath(from, { ...from, lang: "en" }, at), path).toBe(routePath({ ...from, lang: "en" }) + at.search + at.hash);
     }
   });
 
   it("sin query ni hash es la ruta a secas", () => {
-    const from = parseRoute("/es/d2r/drops");
-    expect(navigationPath(from, { ...from, lang: "en" }, { search: "", hash: "" })).toBe("/en/d2r/drops");
+    const from = parseRoute("/es/project-zomboid/personaje");
+    expect(navigationPath(from, { ...from, lang: "en" }, { search: "", hash: "" })).toBe("/en/project-zomboid/planner");
   });
 
   it("otra página empieza limpia, aunque cambie también el idioma", () => {
-    const from = parseRoute("/es/d2r/drops");
-    expect(navigationPath(from, parseRoute("/es/d2r/planificador"), at)).toBe("/es/d2r/planificador");
-    expect(navigationPath(from, parseRoute("/en/d2r/planner"), at)).toBe("/en/d2r/planner");
-    expect(navigationPath(from, parseRoute("/es/d2r/drops/mephisto"), at)).toBe("/es/d2r/drops/mephisto");
-    expect(navigationPath(parseRoute("/es/d2r/drops/mephisto"), parseRoute("/es/d2r/drops/diablo"), at)).toBe("/es/d2r/drops/diablo");
+    const from = parseRoute("/es/project-zomboid/personaje");
+    expect(navigationPath(from, parseRoute("/es/project-zomboid/fabricacion"), at)).toBe("/es/project-zomboid/fabricacion");
+    expect(navigationPath(from, parseRoute("/en/project-zomboid/crafting"), at)).toBe("/en/project-zomboid/crafting");
+    expect(navigationPath(from, parseRoute("/es/project-zomboid/objetos/base-axe"), at)).toBe("/es/project-zomboid/objetos/base-axe");
+    expect(navigationPath(parseRoute("/es/project-zomboid/objetos/base-axe"), parseRoute("/es/project-zomboid/objetos/base-saw"), at)).toBe("/es/project-zomboid/objetos/base-saw");
     expect(navigationPath(from, parseRoute("/es/deadlock"), at)).toBe("/es/deadlock/tier-list");
   });
 
   it("quedarse en el mismo idioma no es un cambio de idioma: no arrastra nada", () => {
-    const from = parseRoute("/es/d2r/drops");
-    expect(navigationPath(from, from, at)).toBe("/es/d2r/drops");
+    const from = parseRoute("/es/project-zomboid/personaje");
+    expect(navigationPath(from, from, at)).toBe("/es/project-zomboid/personaje");
   });
 });
 
