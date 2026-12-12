@@ -1,7 +1,7 @@
 /**
  * Textos de la sección Valheim (2026-09-24).
  *
- * Aparte de `i18n.ts`, como `poe2Copy.ts`: son muchos y sólo los usa esta
+ * Aparte de `i18n.ts`: son muchos y sólo los usa esta
  * sección. Donde el juego tiene su palabra, va la del juego (tabla
  * `localization` del cliente): "Tajante" y no "cortante" para el daño slash,
  * "Piquetes" para los atgeirs, los nombres de los biomas tal cual.

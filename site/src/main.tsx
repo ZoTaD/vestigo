@@ -22,7 +22,7 @@ import "./styles/shell.css";
 import "./styles/primitives.css";
 import "./styles/views.css";
 import "./styles/scrollbar.css";
-// Las hojas de cada juego (Deadlock y News, PoE2, Valheim) ya no van acá: viajan
+// Las hojas de cada juego (Deadlock y News, Valheim) ya no van acá: viajan
 // con el chunk de su área (ver `areas.ts`) y sólo las baja quien entra al juego.
 
 // Una pestaña vieja después de publicar se recarga sola en vez de quedar en blanco.

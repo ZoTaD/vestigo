@@ -7,14 +7,11 @@ import { redirectsFile, ROBOTS_TXT, SITEMAP_GROUPS, SITEMAP_HIDDEN, sitemapFile,
 import { prerenderPages, renderHtml, ogImagePath, stripComments } from "./src/prerender";
 import { renderOg } from "./og/og";
 import { ogSpecs, type OgData } from "./og/pages";
-import { parseRoute, registerD2rSlugs, registerPzSlugs, registerRustSlugs, registerTerrariaSlugs, type Route } from "./src/route";
-import { buildD2rEsSlugs } from "./src/d2r/slugs";
+import { parseRoute, registerPzSlugs, registerRustSlugs, registerTerrariaSlugs, type Route } from "./src/route";
 import { isRsLoadingPage } from "./src/rust/loadingGuard";
 import { isTrLoadingPage } from "./src/terraria/loadingGuard";
 import { isSdLoadingPage } from "./src/stardew/loadingGuard";
 import { stardewSitemapData } from "./src/stardew/sitemapData";
-import { isWfLoadingPage } from "./src/warframe/loadingGuard";
-import { warframeSitemapData } from "./src/warframe/sitemapData";
 import { isCs2LoadingPage } from "./src/cs2/loadingGuard";
 import { isCoh3LoadingPage } from "./src/coh3/loadingGuard";
 import { cs2SitemapData } from "./src/cs2/sitemapData";
@@ -22,21 +19,17 @@ import { coh3SitemapData } from "./src/coh3/sitemapData";
 import { farmingPages, monumentsPages, patchesPages, type RustPage } from "./src/rust/sitemapPages";
 import { CIRCUITS, circuitSlugsEs } from "./src/rust/electric/circuits";
 import { buildEsSlugs } from "./src/esSlugs";
-import type { D2IndexEntry } from "./src/d2r/index";
 import { COPY } from "./src/i18n";
-import { AREA_FILES, D2R_TAB_FILES, DEADLOCK_TAB_FILES, filesFor, originsFor, PZ_TAB_FILES, RUST_TAB_FILES, STARDEW_TAB_FILES, TERRARIA_TAB_FILES, VH_TAB_FILES, WF_TAB_FILES } from "./src/areaFiles";
+import { AREA_FILES, DEADLOCK_TAB_FILES, filesFor, originsFor, PZ_TAB_FILES, RUST_TAB_FILES, STARDEW_TAB_FILES, TERRARIA_TAB_FILES, VH_TAB_FILES } from "./src/areaFiles";
 
 /** El nombre del producto sale de la copia, como todo el resto del texto. */
 const BRAND = COPY.en.brand;
 
 const deadlockDir = fileURLToPath(new URL("../games/deadlock/data", import.meta.url));
-const poe2Dir = fileURLToPath(new URL("../games/poe2/data", import.meta.url));
 // Valheim (2026-09-24): lo que arma `games/valheim/pipeline/site.py`, una lista por pestaña.
 const valheimDir = fileURLToPath(new URL("../games/valheim/data/site", import.meta.url));
 // El mapa por semilla (2026-09-25): las tablas de lugares que saca `pipeline/map_data.py`.
 const valheimMapDir = fileURLToPath(new URL("../games/valheim/data/map", import.meta.url));
-// Diablo II: Resurrected (2026-09-29): lo que escribe `games/d2r/tools/extract.py`.
-const d2rDir = fileURLToPath(new URL("../games/d2r/data", import.meta.url));
 // Project Zomboid (2026-09-30): lo que escriben `games/zomboid/tools/extract.py` y `map.py`.
 const zomboidDir = fileURLToPath(new URL("../games/zomboid/data", import.meta.url));
 // Rust (2026-10-05): lo que escribe `games/rust/tools/extract.py`.
@@ -45,8 +38,6 @@ const rustDir = fileURLToPath(new URL("../games/rust/data", import.meta.url));
 const terrariaDir = fileURLToPath(new URL("../games/terraria/data", import.meta.url));
 // Stardew Valley (2026-10-22): lo que escribe `games/stardew/tools/site_data.py`.
 const stardewDir = fileURLToPath(new URL("../games/stardew/data", import.meta.url));
-// Warframe (2026-10-27): lo que escribe `games/warframe/tools/site_data.py`.
-const warframeDir = fileURLToPath(new URL("../games/warframe/data", import.meta.url));
 // CS2 (2026-11-03): el catálogo de `games/cs2/tools/site_data.py` y los precios del día de `prices.py`.
 const cs2Dir = fileURLToPath(new URL("../games/cs2/data", import.meta.url));
 const cs2PricesDir = fileURLToPath(new URL("../games/cs2/prices", import.meta.url));
@@ -136,29 +127,8 @@ function readSitemapData(): { data: OgData } {
       totals: ed.totals,
     };
   }
-  // Path of Exile 2: las ligas, las fichas de la enciclopedia y las ediciones
-  // del diario. Si falta alguno (un checkout sin los pipelines corridos), PoE2
-  // queda afuera del sitemap en vez de tirar el build.
-  const readP2 = (name: string) => {
-    try {
-      return JSON.parse(readFileSync(`${poe2Dir}/${name}`, "utf-8"));
-    } catch {
-      return null;
-    }
-  };
-  const p2Leagues = readP2("economy/leagues.json");
-  const p2Index = readP2("encyclopedia/index.json");
-  const p2Patches = readP2("patches/index.json");
-  const p2: SitemapData["p2"] =
-    p2Leagues && p2Index && p2Patches
-      ? {
-          leagues: p2Leagues.leagues.map((l: { slug: string; name: string }) => ({ slug: l.slug, name: l.name })),
-          entries: p2Index.map((e: { id: string; cat: string; en: string; es: string }) => ({ id: e.id, cat: e.cat, en: e.en, es: e.es })),
-          editions: p2Patches.editions,
-        }
-      : undefined;
-  // Valheim: el índice de la sección y las ediciones de la Crónica. Igual que
-  // PoE2, si faltan queda afuera del sitemap en vez de tirar el build.
+  // Valheim: el índice de la sección y las ediciones de la Crónica. Si
+  // falta alguno, queda afuera del sitemap en vez de tirar el build.
   const readVh = (name: string) => {
     try {
       return JSON.parse(readFileSync(`${valheimDir}/${name}`, "utf-8"));
@@ -175,22 +145,6 @@ function readSitemapData(): { data: OgData } {
           editions: vhPatches.editions,
         }
       : undefined;
-  // Diablo II: la portada, las pestañas, las fichas de la wiki y de los jefes de la calculadora de drops, y los parches.
-  // Sin el extractor corrido, afuera del sitemap.
-  let d2: SitemapData["d2"];
-  try {
-    d2 = JSON.parse(readFileSync(`${d2rDir}/meta.json`, "utf-8"));
-    d2!.index = readD2Index();
-    // Las direcciones en español de esas fichas (`/es/d2r/unicos/la-rechinante`), antes de armar ninguna.
-    registerD2rSlugs(buildD2rEsSlugs(d2!.index));
-    try {
-      d2!.patches = JSON.parse(readFileSync(`${d2rDir}/patches/index.json`, "utf-8"));
-    } catch {
-      /* todavía sin parches */
-    }
-  } catch {
-    d2 = undefined;
-  }
   // Project Zomboid (2026-09-30): el sello del extractor y las fichas. Sin el sello, la sección queda afuera del sitemap.
   let zb: SitemapData["zb"];
   try {
@@ -229,8 +183,7 @@ function readSitemapData(): { data: OgData } {
       moved = undefined;
     }
     zb = { version: m.version, extractedAt: m.extractedAt, mapExtractedAt, lootExtractedAt, index, patches, moved };
-    // Las direcciones en español de esas fichas (`/es/project-zomboid/objetos/palanca`), antes de armar ninguna, igual
-    // que Diablo II.
+    // Las direcciones en español de esas fichas (`/es/project-zomboid/objetos/palanca`), antes de armar ninguna.
     registerPzSlugs(buildEsSlugs(index, []));
   } catch {
     zb = undefined;
@@ -255,22 +208,6 @@ function readSitemapData(): { data: OgData } {
   } catch (e) {
     console.warn(`[stardew] sin datos (${(e as Error).message}); el sitio sale sin la sección en el sitemap.`);
     sd = undefined;
-  }
-  // Warframe (2026-10-27): el sello de `meta.json` y la lista de cada pestaña con ficha. `warframeSitemapData` anota los
-  // slugs en español, igual que arriba Stardew.
-  let wf: SitemapData["wf"];
-  try {
-    const read = (f: string) => JSON.parse(readFileSync(`${warframeDir}/${f}`, "utf-8"));
-    wf = warframeSitemapData(read("meta.json"), {
-      arsenal: read("arsenal/list.json"),
-      relics: read("relics/list.json"),
-      farming: read("farming/list.json"),
-      mods: read("mods/list.json"),
-      "star-chart": read("star-chart/list.json"),
-    }, read("mods/moved.json"));
-  } catch (e) {
-    console.warn(`[warframe] sin datos (${(e as Error).message}); el sitio sale sin la sección en el sitemap.`);
-    wf = undefined;
   }
   // CS2 (2026-11-03): el sello del catálogo y la lista de cada pestaña.
   let c2: SitemapData["c2"];
@@ -324,14 +261,11 @@ function readSitemapData(): { data: OgData } {
   };
   return {
     data: {
-      p2,
       vh,
-      d2,
       zb,
       rs,
       tr,
       sd,
-      wf,
       c2,
       c3,
       a2: (() => {
@@ -379,18 +313,14 @@ function readSitemapData(): { data: OgData } {
           return undefined;
         }
       })(),
-      // Los sellos de cada pipeline, para el `lastmod` del sitemap. La
-      // enciclopedia de PoE2 no tiene sello y va sin fecha.
+      // Los sellos de cada pipeline, para el `lastmod` del sitemap.
       dates: {
         deadlock: dlHeroesFile.generatedAt,
-        poe2Economy: p2Leagues?.updated,
         valheim: readVh("meta.json")?.extractedAt,
-        d2r: d2?.extractedAt,
         zomboid: zb?.extractedAt,
         rust: undefined,
         terraria: undefined,
         stardew: sd?.generatedAt,
-        warframe: wf?.generatedAt,
         cs2: c2?.generatedAt,
         coh3: c3?.generatedAt,
         aoe2: (() => {
@@ -430,21 +360,6 @@ function readSitemapData(): { data: OgData } {
 }
 
 /**
- * Las fichas de Diablo II: las de la wiki (runas, palabras rúnicas, únicos, conjuntos, clases) y las de los jefes y
- * superúnicos de la calculadora de drops. Sin un índice, la sección entra sólo con lo del otro (o con sus pestañas).
- */
-function readD2Index(): D2IndexEntry[] {
-  const read = (file: string): D2IndexEntry[] => {
-    try {
-      return JSON.parse(readFileSync(`${d2rDir}/${file}`, "utf-8"));
-    } catch {
-      return []; // sin wiki.py o drops.py corrido
-    }
-  };
-  return [...read("wiki/index.json"), ...read("drops/index.json")];
-}
-
-/**
  * Las fichas de Project Zomboid (objetos, recetas, rasgos, profesiones, habilidades y moodles), del `index.json` que
  * escribe `games/zomboid/tools/extract.py`. Sin el extractor corrido, ninguna, y lo avisa una vez: sin eso, el build
  * salía sin una sola ficha de Zomboid en el sitemap y sin decir por qué.
@@ -471,14 +386,13 @@ function readPzIndex(): NonNullable<ZomboidSitemapData["index"]> {
 }
 
 /**
- * Los slugs en español de las fichas de un juego como módulo (2026-09-30): `import slugs from "virtual:d2r-slugs-es"`
- * (Diablo II) o `"virtual:pz-slugs-es"` (Project Zomboid). Se arman de los índices en cada build (ver
+ * Los slugs en español de las fichas de un juego como módulo (2026-09-30): `import slugs from
+ * "virtual:pz-slugs-es"` (Project Zomboid). Se arman de los índices en cada build (ver
  * `src/esSlugs.ts`), así no hay un archivo más que regenerar y no pueden quedar distintos de los del sitemap, que salen
  * de la misma cuenta. `files` son los índices que lee `build`: el servidor de desarrollo lo rearma si cambian.
  *
  * Con `sections`, sirve además un módulo por sección (`virtual:pz-slugs-es/items` → `{ items: {…} }`, vacío si la
- * sección se llama igual en los dos idiomas). Es para Zomboid, donde el mapa entero pesa ~236 KB (contra 19 KB en
- * Diablo II) y no puede viajar con la portada: cada pestaña trae sólo las secciones que enlaza. Una sección que no está
+ * sección se llama igual en los dos idiomas). Es para Zomboid, donde el mapa entero pesa ~236 KB y no puede viajar con la portada: cada pestaña trae sólo las secciones que enlaza. Una sección que no está
  * en el índice no resuelve, así un nombre mal escrito rompe el build en vez de dejar las fichas con el slug inglés.
  */
 function esSlugsModule(id: string, files: string[], build: () => object, sections?: () => string[]): Plugin {
@@ -741,7 +655,7 @@ function seoFiles(): Plugin {
         this.emitFile({ type: "asset", fileName: sitemapFile(group), source: sitemapXml(data, group) });
       }
       this.emitFile({ type: "asset", fileName: "robots.txt", source: ROBOTS_TXT });
-      // Las direcciones viejas de Diablo II en español, a las de ahora (ver `redirectsFile`).
+      // Las páginas que se mudaron (ver `redirectsFile`).
       this.emitFile({ type: "asset", fileName: "_redirects", source: redirectsFile(data) });
 
       /**
@@ -803,7 +717,7 @@ function areaTags(bundle: Record<string, { type: string } & Record<string, any>>
   const norm = (id: string | null | undefined) => (id ?? "").replaceAll("\\", "/");
   const chunkOf = (file: string) => {
     // Por el módulo y no por `facadeModuleId`: cuando otro chunk importa algo
-    // del área (el árbol de PoE2 importa de su módulo), Rollup la deja sin
+    // del área, Rollup la deja sin
     // fachada y ese campo viene en null.
     const has = (c: Record<string, any>) => Object.keys(c.modules ?? {}).some((m) => norm(m).endsWith(`/${file}`));
     const root = chunks.find((c) => norm(c.facadeModuleId).endsWith(`/${file}`)) ?? chunks.find(has);
@@ -811,7 +725,7 @@ function areaTags(bundle: Record<string, { type: string } & Record<string, any>>
     return root;
   };
   // Que falte un chunk tiene que romper el build ahora, no en la página que lo use.
-  for (const file of [...Object.values(AREA_FILES), ...Object.values(DEADLOCK_TAB_FILES), ...Object.values(D2R_TAB_FILES), ...Object.values(PZ_TAB_FILES), ...Object.values(RUST_TAB_FILES), ...Object.values(TERRARIA_TAB_FILES), ...Object.values(VH_TAB_FILES), ...Object.values(STARDEW_TAB_FILES), ...Object.values(WF_TAB_FILES)]) chunkOf(file!);
+  for (const file of [...Object.values(AREA_FILES), ...Object.values(DEADLOCK_TAB_FILES), ...Object.values(PZ_TAB_FILES), ...Object.values(RUST_TAB_FILES), ...Object.values(TERRARIA_TAB_FILES), ...Object.values(VH_TAB_FILES), ...Object.values(STARDEW_TAB_FILES)]) chunkOf(file!);
   const fresh = (f: string) => !html.includes(`/${f}"`);
   const cache = new Map<string, { css: string; js: string[] }>();
   return (files) => {
@@ -962,10 +876,6 @@ function prerenderRoutes(): Plugin {
           if (route.view === "stardew" && isSdLoadingPage(cuerpo)) {
             throw new Error(`prerender: ${page.path} salió con la hoja de "cargando…" en vez de sus datos.`);
           }
-          // Y en Warframe: una ficha cuyo slug en español no se anotó o cuyo archivo no se pidió sale vacía.
-          if (route.view === "warframe" && isWfLoadingPage(cuerpo)) {
-            throw new Error(`prerender: ${page.path} salió con la hoja de "cargando…" en vez de sus datos.`);
-          }
           if (route.view === "cs2" && isCs2LoadingPage(cuerpo)) {
             throw new Error(`prerender: ${page.path} salió con la hoja de "cargando…" en vez de sus datos.`);
           }
@@ -1049,7 +959,7 @@ function manualChunks() {
     const file = norm(id);
     // Los ayudantes de Vite (\0vite/preload-helper y compañía) los importan los
     // chunks que tienen `import()`: en la entrada arrastrarían a todos.
-    // Los slugs en español de cada juego (`\0virtual:d2r-slugs-es`, `\0virtual:pz-slugs-es` y los de cada sección de
+    // Los slugs en español de cada juego (`\0virtual:pz-slugs-es` y los de cada sección de
     // Zomboid, `\0virtual:pz-slugs-es/items`) y los nombres de sus fichas (`\0virtual:pz-names/items`) también empiezan
     // con \0, pero son datos de su sección: van con ella. En vendor, los ~236 KB de slugs de Zomboid los bajaría cualquiera
     // que entre al sitio, y los nombres, que se piden de a una sección, volverían a ser un solo bloque.
@@ -1218,7 +1128,6 @@ export default defineConfig({
     coh3Api(),
     aoe2Api(),
     localDeadlockAssets(),
-    esSlugsModule("virtual:d2r-slugs-es", [`${d2rDir}/wiki/index.json`, `${d2rDir}/drops/index.json`], () => buildD2rEsSlugs(readD2Index())),
     // Antes que el de las secciones: su `load` atiende todo lo que empiece con `virtual:pz-slugs-es/`.
     pzCraftItemSlugsModule(),
     pzSkillItemSlugsModule(),
@@ -1253,7 +1162,7 @@ export default defineConfig({
     // Cada pipeline escribe su salida en games/<juego>/data y el sitio la lee
     // ahí mismo: una sola fuente, sin copias que se desincronicen. Un alias por
     // juego y no uno genérico, para que un import diga de qué juego habla.
-    alias: { "@deadlock": deadlockDir, "@poe2": poe2Dir, "@valheim": valheimDir, "@valheimMap": valheimMapDir, "@d2r": d2rDir, "@zomboid": zomboidDir, "@rust": rustDir, "@terraria": terrariaDir, "@stardew": stardewDir, "@warframe": warframeDir, "@cs2prices": cs2PricesDir, "@cs2": cs2Dir, "@coh3stats": coh3StatsDir, "@coh3": coh3Dir, "@aoe2stats": aoe2StatsDir, "@aoe2": aoe2Dir, "@coh2stats": cohDir("coh2", "stats"), "@coh2": cohDir("coh2", "data"), "@coh1stats": cohDir("coh1", "stats"), "@coh1": cohDir("coh1", "data") },
+    alias: { "@deadlock": deadlockDir, "@valheim": valheimDir, "@valheimMap": valheimMapDir, "@zomboid": zomboidDir, "@rust": rustDir, "@terraria": terrariaDir, "@stardew": stardewDir, "@cs2prices": cs2PricesDir, "@cs2": cs2Dir, "@coh3stats": coh3StatsDir, "@coh3": coh3Dir, "@aoe2stats": aoe2StatsDir, "@aoe2": aoe2Dir, "@coh2stats": cohDir("coh2", "stats"), "@coh2": cohDir("coh2", "data"), "@coh1stats": cohDir("coh1", "stats"), "@coh1": cohDir("coh1", "data") },
   },
   server: {
     // 5173 by default, but overridable so a second session can run its own

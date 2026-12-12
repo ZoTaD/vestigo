@@ -1,7 +1,7 @@
 /**
  * Qué busca la barra de arriba dentro de cada juego (2026-10-11).
  *
- * Hasta ese día sólo Valheim buscaba sus fichas mientras se escribe; en Diablo II, Project Zomboid y Rust la barra
+ * Hasta ese día sólo Valheim buscaba sus fichas mientras se escribe; en Project Zomboid y Rust la barra
  * seguía diciendo "Buscar un jugador" y mandaba a la pestaña Jugador de Deadlock. Ahora cada uno busca en su propio
  * índice y cada resultado lleva a su ficha.
  *
@@ -37,7 +37,7 @@ export function hitIconSize([w, h]: [number, number]): [number, number] {
 export type NavSearcher = (query: string, lang: Lang, max: number) => NavHit[];
 
 /** Los juegos donde la barra busca fichas mientras se escribe. */
-export const NAV_SEARCH_GAMES = ["valheim", "d2r", "zomboid", "rust", "terraria", "stardew", "warframe", "cs2", "coh3"] as const;
+export const NAV_SEARCH_GAMES = ["valheim", "zomboid", "rust", "terraria", "stardew", "cs2", "coh3"] as const;
 export type NavSearchGame = (typeof NAV_SEARCH_GAMES)[number];
 export const hasNavSearch = (game: string): game is NavSearchGame => (NAV_SEARCH_GAMES as readonly string[]).includes(game);
 
@@ -93,20 +93,6 @@ const LOADERS: Record<NavSearchGame, () => Promise<NavSearcher>> = {
         art: !h.icon,
         to: { view: "valheim", vhSection: h.tab, detail: h.slug },
       }));
-  },
-
-  async d2r() {
-    const [idx, wiki, copy] = await Promise.all([import("./d2r/index"), import("./d2r/wiki"), import("./d2rCopy")]);
-    const tabs = (sec: keyof typeof copy.D2R_COPY.en.tabs) => ({ en: copy.D2R_COPY.en.tabs[sec], es: copy.D2R_COPY.es.tabs[sec] });
-    const entries: Entry[] = (await idx.loadD2Index()).map((e) => ({
-      key: `${e.sec}/${e.id}`,
-      en: e.en,
-      es: e.es,
-      tab: tabs(e.sec),
-      img: wiki.itemImg(e.img),
-      to: { view: "d2r", d2Section: e.sec, detail: e.id },
-    }));
-    return (query, lang, max) => searchEntries(entries, query, lang, max);
   },
 
   async zomboid() {
@@ -193,41 +179,6 @@ const LOADERS: Record<NavSearchGame, () => Promise<NavSearcher>> = {
         img: `/stardew/combat/i-${m.slug}.png`,
         pix: m.icon,
         to: { view: "stardew", sdSection: "mines", detail: m.slug } as Partial<Route>,
-      })),
-    );
-    return (query, lang, max) => searchEntries(entries, query, lang, max);
-  },
-  // Warframe (2026-10-27): las cinco listas (Arsenal, Reliquias, Dónde farmear, Mods y los nodos del mapa estelar), cada resultado a su ficha. Las listas
-  // traen el slug en español de cada ficha: se anotan acá para que el enlace salga con la dirección en español.
-  async warframe() {
-    const [route, copy, ars, rel, far, mods, star] = await Promise.all([
-      import("./route"),
-      import("./warframeCopy"),
-      import("@warframe/arsenal/list.json"),
-      import("@warframe/relics/list.json"),
-      import("@warframe/farming/list.json"),
-      import("@warframe/mods/list.json"),
-      import("@warframe/star-chart/list.json"),
-    ]);
-    // Un nodo no tiene ícono: lleva su planeta como texto de más, así "sedna" encuentra sus nodos.
-    type Row = { slug: string; slugEs: string; name: [string, string]; img?: string | null; planet?: [string, string] };
-    const lists = {
-      arsenal: ars.default as unknown as Row[],
-      relics: rel.default as unknown as Row[],
-      farming: far.default as unknown as Row[],
-      mods: mods.default as unknown as Row[],
-      "star-chart": star.default as unknown as Row[],
-    };
-    route.registerWfSlugs(Object.fromEntries(Object.entries(lists).map(([tab, rows]) => [tab, Object.fromEntries(rows.filter((r) => r.slugEs !== r.slug).map((r) => [r.slug, r.slugEs]))])));
-    const entries: Entry[] = (Object.keys(lists) as (keyof typeof lists)[]).flatMap((tab) =>
-      lists[tab].map((r) => ({
-        key: `${tab}/${r.slug}`,
-        en: r.name[0],
-        es: r.name[1] || r.name[0],
-        tab: { en: copy.WF_COPY.en.tabs[tab], es: copy.WF_COPY.es.tabs[tab] },
-        ...(r.planet ? { extra: `${r.planet[0]} ${r.planet[1]}` } : {}),
-        img: r.img ? `/warframe/s/${r.img}.webp` : undefined,
-        to: { view: "warframe", wfSection: tab, detail: r.slug } as Partial<Route>,
       })),
     );
     return (query, lang, max) => searchEntries(entries, query, lang, max);

@@ -12,7 +12,7 @@ name: publish cs2 prices
 # **Un solo pedido a Skinport por corrida** (deja 8 cada 5 minutos y trae todo de una).
 on:
   schedule:
-    # Antes del build de Deadlock de las 06:30, y lejos de `publish-poe2` (08:45) y de `tests` (09:15).
+    # Antes del build de Deadlock de las 06:30, y lejos de `tests` (09:15).
     - cron: "20 6 * * *"
   workflow_dispatch:
     inputs:
@@ -112,7 +112,7 @@ jobs:
           git config user.email "67348048+ZoTaD@users.noreply.github.com"
           git add games/cs2 site/public/cs2
           git commit -m "chore: publish today's CS2 prices"
-          # El push se reintenta rebaseando sobre lo que llegó, igual que en `publish-poe2`.
+          # El push se reintenta rebaseando sobre lo que llegó.
           empujado=0
           for intento in 1 2 3; do
             if git_auth push origin "HEAD:$GITHUB_REF_NAME"; then empujado=1; break; fi

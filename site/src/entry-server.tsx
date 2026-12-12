@@ -12,9 +12,6 @@ import { loadEdition, resolveSlug } from "./deadlockNewsData";
 import { loadHeroDetail, loadHeroKit, loadInsights } from "./deadlockHeroKitData";
 import { BANDS, BRAWL, loadBand, PUBLISHED_BAND } from "./deadlockData";
 import { heroes as heroSlugs } from "./deadlockSlugs";
-import { leagueBySlug, loadEconomy } from "./poe2EconomyData";
-import { isCat, loadCat, loadIndex } from "./poe2EncyclopediaData";
-import { EDITIONS, loadAllEditions, loadEdition as loadP2Edition } from "./poe2PatchesData";
 import { loadIndex as loadVhIndex, loadSkills as loadVhSkills, loadTab as loadVhTab } from "./valheimData";
 import { loadEdition as loadVhEdition, loadEditions as loadVhEditions } from "./valheimPatchesData";
 import { preloadItemsRoute } from "./zomboid/items/data";
@@ -26,7 +23,6 @@ import { preloadCraftingRoute as preloadTrCraftingRoute, preloadItemsRoute as pr
 import { preloadPatchesRoute as preloadTrPatchesRoute } from "./terraria/patches/data";
 import { loadBundles as loadSdBundles, loadCalendar as loadSdCalendar, loadCrops as loadSdCrops, loadFish as loadSdFish, loadMines as loadSdMines, loadRecipes as loadSdRecipes, preloadItemsRoute as preloadSdItemsRoute, preloadVillagersRoute as preloadSdVillagersRoute } from "./stardew/data";
 import { loadHome as loadSdHome } from "./stardew/homeData";
-import { isDataTab as isWfTab, loadFicha as loadWfFicha, loadList as loadWfList } from "./warframe/data";
 import { preloadRoute as preloadCs2Route } from "./cs2/data";
 import { preloadRoute as preloadCoh3Route } from "./coh3/data";
 import { preloadAoe2Route } from "./aoe2/stats/data";
@@ -50,7 +46,6 @@ provideAreas(allAreas);
  */
 async function preload(route: Route): Promise<void> {
   const quiet = (p: Promise<unknown>) => p.catch(() => undefined);
-  if (route.view === "poe2") return preloadPoe2(route, quiet);
   if (route.view === "valheim") return preloadValheim(route, quiet);
   if (route.view === "zomboid") return preloadZomboid(route, quiet);
   if (route.view === "rust") return preloadRust(route, quiet);
@@ -75,15 +70,6 @@ async function preload(route: Route): Promise<void> {
     if (sec === "recipes") await quiet(loadSdRecipes());
     if (sec === "calendar") await quiet(loadSdCalendar(route.lang));
     if (sec === "mines") await quiet(loadSdMines());
-    return;
-  }
-  // Warframe (2026-10-27): la ficha de la dirección (por su slug inglés, que el sitemap ya anotó en español) o, sin ficha, la
-  // lista de la pestaña. La portada no baja nada aparte. Sin esto la página sale con "cargando…" (`isWfLoadingPage`).
-  if (route.view === "warframe") {
-    const tab = route.wfSection;
-    if (!isWfTab(tab)) return;
-    if (route.detail && (await quiet(loadWfFicha(tab, route.detail)))) return;
-    await quiet(loadWfList(tab));
     return;
   }
   // CS2 (2026-11-03): la ficha (o la lista) y los precios del día, así el HTML sale con el precio (lo lee Google). Sin
@@ -136,33 +122,6 @@ async function preload(route: Route): Promise<void> {
     const { slug } = resolveSlug(route.detail);
     if (slug) await quiet(loadEdition(slug));
   }
-}
-
-/**
- * Path of Exile 2: lo mismo para sus tres pestañas. La ficha también lleva
- * "los únicos sobre esta base" y su historial de parches, así que se precargan
- * esas listas; las ediciones quedan en memoria y la siguiente ficha no las vuelve a pedir.
- */
-async function preloadPoe2(route: Route, quiet: (p: Promise<unknown>) => Promise<unknown>): Promise<void> {
-  const section = route.p2Section ?? "economy";
-  // El árbol se arma en el navegador: el HTML lleva el título y la explicación.
-  if (section === "tree" || section === "regex") return;
-  if (section === "economy") {
-    await quiet(loadEconomy(leagueBySlug(route.detail).slug));
-    return;
-  }
-  if (section === "patches") {
-    const slug = EDITIONS.find((e) => e.slug === route.detail)?.slug ?? EDITIONS[0]?.slug;
-    await Promise.all([quiet(loadIndex()), ...(slug ? [quiet(loadP2Edition(slug))] : [])]);
-    return;
-  }
-  const [cat, slug] = (route.detail ?? "").split("/");
-  await Promise.all([
-    quiet(loadIndex()),
-    ...(isCat(cat) ? [quiet(loadCat(cat))] : []),
-    ...(isCat(cat) && slug ? [quiet(loadAllEditions())] : []),
-    ...(cat === "bases" && slug ? [quiet(loadCat("uniques"))] : []),
-  ]);
 }
 
 /**

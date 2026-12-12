@@ -3,7 +3,7 @@
  * (`/project-zomboid/items/crowbar`, `/es/project-zomboid/objetos/palanca`). Diseño: docs/design/2026-09-30-zomboid.md.
  *
  * Los datos no viajan en este chunk (ver `data.ts`): la lista baja sólo en la lista, y una ficha baja sólo su archivo.
- * Si la ficha no existe se muestra la lista con una nota, como en Diablo II, y recién ahí se pide la lista.
+ * Si la ficha no existe se muestra la lista con una nota, y recién ahí se pide la lista.
  */
 import itemSlugs from "virtual:pz-slugs-es/items";
 import recipeSlugs from "virtual:pz-slugs-es/recipes";

@@ -6,7 +6,7 @@
  * regla que la barra aplica a los juegos que vienen, y una dirección a una de ellas muestra la portada. Las
  * tipografías y la hoja de estilos viajan con este chunk: sólo las baja quien entra a Zomboid.
  *
- * Como en Diablo II, la portada viaja con el área y cada pestaña es un chunk aparte con sus datos: `preloadTab` la trae
+ * La portada viaja con el área y cada pestaña es un chunk aparte con sus datos: `preloadTab` la trae
  * antes del primer render para que el prerender la escriba entera. **Una pestaña nueva** suma su línea en `TABS`, en
  * `PZ_TAB_FILES` (`areaFiles.ts`) y en `PZ_PUBLISHED`; sus fichas entran solas al sitemap y al `<head>`.
  *
@@ -44,7 +44,7 @@ const PzSkills = lazyWithPreload(() => import("./zomboid/skills/ZomboidSkills"))
 const PzServer = lazyWithPreload(() => import("./zomboid/server/ZomboidServer"));
 const PzPatches = lazyWithPreload(() => import("./zomboid/patches/ZomboidPatches"));
 
-/** Las pestañas con página, cada una en su chunk (como en `D2r.tsx`). Una nueva suma su línea acá y en `PZ_TAB_FILES`. */
+/** Las pestañas con página, cada una en su chunk. Una nueva suma su línea acá y en `PZ_TAB_FILES`. */
 const TABS: Partial<Record<PzSection, LazyTab>> = {
   // El Mapa no pide datos antes del primer render: su intro sale de `map/meta.json` (viaja en el chunk) y el visor baja
   // lo suyo al montarse, en el navegador. Por eso no tiene línea en `TAB_DATA`.
@@ -115,8 +115,7 @@ export const preloadTab = (route: Route): Promise<void> => {
 const isLive = (tab: PzSection) => tab === "home" || (PZ_PUBLISHED as PzSection[]).includes(tab);
 
 /**
- * La dirección a la que llevó el último Atrás o Adelante del navegador, hasta que la vuelta arriba la consulte. Igual que
- * en `D2r.tsx` (no se importa de ahí: arrastraría el chunk de Diablo II). La anota un listener del módulo y no del
+ * La dirección a la que llevó el último Atrás o Adelante del navegador, hasta que la vuelta arriba la consulte. La anota un listener del módulo y no del
  * componente: con Atrás desde otra sección, `Zomboid` se monta después del `popstate` y tiene que saberlo igual.
  */
 let poppedTo: string | null = null;
@@ -126,7 +125,7 @@ export const notePop = (path: string): void => {
   poppedTo = path;
 };
 
-/** ¿La página que se muestra llegó con Atrás o Adelante? Se consume al preguntar (ver `D2r.tsx`). */
+/** ¿La página que se muestra llegó con Atrás o Adelante? Se consume al preguntar. */
 export function cameFromHistory(path: string): boolean {
   const hit = poppedTo === path;
   poppedTo = null;

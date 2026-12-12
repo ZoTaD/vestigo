@@ -90,6 +90,9 @@ SCALAR = (str, int, float, bool, type(None))
 # Qué entra de cada tipo: lo que la ficha muestra y le importa a quien juega. Íconos, tooltips y modelos no: cambian
 # sin que cambie el juego, y llenarían "qué cambió" de ruido.
 ITEM_FIELDS = ("name", "type", "weight", "tags", "stats", "teaches", "research", "opens")
+# Lo que la foto guarda y "qué cambió" no muestra: las etiquetas de un objeto son nombres internos
+# ("base:helditemblocksshove") que no le dicen nada a quien juega, y en la 42.22 eran 36 de los 37 cambios.
+NO_DIFF = {"items": ("tags",)}
 RECIPE_FIELDS = ("name", "kind", "category", "time", "skills", "xp", "stations", "learn")
 TRAIT_FIELDS = ("name", "desc", "cost", "professionOnly", "disabledInMultiplayer", "xpBoosts", "recipes",
                 "grantedTraits", "exclusive", "xpMult")
@@ -271,7 +274,7 @@ def diff(old, new):
         removed = sorted(set(o) - set(n))
         changed = {}
         for i in sorted(set(o) & set(n)):
-            ch = diff_fields(o[i]["f"], n[i]["f"])
+            ch = [c for c in diff_fields(o[i]["f"], n[i]["f"]) if c["f"] not in NO_DIFF.get(kind, ())]
             if ch:
                 changed[i] = ch
         if not (added or removed or changed):

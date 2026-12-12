@@ -9,11 +9,6 @@ de cada uno, que van a `GAME_LOGOS` en `src/gameGroups.ts`. El PNG sale a 2x.
 De dónde sale cada fuente (se copian a la carpeta de fuentes con el nombre del juego):
   - Deadlock, Valheim, Zomboid, Rust, Terraria y Stardew: el `logo.png` de la caché de Steam,
     `Steam/appcache/librarycache/<appid>/.../logo.png` (1422450, 892970, 108600, 252490, 105600, 413150).
-  - Diablo II: el de Battle.net, `d2r_LOGO.png` del CDN de Blizzard (blz-contentstack-images.akamaized.net, asset
-    bltd3ef9c318654d0cf). Es el mismo con fuego que `public/d2r/game/logo-still.webp`, pero ahí el fuego tapa las letras.
-  - PoE2: el de la barra de pathofexile2.com (`/protected/image/poe2/layout/navbar/logo-2x.webp`); el de Steam es el
-    de la expansión, con placa.
-
   - Company of Heroes 3: el `logo.png` de la caché de Steam (1677280).
   - Age of Empires II: DE: el `logo.png` de la caché de Steam (813780).
 
@@ -59,11 +54,6 @@ CFG = {
     "rust": lambda a: a[..., 3] * (lum(a) > 70),
     # Terraria: el relleno de las letras, sin el borde verde.
     "terraria": lambda a: smooth(255 * ((a[..., 3] > 200) & (a[..., 1] < a[..., 0] + 10))),
-    # Diablo II: las letras son piedra oscura con el fuego detrás: lo opaco y oscuro, sin las motas que deja el fuego ni
-    # el "RESURRECTED" de abajo (a 30 px no se lee).
-    "d2r": lambda a: crop(smooth(despeckle(255 * ((a[..., 3] > 200) & (lum(a) < 70)))), 0, 0, a.shape[1], 250),
-    # PoE2: lo claro del emblema, recortado a "PATH OF EXILE" (el emblema entero queda diminuto a 40 px).
-    "poe2": lambda a: crop(smooth(255 * ((a[..., 3] > 230) & (lum(a) > 90))), 200, 118, 530, 288),
     # Company of Heroes 3 (2026-11-04): el logo blanco de Steam (1677280), con las motas de desgaste rellenas.
     "coh3": lambda a: smooth(despeckle(255 * (a[..., 3] > 90))),
     # Age of Empires II: DE (2026-11-20): el logo de Steam (813780), lo opaco.

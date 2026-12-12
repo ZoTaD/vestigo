@@ -1,7 +1,6 @@
 import { QUESTION_TEXT, isQuestionSlug } from "./deadlockQuestionSlugs";
 import { TERRARIA_COPY, type TerrariaHas } from "./terrariaCopy";
 import { STARDEW_COPY } from "./stardewCopy";
-import { WF_COPY } from "./warframeCopy";
 import { CS2_COPY } from "./cs2Copy";
 import { COH3_COPY, cohGameSeo } from "./coh3Copy";
 import { AOE2_COPY } from "./aoe2Copy";
@@ -14,11 +13,9 @@ import { SEO_COPY } from "./seoCopy";
 export const LADDER_SUBTABS = ["stats", "one-tricks", "check"] as const;
 import { CALC_TOOLS, LANGS, parseRoute, routeUrl, SITE_ORIGIN, type CalcTool, type Route } from "./route";
 import { deadlockDetailSlugs, sitemapPaths, type SitemapData } from "./sitemap";
-import { POE2_COPY, type Poe2Copy } from "./poe2Copy";
 import { VALHEIM_COPY } from "./valheimCopy";
 import { CALC_COPY } from "./valheimCalc/copy";
 import { PROGRESS_COPY } from "./valheimProgress/copy";
-import { D2R_COPY } from "./d2rCopy";
 import { tidyTitleName, ZOMBOID_COPY } from "./zomboidCopy";
 import { RUST_COPY, type RustHas } from "./rustCopy";
 import { FARMING_COPY } from "./rust/farming/copy";
@@ -64,12 +61,6 @@ const say = (loc: Localized | undefined, lang: Lang, fallback: string): string =
   loc?.[lang] || loc?.en || fallback;
 
 /**
- * Lo que el título de una ficha de Warframe necesita además del nombre: si un mod es arcano, y el planeta y el tipo de
- * misión (en inglés, como en los datos) de un nodo del mapa estelar.
- */
-export type WfHead = { arcane?: boolean; planet?: [en: string, es: string]; type?: string };
-
-/**
  * El título y la descripción de una ruta.
  *
  * Exportada y compartida con `PageMeta.tsx` a propósito: es la cadena de
@@ -90,8 +81,7 @@ export function metaFor(
   via?: string[] | null,
   rsHas?: RustHas | null,
   trHas?: TerrariaHas | null,
-  sdHas?: number | null,
-  wf?: WfHead | null
+  sdHas?: number | null
 ): { title: string; description: string } {
   const copy = copyOf(lang);
   const seo = copy.seo;
@@ -147,19 +137,6 @@ export function metaFor(
     const page = seo.deadlock[route.dlSection];
     return { title: page.title(), description: page.description() };
   }
-  if (route.view === "poe2") {
-    const section = route.p2Section ?? "economy";
-    const d = seo.poe2.detail;
-    // La categoría de la enciclopedia no necesita nombre: el detalle ya es "gems".
-    if (section === "encyclopedia" && route.detail && !route.detail.includes("/")) return d.cat(route.detail);
-    if (detailName && route.detail) {
-      if (section === "economy") return d.league(detailName);
-      if (section === "patches") return d.edition(detailName);
-      if (section === "encyclopedia") return d.entry(detailName, route.detail.split("/")[0]);
-    }
-    const page = seo.poe2[section];
-    return { title: page.title(), description: page.description() };
-  }
   if (route.view === "valheim") {
     const v = VALHEIM_COPY[lang];
     const sec = route.vhSection ?? "home";
@@ -179,22 +156,6 @@ export function metaFor(
       return { title: v.seo.detail(name, tabName), description: v.seo.detailDesc(name) };
     }
     return { title: v.seo.tab(tabName), description: v.tabLede[sec] };
-  }
-  // Diablo II (2026-09-29): la portada, cada pestaña y cada ficha (la wiki y los jefes de la calculadora de drops).
-  if (route.view === "d2r") {
-    const s = D2R_COPY[lang].seo;
-    const sec = route.d2Section ?? "home";
-    if (sec === "home") return { title: s.title, description: s.description };
-    if (route.detail && detailName) {
-      if (sec === "runes") return s.rune(detailName);
-      if (sec === "runewords") return s.runeword(detailName);
-      if (sec === "uniques") return s.unique(detailName);
-      if (sec === "sets") return s.set(detailName);
-      if (sec === "classes") return s.cls(detailName);
-      if (sec === "patches") return s.patch(detailName);
-      if (sec === "drops") return s.dropsSource(detailName);
-    }
-    return s[sec as "runes" | "runewords" | "uniques" | "sets" | "bases" | "cube" | "classes" | "terror-zones" | "breakpoints" | "drops" | "planner" | "grail" | "patches"];
   }
   // Project Zomboid (2026-09-30): la portada, cada pestaña y cada ficha. Una ficha sin nombre (el índice todavía no
   // llegó al navegador) o de una sección sin plantilla lleva el de su pestaña.
@@ -237,19 +198,6 @@ export function metaFor(
     if (sec === "items" && route.detail && detailName) return c.itemSeo(detailName, sdHas ?? undefined);
     if (sec === "villagers" && route.detail && detailName) return c.villagerSeo(detailName);
     if (sec === "mines" && route.detail && detailName) return c.monsterSeo(detailName);
-    return c.seo[sec];
-  }
-  // Warframe (2026-10-27): la portada y, cuando tengan página, cada pestaña (una sin página muestra la portada).
-  if (route.view === "warframe") {
-    const c = WF_COPY[lang];
-    const sec = route.wfSection ?? "home";
-    if (route.detail && detailName) {
-      if (sec === "arsenal") return c.detailSeo.arsenal(detailName);
-      if (sec === "relics") return c.detailSeo.relics(detailName);
-      if (sec === "farming") return c.detailSeo.farming(detailName);
-      if (sec === "mods") return c.detailSeo.mod(detailName, !!wf?.arcane);
-      if (sec === "star-chart" && wf?.planet) return c.detailSeo["star-chart"](detailName, (lang === "es" && wf.planet[1]) || wf.planet[0], wf.type ?? "");
-    }
     return c.seo[sec];
   }
   // Age of Empires II (2026-11-20): la portada, cada pestaña y, con nombre, la ficha de civ o de mapa.
@@ -324,12 +272,7 @@ function detailNames(data: SitemapData, lang: Lang): Record<string, string> {
     out[`dl-heroes/duos/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
   });
   for (const e of data.dlNews ?? []) out[`dl-patches/${e.slug}`] = e.title;
-  for (const l of data.p2?.leagues ?? []) out[`p2-economy/${l.slug}`] = l.name;
-  for (const e of data.p2?.editions ?? []) out[`p2-patches/${e.slug}`] = e.version;
-  for (const e of data.p2?.entries ?? []) out[`p2-encyclopedia/${e.id}`] = lang === "es" ? e.es || e.en : e.en;
   for (const e of data.vh?.entries ?? []) out[`vh-${e.tab}/${e.slug}`] = lang === "es" ? e.es || e.en : e.en;
-  for (const e of data.d2?.index ?? []) out[`d2-${e.sec}/${e.id}`] = lang === "es" ? e.es || e.en : e.en;
-  for (const p of data.d2?.patches ?? []) out[`d2-patches/${p.slug}`] = p.version;
   // En español, las fichas de una sección que el juego llama igual llevan el inglés entre paréntesis (ver `esHeadNames`).
   const pzHead = new Map<string, Map<string, string>>();
   if (lang === "es") {
@@ -353,9 +296,6 @@ function detailNames(data: SitemapData, lang: Lang): Record<string, string> {
   for (const e of data.sd?.items ?? []) out[`sd-items/${e.slug}`] = lang === "es" ? e.es || e.en : e.en;
   for (const e of data.sd?.villagers ?? []) out[`sd-villagers/${e.slug}`] = lang === "es" ? e.es || e.en : e.en;
   for (const e of data.sd?.monsters ?? []) out[`sd-mines/${e.slug}`] = lang === "es" ? e.es || e.en : e.en;
-  for (const tab of ["arsenal", "relics", "farming", "mods", "star-chart"] as const) {
-    for (const e of data.wf?.[tab] ?? []) out[`wf-${tab}/${e.slug}`] = lang === "es" ? e.es || e.en : e.en;
-  }
   for (const tab of ["skins", "cases", "collections"] as const) {
     for (const e of data.c2?.[tab] ?? []) out[`c2-${tab}/${e.slug}`] = e.name;
   }
@@ -408,17 +348,12 @@ export function ogImagePath(route: Route, latestEdition?: string): string | null
 export const DEFAULT_OG = `${SITE_ORIGIN}/og.jpg`;
 
 export function ogImageUrl(route: Route, latestEdition?: string, available: (path: string) => boolean = () => true): string {
-  // Diablo II tiene su propia vista previa (la puerta y el logo en llamas), para
-  // que lo que se comparte en X se vea como el juego y no como la portada del sitio.
-  if (route.view === "d2r") return `${SITE_ORIGIN}/d2r/og.jpg`;
   // Rust tiene la suya (un cuadro del juego con el título, `games/rust/tools/ui.py`).
   if (route.view === "rust") return `${SITE_ORIGIN}/rust/og.jpg`;
   // Terraria también (el paisaje de su portada con el logo, `games/terraria/tools/og.py`).
   if (route.view === "terraria") return `${SITE_ORIGIN}/terraria/og.jpg`;
   // Y Stardew Valley (el paisaje de la pantalla de título con el nombre en pixel, sin el logo: `games/stardew/tools/og.py`).
   if (route.view === "stardew") return `${SITE_ORIGIN}/stardew/og.jpg`;
-  // Y Warframe (el azul noche con el nombre en letra, sin logos de Digital Extremes: `games/warframe/tools/og.py`).
-  if (route.view === "warframe") return `${SITE_ORIGIN}/warframe/og.jpg`;
   const path = ogImagePath(route, latestEdition);
   return path && available(path) ? `${SITE_ORIGIN}${path}` : DEFAULT_OG;
 }
@@ -449,19 +384,6 @@ export function jsonLdFor(
 
   if (route.view === "home") {
     return [{ "@context": "https://schema.org", "@type": "WebSite", name: brand, url: home, inLanguage: lang }];
-  }
-  if (route.view === "poe2") {
-    // Vestigo › Path of Exile 2 › pestaña › categoría › ficha.
-    const section = route.p2Section ?? "economy";
-    const trail = [{ name: brand, url: home }, { name: "Path of Exile 2", url: routeUrl({ ...route, p2Section: "economy", detail: undefined }) }];
-    if (section !== "economy") trail.push({ name: copy.poe2.tabs[section], url: routeUrl({ ...route, detail: undefined }) });
-    if (section === "encyclopedia" && route.detail) {
-      const cat = route.detail.split("/")[0];
-      const catName = POE2_COPY[lang].enc.cats[cat as keyof Poe2Copy["enc"]["cats"]];
-      if (catName) trail.push({ name: catName, url: routeUrl({ ...route, detail: cat }) });
-      if (route.detail.includes("/") && detailName) trail.push({ name: detailName, url: page.canonical });
-    } else if (route.detail && detailName) trail.push({ name: detailName, url: page.canonical });
-    return trail.length > 2 ? [crumbs(trail)] : [];
   }
   if (route.view === "valheim") {
     // Vestigo › Valheim › pestaña › ficha; las ediciones de la Crónica, además, como noticia.
@@ -502,27 +424,6 @@ export function jsonLdFor(
     }
     return out;
   }
-  if (route.view === "d2r") {
-    // Vestigo › Diablo II › pestaña › ficha; el planificador, el Grial y la calculadora de drops (no las fichas de cada
-    // jefe), además, como aplicaciones web gratuitas.
-    const sec = route.d2Section ?? "home";
-    const tabs = D2R_COPY[lang].tabs;
-    const trail = [{ name: brand, url: home }, { name: "Diablo II: Resurrected", url: routeUrl({ ...route, d2Section: "home", detail: undefined }) }];
-    if (sec !== "home") trail.push({ name: tabs[sec], url: routeUrl({ ...route, detail: undefined }) });
-    if (route.detail && detailName) trail.push({ name: detailName, url: page.canonical });
-    const out: object[] = trail.length > 2 ? [crumbs(trail)] : [];
-    if (sec === "planner" || sec === "grail" || (sec === "drops" && !route.detail)) {
-      // La calculadora se presenta con el nombre de la herramienta y no con la etiqueta corta de su pestaña ("Drops"),
-      // que dice poco fuera de la barra; el planificador y el Grial ya se llaman parecido a su pestaña.
-      const name = sec === "drops" ? D2R_COPY[lang].tools.drops.name : tabs[sec];
-      out.push({
-        "@context": "https://schema.org", "@type": "WebApplication", name, description: page.description, url: page.canonical,
-        applicationCategory: "GameApplication", operatingSystem: "Any", inLanguage: lang, isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, about: { "@type": "VideoGame", name: "Diablo II: Resurrected" },
-      });
-    }
-    return out;
-  }
   if (route.view === "zomboid") {
     // Vestigo › Project Zomboid › pestaña › ficha.
     const sec = route.pzSection ?? "home";
@@ -530,7 +431,7 @@ export function jsonLdFor(
     if (sec !== "home") trail.push({ name: ZOMBOID_COPY[lang].tabs[sec], url: routeUrl({ ...route, detail: undefined }) });
     if (route.detail && detailName) trail.push({ name: tidyTitleName(detailName), url: page.canonical });
     const out: object[] = trail.length > 2 ? [crumbs(trail)] : [];
-    // El Planificador de personaje (2026-09-30) y el de fabricación (2026-10-02) son herramientas, como los de Diablo II:
+    // El Planificador de personaje (2026-09-30) y el de fabricación (2026-10-02) son herramientas:
     // además, aplicaciones web gratuitas. Con el nombre de la herramienta (el título sin la marca), no con el de su solapa
     // ("Personaje", "Fabricación").
     if (sec === "planner" || sec === "crafting") {
@@ -646,20 +547,6 @@ export function jsonLdFor(
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, about: { "@type": "VideoGame", name: "Counter-Strike 2" },
     }];
   }
-  // Warframe (2026-10-27): migas hasta la ficha, y la portada es una aplicación web gratuita (los ciclos y lo que hay en vivo).
-  if (route.view === "warframe") {
-    const copy = WF_COPY[lang];
-    const sec = route.wfSection ?? "home";
-    const trail = [{ name: brand, url: home }, { name: "Warframe", url: routeUrl({ ...route, wfSection: "home", detail: undefined }) }];
-    if (sec !== "home") trail.push({ name: copy.tabs[sec], url: routeUrl({ ...route, detail: undefined }) });
-    if (route.detail && detailName) trail.push({ name: detailName, url: page.canonical });
-    if (sec !== "home") return trail.length > 2 ? [crumbs(trail)] : [];
-    return [{
-      "@context": "https://schema.org", "@type": "WebApplication", name: copy.home.h1, description: page.description,
-      url: page.canonical, applicationCategory: "GameApplication", operatingSystem: "Any", inLanguage: lang, isAccessibleForFree: true,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, about: { "@type": "VideoGame", name: "Warframe" },
-    }];
-  }
   if (route.view !== "deadlock") return [];
 
   const deadlockUrl = routeUrl({ ...route, dlSection: "meta", detail: undefined });
@@ -772,10 +659,6 @@ export function prerenderPages(data: SitemapData, ogAvailable: OgAvailable = () 
   // Y en Stardew Valley (regalos, paquetes, máquinas, recetas, fuentes): los bits tal cual, `itemSeo` los lee.
   const sdHas = new Map<string, number>();
   for (const e of data.sd?.items ?? []) sdHas.set(`sd-items/${e.slug}`, e.has);
-  // Y en Warframe, qué mods son arcanos (llevan otro título) y el planeta y el tipo de misión de cada nodo.
-  const wfHead = new Map<string, WfHead>();
-  for (const e of data.wf?.mods ?? []) if (e.arcane) wfHead.set(`wf-mods/${e.slug}`, { arcane: true });
-  for (const e of data.wf?.["star-chart"] ?? []) wfHead.set(`wf-star-chart/${e.slug}`, { planet: e.planet, type: e.type });
 
   return sitemapPaths(data).map((path) => {
     const route = parseRoute(path);
@@ -784,12 +667,8 @@ export function prerenderPages(data: SitemapData, ogAvailable: OgAvailable = () 
       ? null
       : route.view === "deadlock"
         ? `dl-${route.dlSection}/${route.detail}`
-        : route.view === "poe2"
-          ? `p2-${route.p2Section ?? "economy"}/${route.detail}`
           : route.view === "valheim"
             ? `vh-${route.vhSection ?? "home"}/${route.detail}`
-            : route.view === "d2r"
-              ? `d2-${route.d2Section ?? "home"}/${route.detail}`
               : route.view === "zomboid"
                 ? `zb-${route.pzSection ?? "home"}/${route.detail}`
                 : route.view === "rust"
@@ -798,8 +677,6 @@ export function prerenderPages(data: SitemapData, ogAvailable: OgAvailable = () 
                     ? `tr-${route.trSection ?? "home"}/${route.detail}`
                     : route.view === "stardew"
                       ? `sd-${route.sdSection ?? "home"}/${route.detail}`
-                      : route.view === "warframe"
-                        ? `wf-${route.wfSection ?? "home"}/${route.detail}`
                         : route.view === "cs2"
                           ? `c2-${route.c2Section ?? "home"}/${route.detail}`
                           : route.view === "coh3"
@@ -808,7 +685,7 @@ export function prerenderPages(data: SitemapData, ogAvailable: OgAvailable = () 
                             ? `a2-${route.a2Section ?? "home"}/${route.detail}`
                             : null;
     const detail = detailKey ? (names[lang][detailKey] ?? null) : null;
-    const { title, description } = metaFor(route, lang, detail, detailKey ? vias.get(detailKey)?.[lang] : null, rsHas.get(detailKey ?? ""), trHas.get(detailKey ?? ""), sdHas.get(detailKey ?? ""), wfHead.get(detailKey ?? ""));
+    const { title, description } = metaFor(route, lang, detail, detailKey ? vias.get(detailKey)?.[lang] : null, rsHas.get(detailKey ?? ""), trHas.get(detailKey ?? ""), sdHas.get(detailKey ?? ""));
 
     const alternates = LANGS.map((l) => ({
       hreflang: l as string,

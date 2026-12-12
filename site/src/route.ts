@@ -37,14 +37,7 @@ export type DeadlockSection =
   | "dle"
   | "player"
   | "match";
-export type View = "home" | "deadlock" | "poe2" | "valheim" | "d2r" | "zomboid" | "rust" | "terraria" | "stardew" | "warframe" | "cs2" | "coh3" | "aoe2" | "privacy" | "terms";
-/**
- * Las pestañas de Path of Exile 2 (2026-09-23). Economía primero, para que la
- * sección esté armada cuando salga la 1.0 (11-dic-2026); la enciclopedia y los
- * parches se suman acá cuando existan. Mismo criterio que `DeadlockSection`:
- * cada juego declara las suyas y una desconocida cae en la de por defecto.
- */
-export type Poe2Section = "economy" | "encyclopedia" | "patches" | "tree" | "regex";
+export type View = "home" | "deadlock" | "valheim" | "zomboid" | "rust" | "terraria" | "stardew" | "cs2" | "coh3" | "aoe2" | "privacy" | "terms";
 /**
  * Las pestañas de Valheim (2026-09-24). "home" es la portada de la sección
  * (`/valheim` a secas); las demás llevan su nombre en la URL y, opcionalmente,
@@ -61,48 +54,9 @@ export const CALC_TOOLS = ["food", "combat", "comfort", "skills"] as const;
 export type CalcTool = (typeof CALC_TOOLS)[number];
 export const VALHEIM_TABS: ValheimTab[] = ["foods", "meads", "weapons", "armor", "tools", "building", "materials", "creatures", "biomes", "places", "bosses"];
 /**
- * Diablo II: Resurrected (2026-09-29). "home" es la portada (`/d2r`); cada
- * pestaña lleva su nombre en la URL y, las que tienen fichas, el slug
- * (`/d2r/runewords/enigma`). Una dirección desconocida debajo de `/d2r` cae en
- * la portada, como en Valheim. El planificador lleva el equipo en `?b=`, que no
- * es parte de la ruta; la calculadora de drops también guarda su estado en la
- * query (`?m=`, `?i=`…) y tiene una ficha por jefe (`/d2r/drops/mephisto`).
- */
-export type D2rTab = "runes" | "runewords" | "uniques" | "sets" | "bases" | "cube" | "classes" | "terror-zones" | "breakpoints" | "drops" | "planner" | "grail" | "patches";
-export type D2rSection = "home" | D2rTab;
-export const D2R_SECTIONS: D2rTab[] = ["runes", "runewords", "uniques", "sets", "bases", "cube", "classes", "terror-zones", "breakpoints", "drops", "planner", "grail", "patches"];
-/** Las pestañas con una ficha por cosa (las que recorre el sitemap). */
-export const D2R_DETAIL_SECTIONS: D2rTab[] = ["runes", "runewords", "uniques", "sets", "classes", "patches", "drops"];
-/**
- * Diablo II en español lleva la dirección en español (2026-09-30):
- * `/es/d2r/palabras-runicas/enigma`, `/es/d2r/unicos/la-rechinante`. Pedido de ZoTaD: con la misma dirección en los
- * dos idiomas, quien busca en español no veía sus palabras en el enlace. Cada idioma ya era una página aparte (con su
- * hreflang), así que no se parte nada: la ruta interna sigue siendo la inglesa (`d2Section: "runewords"`,
- * `detail: "enigma"`) y sólo se traduce al escribir y leer la dirección.
- *
- * Las secciones van acá porque son pocas. Las fichas salen de los nombres del juego en español (`d2rSlugs.ts`) y las
- * anota `registerD2rSlugs` cuando se baja la sección: son ~550 y no tienen por qué viajar en la cáscara.
- */
-export const D2R_SECTION_ES: Record<D2rTab, string> = {
-  runes: "runas",
-  runewords: "palabras-runicas",
-  uniques: "unicos",
-  sets: "conjuntos",
-  bases: "bases",
-  cube: "cubo-horadrico",
-  classes: "clases",
-  "terror-zones": "zonas-de-terror",
-  breakpoints: "breakpoints",
-  drops: "drops",
-  planner: "planificador",
-  grail: "grial",
-  patches: "parches",
-};
-const D2R_SECTION_BY_ES = new Map(Object.entries(D2R_SECTION_ES).map(([tab, es]) => [es, tab as D2rTab]));
-
-/**
  * Los slugs en español de las fichas de un juego, por pestaña: id → slug y slug → id. Sólo guarda los que cambian;
- * una ficha que no aparece se llama igual en los dos idiomas. Lo usan Diablo II, Project Zomboid y Rust.
+ * una ficha que no aparece se llama igual en los dos idiomas. Nació con Diablo II (que salió del sitio el 2026-12-11);
+ * lo usan Project Zomboid, Rust, Terraria y Stardew Valley.
  */
 class LocalSlugs<T extends string> {
   private byTab: Partial<Record<T, { toEs: Map<string, string>; toId: Map<string, string> }>> = {};
@@ -128,23 +82,13 @@ class LocalSlugs<T extends string> {
   }
 }
 
-/** Los slugs en español de las fichas de Diablo II. */
-const d2rSlugsEs = new LocalSlugs<D2rTab>();
-
-/**
- * Anota los slugs en español de las fichas (`{ uniques: { "the-gnasher": "la-rechinante" } }`). Sólo las que cambian:
- * una ficha que no aparece se llama igual en los dos idiomas. La llaman la sección al cargarse (`D2r.tsx`) y el build
- * antes de armar el sitemap; hasta entonces las fichas van con el slug inglés, que también se entiende.
- */
-export function registerD2rSlugs(slugs: Partial<Record<D2rTab, Record<string, string>>>): void {
-  d2rSlugsEs.register(slugs);
-}
-
 /**
  * Project Zomboid (2026-09-30). Diseño: docs/design/2026-09-30-zomboid.md. La dirección lleva el nombre completo
  * (`/project-zomboid`), que es como se busca el juego. `/zomboid` a secas ya no es una página (manda con 301 a la de
  * verdad, ver `netlify.toml`): la carpeta `/zomboid/...` es de assets y no puede ser también una dirección.
- * Como Diablo II, en español las pestañas y las fichas van en español.
+ * En español las pestañas y las fichas van en español (pedido de ZoTaD, 2026-09-30): con la misma dirección en los dos
+ * idiomas, quien busca en español no veía sus palabras en el enlace. La ruta interna sigue siendo la inglesa y sólo se
+ * traduce al escribir y leer la dirección; los slugs de las fichas se anotan (`registerPzSlugs`) al bajar la sección.
  */
 export type PzTab = "map" | "items" | "recipes" | "crafting" | "traits" | "professions" | "planner" | "skills" | "moodles" | "server" | "patches";
 export type PzSection = "home" | PzTab;
@@ -203,13 +147,13 @@ const PZ_SECTION_BY_ES = new Map(Object.entries(PZ_SECTION_ES).map(([tab, es]) =
 /** Los slugs en español de las fichas de Project Zomboid. */
 const pzSlugsEs = new LocalSlugs<PzTab>();
 
-/** Anota los slugs en español de las fichas de Project Zomboid (los arma el build, como los de Diablo II). */
+/** Anota los slugs en español de las fichas de Project Zomboid (los arma el build). */
 export function registerPzSlugs(slugs: Partial<Record<PzTab, Record<string, string>>>): void {
   pzSlugsEs.register(slugs);
 }
 
 /**
- * Rust (2026-10-05). Diseño: docs/design/2026-10-05-rust.md. Como Diablo II y Zomboid, en español las pestañas y las
+ * Rust (2026-10-05). Diseño: docs/design/2026-10-05-rust.md. Como en Zomboid, en español las pestañas y las
  * fichas van en español. `/rust` sin idioma no es una página: la carpeta `/rust/...` es de assets (íconos, fondo) y
  * Netlify la manda con 301 a `/en/rust`.
  */
@@ -290,8 +234,6 @@ export const DEADLOCK_ROUTES: DeadlockSection[] = [...DEADLOCK_SECTIONS, "comeba
  * se abre desde ahí. La dirección sigue igual, con sus links compartidos (`?b=…&g=…&a=…`).
  */
 export const DEADLOCK_PAGES: DeadlockSection[] = [...DEADLOCK_SECTIONS, "comebacks", "street-brawl", "dle", "builder"];
-/** En el orden en que se dibujan las pestañas de PoE2. */
-export const POE2_SECTIONS: Poe2Section[] = ["economy", "encyclopedia", "patches", "tree", "regex"];
 /**
  * Qué pestañas de Deadlock tienen página de detalle **enumerable**. "meta" son
  * héroes, "items" son ítems; rangos y parches no tienen una unidad que abrir.
@@ -319,7 +261,6 @@ const DEFAULT_DL_SECTION: DeadlockSection = "meta";
  * también se busca "tier list". La dirección vieja manda con 301 (`_redirects`) y la app la sigue entendiendo.
  */
 export const DL_TIER_LIST = "tier-list";
-const DEFAULT_P2_SECTION: Poe2Section = "economy";
 
 /** Terraria (2026-10-12). Diseño: docs/superpowers/specs/2026-10-12-terraria-etapa-1-design.md. */
 export type TerrariaTab = "items" | "crafting" | "bosses" | "npcs" | "fishing" | "classes" | "patches";
@@ -367,39 +308,6 @@ const stardewSlugsEs = new LocalSlugs<StardewTab>();
 
 export function registerStardewSlugs(slugs: Partial<Record<StardewTab, Record<string, string>>>): void {
   stardewSlugsEs.register(slugs);
-}
-
-/**
- * Warframe (2026-10-27). Planes: docs/superpowers/plans/2026-10-27-warframe-etapa-1.md, la etapa 2 (mapa estelar, maestría,
- * Prime Vault y Baro) y la 3 (armador y Rivens: sin fichas, lo elegido va en la query).
- */
-export type WfTab = "arsenal" | "relics" | "farming" | "mods" | "star-chart" | "mastery" | "prime-vault" | "baro" | "builder" | "rivens";
-export type WfSection = "home" | WfTab;
-export const WF_SEGMENT = "warframe";
-export const WF_SECTIONS: WfTab[] = ["arsenal", "relics", "farming", "mods", "star-chart", "mastery", "prime-vault", "baro", "builder", "rivens"];
-/** Las pestañas con fichas: su tercer segmento es el slug de una. Maestría, Prime Vault, Baro, el armador y Rivens no tienen. */
-export const WF_DETAIL_SECTIONS: WfTab[] = ["arsenal", "relics", "farming", "mods", "star-chart"];
-/** Las pestañas con dirección fija; la barra apaga las que todavía no tienen su línea en `TABS` de `Warframe.tsx`. */
-export const WF_PUBLISHED: WfTab[] = ["arsenal", "relics", "farming", "mods", "star-chart", "mastery", "prime-vault", "baro", "builder", "rivens"];
-export const WF_SECTION_ES: Record<WfTab, string> = {
-  arsenal: "arsenal",
-  relics: "reliquias",
-  farming: "donde-farmear",
-  mods: "mods",
-  "star-chart": "mapa-estelar",
-  mastery: "maestria",
-  "prime-vault": "prime-vault",
-  baro: "baro",
-  builder: "armador",
-  rivens: "rivens",
-};
-const WF_SECTION_BY_ES = new Map(Object.entries(WF_SECTION_ES).map(([tab, es]) => [es, tab as WfTab]));
-
-/** Los slugs en español de las fichas de Warframe (arsenal, reliquias, recursos y mods). */
-const wfSlugsEs = new LocalSlugs<WfTab>();
-
-export function registerWfSlugs(slugs: Partial<Record<WfTab, Record<string, string>>>): void {
-  wfSlugsEs.register(slugs);
 }
 
 /**
@@ -496,12 +404,8 @@ export interface Route {
   view: View;
   /** Qué pestaña de Deadlock. Se conserva fuera de /deadlock, así volver a Deadlock cae donde se dejó. */
   dlSection: DeadlockSection;
-  /** Qué pestaña de PoE2. Opcional: fuera de /poe2 no hace falta, y sin ella es Economía. */
-  p2Section?: Poe2Section;
   /** Qué pestaña de Valheim. Sin ella es la portada de la sección. */
   vhSection?: ValheimSection;
-  /** Qué pestaña de Diablo II. Sin ella es la portada de la sección. */
-  d2Section?: D2rSection;
   /** Qué pestaña de Project Zomboid. Sin ella es la portada de la sección. */
   pzSection?: PzSection;
   /** Qué pestaña de Rust. Sin ella es la portada de la sección. */
@@ -510,8 +414,6 @@ export interface Route {
   trSection?: TerrariaSection;
   /** Qué pestaña de Stardew Valley. Sin ella es la portada de la sección. */
   sdSection?: StardewSection;
-  /** Qué pestaña de Warframe. Sin ella es la portada de la sección. */
-  wfSection?: WfSection;
   /** Qué pestaña de CS2. Sin ella es la portada de la sección. */
   c2Section?: Cs2Section;
   /** Qué pestaña de Company of Heroes 3. Sin ella es la portada de la sección. */
@@ -526,21 +428,13 @@ export interface Route {
 
 const isLang = (v: string): v is Lang => (LANGS as string[]).includes(v);
 const isDlSection = (v: string): v is DeadlockSection => (DEADLOCK_ROUTES as string[]).includes(v);
-const isP2Section = (v: string): v is Poe2Section => (POE2_SECTIONS as string[]).includes(v);
 /**
  * Las vistas que el sitio sirve. TFT salió del sitio el 2026-09-15 y del repo el
  * 2026-09-25: una `/tft/...` vieja cae en la portada (y en Netlify ni llega,
  * porque `netlify.toml` la redirige con 301 antes).
  */
-const isView = (v: string): v is View => ["home", "deadlock", "poe2", "valheim", "d2r", "privacy", "terms"].includes(v);
+const isView = (v: string): v is View => ["home", "deadlock", "valheim", "privacy", "terms"].includes(v);
 const isVhTab = (v: string | undefined): v is ValheimTab => !!v && (VALHEIM_TABS as string[]).includes(v);
-const isD2Tab = (v: string | undefined): v is D2rTab => !!v && (D2R_SECTIONS as string[]).includes(v);
-/**
- * La pestaña de Diablo II de un segmento, escrito en cualquiera de los dos idiomas: `/es/d2r/runewords` (las
- * direcciones del 29/9, antes de traducirlas) sigue abriendo la pestaña, y la app corrige la barra a la de su idioma.
- */
-const d2Tab = (v: string | undefined): D2rTab | undefined => (isD2Tab(v) ? v : v ? D2R_SECTION_BY_ES.get(v) : undefined);
-
 const isPzTab = (v: string | undefined): v is PzTab => !!v && (PZ_SECTIONS as string[]).includes(v);
 /** La pestaña de Project Zomboid de un segmento, escrito en cualquiera de los dos idiomas. */
 const pzTab = (v: string | undefined): PzTab | undefined => (isPzTab(v) ? v : v ? PZ_SECTION_BY_ES.get(v) : undefined);
@@ -555,9 +449,6 @@ const terrariaTab = (v: string | undefined): TerrariaTab | undefined =>
   isTerrariaTab(v) ? v : v ? TERRARIA_SECTION_BY_ES.get(v) : undefined;
 
 const isStardewTab = (v: string | undefined): v is StardewTab => !!v && (STARDEW_SECTIONS as string[]).includes(v);
-const isWfTab = (v: string | undefined): v is WfTab => !!v && (WF_SECTIONS as string[]).includes(v);
-/** La pestaña de Warframe de un segmento, escrito en cualquiera de los dos idiomas. */
-const wfTab = (v: string | undefined): WfTab | undefined => (isWfTab(v) ? v : v ? WF_SECTION_BY_ES.get(v) : undefined);
 
 /** La pestaña de Stardew Valley de un segmento, escrito en cualquiera de los dos idiomas. */
 const stardewTab = (v: string | undefined): StardewTab | undefined =>
@@ -570,8 +461,8 @@ const stardewTab = (v: string | undefined): StardewTab | undefined =>
  * switching language never changes the address of a thing — one page, one URL,
  * and no split ranking between two spellings of the same unit.
  *
- * Salvo Diablo II desde el 2026-09-30, que en español lleva el nombre español
- * (ver `D2R_SECTION_ES`).
+ * Salvo los juegos con direcciones en español (Zomboid, Stardew Valley…), que
+ * llevan el nombre español (ver `LocalSlugs`).
  *
  * Tiene dos copias en Python, `slugify` de `games/zomboid/tools/extract.py` y de
  * `games/rust/tools/extract.py`, que arman los ids de las fichas de Project
@@ -653,14 +544,6 @@ export function parseRoute(pathname: string): Route {
     return { ...base, view: "stardew", sdSection: tab, detail };
   }
 
-  if (head === WF_SEGMENT) {
-    const tab = wfTab(rest[1]);
-    if (!tab || !WF_PUBLISHED.includes(tab)) return { ...base, view: "warframe", wfSection: "home" };
-    const slug = WF_DETAIL_SECTIONS.includes(tab) && rest[2] ? rest[2] : undefined;
-    const detail = slug ? wfSlugsEs.toId(tab, slug) : undefined;
-    return { ...base, view: "warframe", wfSection: tab, detail };
-  }
-
   if (head && (COH_SEGMENTS as string[]).includes(head)) {
     const g = head as CohGame;
     const juego = g === "coh3" ? {} : { cohGame: g };
@@ -719,19 +602,6 @@ export function parseRoute(pathname: string): Route {
     return { ...base, view: "deadlock", dlSection: DEFAULT_DL_SECTION, detail: maybeSection || undefined };
   }
 
-  // Economía es la de por defecto y se queda con `/poe2` a secas.
-  if (head === "poe2") {
-    const p2Section = rest[1] && isP2Section(rest[1]) ? rest[1] : DEFAULT_P2_SECTION;
-    // El detalle depende de la pestaña: en Economía es la liga
-    // (`/poe2/economy/hc-forbidden-rites`), en la Enciclopedia la categoría y la
-    // ficha (`/poe2/encyclopedia/gems/untether`, por eso puede llevar una barra)
-    // y en Parches la edición (`/poe2/patches/0-5-5c`). El árbol no tiene: la
-    // build va en `?b=`, que no es parte de la ruta.
-    const depth = p2Section === "encyclopedia" ? 2 : 1;
-    const detail = p2Section !== "tree" && p2Section !== "regex" && rest[1] === p2Section && rest[2] ? rest.slice(2, 2 + depth).join("/") : undefined;
-    return { ...base, view: "poe2", p2Section, detail };
-  }
-
   if (head === "valheim") {
     if (rest[1] === "patches") return { ...base, view: "valheim", vhSection: "patches", detail: rest[2] || undefined };
     if (rest[1] === "map") return { ...base, view: "valheim", vhSection: "map" };
@@ -743,15 +613,6 @@ export function parseRoute(pathname: string): Route {
     if (rest[1] === "progress") return { ...base, view: "valheim", vhSection: "progress" };
     if (!isVhTab(rest[1])) return { ...base, view: "valheim", vhSection: "home" };
     return { ...base, view: "valheim", vhSection: rest[1], detail: rest[2] || undefined };
-  }
-
-  if (head === "d2r") {
-    const tab = d2Tab(rest[1]);
-    if (!tab) return { ...base, view: "d2r", d2Section: "home" };
-    const slug = D2R_DETAIL_SECTIONS.includes(tab) && rest[2] ? rest[2] : undefined;
-    // El slug se traduce en los dos idiomas (ver Project Zomboid, arriba): uno que no se conoce se deja como vino.
-    const detail = slug ? d2rSlugsEs.toId(tab, slug) : slug;
-    return { ...base, view: "d2r", d2Section: tab, detail };
   }
 
   return { ...base, view: head };
@@ -770,22 +631,10 @@ export function routePath(route: Route): string {
     const dlPath = `/${lang}/deadlock/${dlSection}`;
     return DL_WITH_DETAIL.includes(dlSection) && detail ? `${dlPath}/${detail}` : dlPath;
   }
-  if (view === "poe2") {
-    const p2 = route.p2Section ?? DEFAULT_P2_SECTION;
-    if (detail) return `/${lang}/poe2/${p2}/${detail}`;
-    return p2 === DEFAULT_P2_SECTION ? `/${lang}/poe2` : `/${lang}/poe2/${p2}`;
-  }
   if (view === "valheim") {
     const sec = route.vhSection ?? "home";
     if (sec === "home") return `/${lang}/valheim`;
     return detail ? `/${lang}/valheim/${sec}/${detail}` : `/${lang}/valheim/${sec}`;
-  }
-  if (view === "d2r") {
-    const sec = route.d2Section ?? "home";
-    if (sec === "home") return `/${lang}/d2r`;
-    if (lang !== "es") return detail ? `/${lang}/d2r/${sec}/${detail}` : `/${lang}/d2r/${sec}`;
-    const path = `/es/d2r/${D2R_SECTION_ES[sec]}`;
-    return detail ? `${path}/${d2rSlugsEs.toEs(sec, detail)}` : path;
   }
   if (view === "zomboid") {
     const sec = route.pzSection ?? "home";
@@ -802,15 +651,6 @@ export function routePath(route: Route): string {
     if (lang !== "es") return detail ? `${root}/${sec}/${detail}` : `${root}/${sec}`;
     const path = `${root}/${TERRARIA_SECTION_ES[sec]}`;
     return detail ? `${path}/${terrariaSlugsEs.toEs(sec, detail)}` : path;
-  }
-  if (view === "warframe") {
-    const sec = route.wfSection ?? "home";
-    const root = `/${lang}/${WF_SEGMENT}`;
-    if (sec === "home") return root;
-    const ficha = WF_DETAIL_SECTIONS.includes(sec) ? detail : undefined;
-    if (lang !== "es") return ficha ? `${root}/${sec}/${ficha}` : `${root}/${sec}`;
-    const path = `${root}/${WF_SECTION_ES[sec]}`;
-    return ficha ? `${path}/${wfSlugsEs.toEs(sec, ficha)}` : path;
   }
   if (view === "coh3") {
     const sec = route.c3Section ?? "home";
@@ -860,8 +700,8 @@ export const routeInLang = (route: Route, lang: Lang): Route => ({ ...route, lan
  * La dirección que se escribe en la barra al navegar de `from` a `to` (2026-09-29).
  *
  * Es `routePath(to)`, salvo cuando `to` es **la misma página en otro idioma** (el selector EN / ES): ahí viajan también
- * la query y el hash de la dirección actual. Las pestañas guardan su estado en la query (el ítem de la calculadora de
- * drops, el equipo del planificador, el Grial que se mira) y no se remontan al cambiar de idioma: el estado seguía en
+ * la query y el hash de la dirección actual. Las pestañas guardan su estado en la query (la semilla del mapa de Valheim,
+ * el personaje del planificador de Zomboid) y no se remontan al cambiar de idioma: el estado seguía en
  * pantalla pero la dirección lo perdía, y "Copiar enlace" o recargar lo dejaban afuera. Cualquier otra navegación
  * empieza limpia, como siempre.
  *

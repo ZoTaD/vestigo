@@ -9,8 +9,7 @@
  * por hotfix.
  *
  * Deadlock queda afuera (tiene su propio periódico, `publish-deadlock`), y Rust
- * y Terraria también (congelados desde el 2026-11-02), igual que PoE2, Diablo II
- * y Warframe (escondidos desde el 2026-11-05).
+ * y Terraria también (congelados desde el 2026-11-02).
  *
  * Qué parche ya se avisó sale de los issues mismos: cada línea lleva una marca
  * `<!-- parche:<juego>:<id> -->`. No hay archivo de estado que commitear.

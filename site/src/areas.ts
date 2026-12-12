@@ -3,7 +3,7 @@
  *
  * `App` importaba todas las pantallas de todos los juegos, así que el JS de
  * entrada pesaba 762 KB y quien abría Valheim bajaba también el armador de
- * Deadlock y el árbol de PoE2. Ahora la entrada es la cáscara (barra, pie,
+ * Deadlock. Ahora la entrada es la cáscara (barra, pie,
  * idioma, rutas) y cada vista se baja aparte, con su CSS.
  *
  * `lazyWithPreload` y no `React.lazy`: el prerender (`entry-server.tsx`) y el
@@ -22,11 +22,8 @@ const loadDeadlock = () => import("./DeadlockArea");
 
 export const HomeArea = lazyWithPreload(() => import("./Home"));
 export const DeadlockArea = lazyWithPreload(loadDeadlock);
-export const Poe2Area = lazyWithPreload(() => import("./Poe2Area"));
 const loadValheim = () => import("./Valheim");
 export const ValheimArea = lazyWithPreload(loadValheim);
-const loadD2r = () => import("./D2r");
-export const D2rArea = lazyWithPreload(loadD2r);
 const loadZomboid = () => import("./Zomboid");
 export const ZomboidArea = lazyWithPreload(loadZomboid);
 const loadRust = () => import("./Rust");
@@ -35,8 +32,6 @@ const loadTerraria = () => import("./Terraria");
 export const TerrariaArea = lazyWithPreload(loadTerraria);
 const loadStardew = () => import("./Stardew");
 export const StardewArea = lazyWithPreload(loadStardew);
-const loadWarframe = () => import("./Warframe");
-export const WarframeArea = lazyWithPreload(loadWarframe);
 const loadCs2 = () => import("./Cs2");
 export const Cs2Area = lazyWithPreload(loadCs2);
 const loadCoh3 = () => import("./Coh3");
@@ -56,14 +51,11 @@ export const PageMeta = lazyWithPreload(() => import("./PageMeta"));
 const BY_VIEW: Partial<Record<View, { preload: () => Promise<void> }>> = {
   home: HomeArea,
   deadlock: DeadlockArea,
-  poe2: Poe2Area,
   valheim: ValheimArea,
-  d2r: D2rArea,
   zomboid: ZomboidArea,
   rust: RustArea,
   terraria: TerrariaArea,
   stardew: StardewArea,
-  warframe: WarframeArea,
   cs2: Cs2Area,
   coh3: Coh3Area,
   aoe2: Aoe2Area,
@@ -76,7 +68,7 @@ export const preloadView = (view: View): Promise<void> =>
   (BY_VIEW[view]?.preload() ?? Promise.resolve()).catch(() => undefined);
 
 /**
- * Lo mismo para una ruta entera: la vista y, en Deadlock, Diablo II, Project
+ * Lo mismo para una ruta entera: la vista y, en Deadlock, Project
  * Zomboid y Rust, además el chunk de su pestaña (ver `preloadTab` en cada área). Es lo
  * que esperan el primer render y el prerender, y lo que precarga un enlace al
  * pasar el mouse.
@@ -89,13 +81,11 @@ export const preloadView = (view: View): Promise<void> =>
 export const preloadRoute = async (route: Route): Promise<void> => {
   await preloadView(route.view);
   if (route.view === "deadlock") await loadDeadlock().then((m) => m.preloadTab(route)).catch(() => undefined);
-  if (route.view === "d2r") await loadD2r().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "zomboid") await loadZomboid().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "rust") await loadRust().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "valheim") await loadValheim().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "terraria") await loadTerraria().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "stardew") await loadStardew().then((m) => m.preloadTab(route)).catch(() => undefined);
-  if (route.view === "warframe") await loadWarframe().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "cs2") await loadCs2().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "coh3") await loadCoh3().then((m) => m.preloadTab(route)).catch(() => undefined);
   if (route.view === "aoe2") await loadAoe2().then((m) => m.preloadTab(route)).catch(() => undefined);

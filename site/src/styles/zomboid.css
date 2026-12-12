@@ -8,7 +8,7 @@
  */
 
 /* El escritorio verde. La capa "codex" pinta el fondo de todas las páginas con `--ink`/`--ink-2` (azul noche por
-   defecto), así que, igual que Valheim y Diablo II, cada juego la repinta con lo suyo: acá el verde de la mesa de la
+   defecto), así que, igual que Valheim, cada juego la repinta con lo suyo: acá el verde de la mesa de la
    libreta, con un resplandor tibio de lámpara arriba. Sin esto la libreta quedaba sobre el azul del sitio. */
 [data-theme="codex"][data-game="zomboid"] {
   --ink: #1b241b;

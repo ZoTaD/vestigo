@@ -90,7 +90,7 @@ def many(n, foo):
 
 EXPECTED_KINDS = {
     "items": {"added": ["Base.Fork"], "removed": ["Base.Spoon"],
-              "changed": {"Base.Axe": [{"f": "stats.maxDamage", "b": 2, "a": 2.2}, {"f": "tags", "add": ["base:fireaxe"]}]}},
+              "changed": {"Base.Axe": [{"f": "stats.maxDamage", "b": 2, "a": 2.2}]}},
     "recipes": {"added": [], "removed": [], "changed": {"MakeStake": [
         {"f": "inputs", "add": ["1× Base.TreeBranch2"], "rem": ["1× Base.Plank|Base.TreeBranch2"]},
         {"f": "time", "b": 50, "a": 40}]}},

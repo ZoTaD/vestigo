@@ -78,7 +78,7 @@ export const preloadTab = (route: Route): Promise<void> => {
   return Promise.all([TABS[shown]?.preload(), TAB_DATA[shown]?.(route)]).then(() => undefined);
 };
 
-/** La dirección a la que llevó el último Atrás o Adelante (igual que en `Warframe.tsx`). */
+/** La dirección a la que llevó el último Atrás o Adelante (igual que en `Zomboid.tsx`). */
 let poppedTo: string | null = null;
 function cameFromHistory(path: string): boolean {
   const hit = poppedTo === path;
