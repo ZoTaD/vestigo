@@ -27,7 +27,7 @@
   #
   # Un juego nuevo suma acá su `games/<juego>/data`: si no, la Action que lo
   # actualiza queda en verde con el sitio sirviendo los datos viejos.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- :/site :/games/deadlock/data :/games/poe2/data :/games/valheim/data :/games/d2r/data :/games/zomboid/data :/games/rust/data :/games/terraria/data :/games/stardew/data :/games/warframe/data :/games/cs2/data :/games/coh3/data :/games/coh3/stats :/games/coh2/data :/games/coh2/stats :/games/coh1/data :/games/coh1/stats :/games/aoe2/data :/games/aoe2/stats :/netlify.toml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- :/site :/games/deadlock/data :/games/valheim/data :/games/zomboid/data :/games/rust/data :/games/terraria/data :/games/stardew/data :/games/cs2/data :/games/coh3/data :/games/coh3/stats :/games/coh2/data :/games/coh2/stats :/games/coh1/data :/games/coh1/stats :/games/aoe2/data :/games/aoe2/stats :/netlify.toml"
 
 [build.environment]
   # Pinned so a Netlify default upgrade never changes the build under us.
@@ -171,6 +171,98 @@
   status = 301
   force = true
 
+# Path of Exile 2, Diablo II y Warframe salieron el 2026-12-11 (escondidos desde el 5/11): igual que Rust y Terraria.
+[[redirects]]
+  from = "/en/poe2"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/poe2/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/poe2"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/poe2/*"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/poe2"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/poe2/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/d2r"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/d2r/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/d2r"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/d2r/*"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/d2r"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/d2r/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/warframe"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/en/warframe/*"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/warframe"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/es/warframe/*"
+  to = "/es"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/warframe"
+  to = "/en"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/warframe/*"
+  to = "/en"
+  status = 301
+  force = true
+
 # Stardew Valley (2026-10-22): `/stardew` sin idioma es la carpeta de assets (sprites, retratos y el menú), y
 # `/stardew-valley` sin idioma tampoco es una página. Los dos mandan con 301 a la portada en inglés.
 [[redirects]]
@@ -184,13 +276,6 @@
 [[redirects]]
   from = "/stardew-valley/*"
   to = "/en/stardew-valley/:splat"
-  status = 301
-
-# Warframe (2026-10-27): `/warframe` sin idioma es la carpeta de assets (`/warframe/s/` y `/warframe/l/`, íconos chicos y
-# grandes). Sólo la raíz va a la portada en inglés; los archivos de adentro se sirven tal cual.
-[[redirects]]
-  from = "/warframe"
-  to = "/en/warframe"
   status = 301
 
 # CS2 (2026-11-03): `/cs2` sin idioma es la carpeta de imágenes (`/cs2/s/` y `/cs2/l/`). Sólo la raíz va a la portada.
@@ -287,7 +372,7 @@
 # Console marcaba 149 páginas con "Google eligió otra canónica".
 #
 # Cada página del sitio se escribe a disco en el build (`<ruta>.html`), así que
-# el comodín sólo hacía falta para tres cosas, y ahora cada una tiene su regla:
+# el comodín sólo hacía falta para dos cosas, y ahora cada una tiene su regla:
 #
 #  1. Las páginas que no se pueden escribir de antemano: el perfil de un jugador
 #     y una partida de Deadlock, y la hoja de ruta del Planificador de Valheim
@@ -297,7 +382,6 @@
 #  2. Las direcciones sin idioma (`/deadlock/paige`), que la app entendía como
 #     inglés: ahora mandan con 301 a `/en/...`. Sin `force`, así que un archivo
 #     que existe (los assets de `/deadlock/game/...`) se sirve antes.
-#  3. `/poe2/economy`, que es `/poe2` a secas.
 #
 # **Una página nueva que no esté en el sitemap no se prerenderiza, y sin regla
 # acá contesta 404 al recargar.** Lo avisa `npm run check:links`, que recorre
@@ -355,29 +439,12 @@
   status = 200
 
 [[redirects]]
-  from = "/en/poe2/economy"
-  to = "/en/poe2"
-  status = 301
-[[redirects]]
-  from = "/es/poe2/economy"
-  to = "/es/poe2"
-  status = 301
-
-[[redirects]]
   from = "/deadlock"
   to = "/en/deadlock/tier-list"
   status = 301
 [[redirects]]
   from = "/deadlock/*"
   to = "/en/deadlock/:splat"
-  status = 301
-[[redirects]]
-  from = "/poe2"
-  to = "/en/poe2"
-  status = 301
-[[redirects]]
-  from = "/poe2/*"
-  to = "/en/poe2/:splat"
   status = 301
 [[redirects]]
   from = "/valheim"
@@ -387,13 +454,39 @@
   from = "/valheim/*"
   to = "/en/valheim/:splat"
   status = 301
+# Company of Heroes y Age of Empires II (2026-12-11): contestaban 404 sin idioma. `/aoe2/...` y `/coh3/...` también son
+# carpetas de imágenes, pero el archivo que existe se sirve antes.
 [[redirects]]
-  from = "/d2r"
-  to = "/en/d2r"
+  from = "/coh3"
+  to = "/en/coh3"
   status = 301
 [[redirects]]
-  from = "/d2r/*"
-  to = "/en/d2r/:splat"
+  from = "/coh3/*"
+  to = "/en/coh3/:splat"
+  status = 301
+[[redirects]]
+  from = "/coh2"
+  to = "/en/coh2"
+  status = 301
+[[redirects]]
+  from = "/coh2/*"
+  to = "/en/coh2/:splat"
+  status = 301
+[[redirects]]
+  from = "/coh1"
+  to = "/en/coh1"
+  status = 301
+[[redirects]]
+  from = "/coh1/*"
+  to = "/en/coh1/:splat"
+  status = 301
+[[redirects]]
+  from = "/aoe2"
+  to = "/en/aoe2"
+  status = 301
+[[redirects]]
+  from = "/aoe2/*"
+  to = "/en/aoe2/:splat"
   status = 301
 [[redirects]]
   from = "/project-zomboid"
@@ -433,7 +526,7 @@
 #   - assets-bucket.deadlock-api.com: fuentes del juego, videos de habilidades y
 #     las imágenes que no se sirven desde el sitio.
 #   - api.deadlock-api.com: buscador de jugadores, perfiles y partidas.
-#   - *.steamstatic.com: avatares de Steam.   web.poecdn.com: imágenes de PoE2.
+#   - *.steamstatic.com: avatares de Steam.
 #   - Google Analytics: googletagmanager.com y los *.google-analytics.com. Las
 #     visitas también salen a analytics.google.com y www.google.com, que el
 #     comodín *.analytics.google.com no cubre: sin ellos GA no cuenta a nadie.
@@ -445,7 +538,7 @@
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://assets-bucket.deadlock-api.com https://web.poecdn.com https://*.steamstatic.com https://*.googletagmanager.com https://*.google-analytics.com; font-src 'self' https://assets-bucket.deadlock-api.com; media-src 'self' https://assets-bucket.deadlock-api.com; connect-src 'self' https://api.deadlock-api.com https://api.warframestat.us https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://www.google.com; worker-src 'self'; frame-src https://player.twitch.tv; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://assets-bucket.deadlock-api.com https://*.steamstatic.com https://*.googletagmanager.com https://*.google-analytics.com; font-src 'self' https://assets-bucket.deadlock-api.com; media-src 'self' https://assets-bucket.deadlock-api.com; connect-src 'self' https://api.deadlock-api.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://www.google.com; worker-src 'self'; frame-src https://player.twitch.tv; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()"
 
 # El JS y el CSS que arma Vite (2026-09-25). Cada nombre lleva el hash de su
@@ -459,7 +552,7 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 # Las imágenes y fuentes de cada juego. Estos nombres NO llevan hash: salen del
-# juego (`game_assets.py`, el árbol de PoE2, la wiki de Valheim) y un parche
+# juego (`game_assets.py`, la wiki de Valheim) y un parche
 # puede pisar un archivo con el mismo nombre. Por eso un día y no un año: dentro
 # del día no se pide nada, y pasado el día se muestra lo guardado mientras se
 # revisa en segundo plano (`stale-while-revalidate`), sin hacer esperar a nadie.
@@ -475,22 +568,6 @@
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 [[headers]]
   for = "/deadlock/shop/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-[[headers]]
-  for = "/poe2/art/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-[[headers]]
-  for = "/poe2/fonts/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-[[headers]]
-  for = "/poe2/tree-sprites/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-[[headers]]
-  for = "/poe2/ui/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 [[headers]]
@@ -587,14 +664,6 @@
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 [[headers]]
   for = "/stardew/combat/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-[[headers]]
-  for = "/warframe/s/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-[[headers]]
-  for = "/warframe/l/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 [[headers]]

@@ -13,6 +13,7 @@ import { handleAoe2 } from "../src/aoe2/api/handler";
 import { handleCoh3 } from "../src/coh3/api/handler";
 import { handleMatches } from "../src/cs2/esports/handler";
 import { handleInventory } from "../src/cs2/inventory/handler";
+import { ruleFor, type Rule } from "./redirects";
 import compiled from "./rules.json";
 
 interface Fetcher {
@@ -25,7 +26,6 @@ interface Env {
 interface Ctx {
   waitUntil(p: Promise<unknown>): void;
 }
-type Rule = { from: string; to: string; status: number };
 
 const { rules, headers: siteHeaders } = compiled as { rules: Rule[]; headers: Record<string, string> };
 const API_ORIGIN = "https://vestigo-api.vestigo-gg.workers.dev";
@@ -78,45 +78,18 @@ async function cached(req: Request, run: () => Promise<Response>, ctx: Ctx): Pro
   return res;
 }
 
-/** Netlify compara sin la barra final. */
-const clean = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
-
-/** La regla de Netlify contra la dirección: `*` al final se lleva el resto (`:splat`), `:nombre` un segmento. */
-function match(rule: Rule, path: string): Record<string, string> | null {
-  const from = rule.from.split("/");
-  const segs = path.split("/");
-  const out: Record<string, string> = {};
-  for (let i = 0; i < from.length; i++) {
-    const f = from[i];
-    if (f === "*" && i === from.length - 1) {
-      out.splat = segs.slice(i).join("/");
-      return out;
-    }
-    if (i >= segs.length) return null;
-    if (f.startsWith(":")) out[f.slice(1)] = segs[i];
-    else if (f !== segs[i]) return null;
-  }
-  return from.length === segs.length ? out : null;
-}
-
-const fill = (to: string, vars: Record<string, string>) => to.replace(/:([A-Za-z]\w*)/g, (m, k) => vars[k] ?? m);
-
 /** Un archivo de `dist/` por su nombre: `/shell.html` se pide como `/shell` (si no, Cloudflare redirige a la forma sin `.html`). */
 const asset = (env: Env, url: URL, file: string) =>
   env.ASSETS.fetch(new Request(new URL(file.replace(/\.html$/, "").replace(/\/index$/, "/"), url.origin)));
 
 async function missing(req: Request, url: URL, env: Env): Promise<Response> {
-  const path = clean(decodeURIComponent(url.pathname));
-  for (const rule of rules) {
-    const vars = match(rule, path);
-    if (!vars) continue;
-    const to = fill(rule.to, vars);
-    if (rule.status === 200) {
-      const r = await asset(env, url, to);
-      return new Response(r.body, { status: 200, headers: r.headers });
-    }
-    if (rule.status === 404) break;
-    const dest = new URL(to, url.origin);
+  const rule = ruleFor(rules, url.pathname);
+  if (rule?.status === 200) {
+    const r = await asset(env, url, rule.to);
+    return new Response(r.body, { status: 200, headers: r.headers });
+  }
+  if (rule) {
+    const dest = new URL(rule.to, url.origin);
     if (!dest.search) dest.search = url.search;
     return new Response(null, { status: rule.status, headers: { Location: dest.origin === url.origin ? dest.pathname + dest.search : dest.href } });
   }
