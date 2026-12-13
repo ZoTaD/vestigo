@@ -2871,3 +2871,11 @@
   flex: 1;
   max-width: 14rem;
 }
+
+/* Cruces de línea (2026-12-13): en la pestaña Líneas de la partida, los cruces
+   de cada línea como enlaces a su página. */
+[data-theme="codex"][data-game="deadlock"] .dl-lane-matchups { display: flex; flex-wrap: wrap; gap: 0.15rem 0.7rem; margin: 0.7rem 0 0; min-width: 0; font: 500 0.78rem/1.4 var(--font-body); white-space: normal; }
+[data-theme="codex"][data-game="deadlock"] .dl-lane-matchups > span:first-child { flex-basis: 100%; opacity: 0.75; }
+[data-theme="codex"][data-game="deadlock"] .dl-lane-matchup { white-space: nowrap; }
+[data-theme="codex"][data-game="deadlock"] .dl-lane-matchup a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 2px; }
+[data-theme="codex"][data-game="deadlock"] .dl-lane-matchup a:hover { color: var(--accent); }

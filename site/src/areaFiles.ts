@@ -204,6 +204,10 @@ export const isRecordsDetail = (route: Route): boolean =>
 export const isWeekDetail = (route: Route): boolean =>
   route.view === "deadlock" && route.dlSection === "heroes" && (route.detail === "week" || !!route.detail?.startsWith("week/"));
 
+/** Cruces de línea (2026-12-13), sub-pestaña de Héroes: `/heroes/lane[/<x>[-vs-<y>]]`. */
+export const isLaneDetail = (route: Route): boolean =>
+  route.view === "deadlock" && route.dlSection === "heroes" && (route.detail === "lane" || !!route.detail?.startsWith("lane/"));
+
 /** Dúos de línea (2026-11-25), la otra sub-pestaña de Héroes con archivo propio: `/heroes/duos[/<héroe>]`. */
 export const isDuosDetail = (route: Route): boolean =>
   route.view === "deadlock" && route.dlSection === "heroes" && (route.detail === "duos" || !!route.detail?.startsWith("duos/"));
@@ -217,6 +221,8 @@ export function filesFor(route: Route): string[] {
         ? "src/DeadlockRecords.tsx"
         : isWeekDetail(route)
           ? "src/DeadlockWeek.tsx"
+          : isLaneDetail(route)
+            ? "src/DeadlockLane.tsx"
         : isDuosDetail(route)
           ? "src/DeadlockDuos.tsx"
           : DEADLOCK_TAB_FILES[route.dlSection]

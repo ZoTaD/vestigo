@@ -590,7 +590,7 @@ export function parseRoute(pathname: string): Route {
         (dlSection === "player" ||
           dlSection === "match" ||
           dlSection === "builds" ||
-          (dlSection === "heroes" && (rest[2] === "records" || rest[2] === "duos" || rest[2] === "week"))) &&
+          (dlSection === "heroes" && (rest[2] === "records" || rest[2] === "duos" || rest[2] === "week" || rest[2] === "lane"))) &&
         rest[2] &&
         rest[3]
           ? `${rest[2]}/${rest[3]}`

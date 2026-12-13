@@ -634,7 +634,19 @@ export default function DeadlockReport({
 
       {pestana !== "report" ? (
         <Suspense fallback={<div className="area-loading" aria-busy="true" />}>
-          <DeadlockMatchTabs tab={pestana} match={match} names={names} lang={lang} link={perfil} focus={elegido} />
+          <DeadlockMatchTabs
+            tab={pestana}
+            match={match}
+            names={names}
+            lang={lang}
+            link={perfil}
+            heroesLink={(detail, label) => (
+              <RouteLink to={{ ...route, view: "deadlock", dlSection: "heroes", detail }} onNavigate={navigate}>
+                {label}
+              </RouteLink>
+            )}
+            focus={elegido}
+          />
         </Suspense>
       ) : (
       <>

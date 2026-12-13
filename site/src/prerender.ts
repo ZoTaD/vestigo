@@ -109,6 +109,13 @@ export function metaFor(
   if (detailName && route.view === "deadlock" && route.dlSection === "heroes" && route.detail?.startsWith("duos/")) {
     return seo.deadlock.duosHero(detailName);
   }
+  if (route.view === "deadlock" && route.dlSection === "heroes" && route.detail === "lane") {
+    return { title: seo.deadlock.lane.title(), description: seo.deadlock.lane.description() };
+  }
+  if (detailName && route.view === "deadlock" && route.dlSection === "heroes" && route.detail?.startsWith("lane/")) {
+    const [x, y] = detailName.split(BUILD_NAME_SEP);
+    return y === undefined ? seo.deadlock.laneHero(x) : seo.deadlock.laneVs(x, y);
+  }
   if (route.view === "deadlock" && route.dlSection === "heroes" && route.detail === "week") {
     return { title: seo.deadlock.week.title(), description: seo.deadlock.week.description() };
   }
@@ -275,6 +282,12 @@ function detailNames(data: SitemapData, lang: Lang): Record<string, string> {
   // Los récords de cada héroe (2026-11-18).
   dlSlugs.heroes.forEach((slug, i) => {
     out[`dl-heroes/records/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
+    const nombre = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
+    out[`dl-heroes/lane/${slug}`] = nombre;
+    // Cruces de línea (2026-12-13): "<x>␟<y>", como las builds.
+    dlSlugs.heroes.forEach((slugY, j) => {
+      if (j !== i) out[`dl-heroes/lane/${slug}-vs-${slugY}`] = `${nombre}${BUILD_NAME_SEP}${say(data.dlHeroes[data.dlHeroIds[j]]?.name as Localized, lang, slugY)}`;
+    });
     out[`dl-heroes/week/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
     out[`dl-heroes/duos/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
   });

@@ -1,3 +1,4 @@
+import { laneDetail } from "./deadlockLaneData";
 import DeadlockHeroPlaystyle from "./DeadlockHeroPlaystyle";
 import DeadlockKillMap from "./DeadlockKillMap";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
@@ -395,7 +396,10 @@ function LaneList({
   heroes,
   route,
   navigate,
+  self,
 }: {
+  /** El héroe de la ficha: cada fila lleva a su cruce de línea (2026-12-13). */
+  self: number;
   title: string;
   rows: LanePoint[];
   kind: "hard" | "easy";
@@ -419,7 +423,7 @@ function LaneList({
             const wr = ((p[2] / p[1]) * 100).toLocaleString(locale, { maximumFractionDigits: 0 });
             return (
               <li key={p[0]}>
-                <RouteLink className="dl-hp-pair" to={toHero(route, h.heroId)} onNavigate={navigate}>
+                <RouteLink className="dl-hp-pair" to={{ ...route, view: "deadlock", dlSection: "heroes", detail: laneDetail(self, h.heroId) }} onNavigate={navigate}>
                   {h.img && <GameImg src={h.img} alt="" width={40} height={40} loading="lazy" decoding="async" />}
                   <span className="dl-hp-pair-name">{h.name}</span>
                   <span className="dl-hp-pair-n" title={t.laneWinTitle}>{t.laneWin(wr)}</span>
@@ -824,8 +828,9 @@ export default function DeadlockHeroPage({
             <h3 className="dl-hp-lane-title">{t.matchups.lane}</h3>
             <p className="detail-note">{t.matchups.laneLead}</p>
             <div className="dl-hp-pairs-grid" data-cols="2">
-              <LaneList title={t.matchups.laneEasy} rows={ins.lane.filter((p) => p[3] > 0).slice(0, 5)} kind="easy" heroes={porId} route={route} navigate={navigate} />
+              <LaneList self={hero.heroId} title={t.matchups.laneEasy} rows={ins.lane.filter((p) => p[3] > 0).slice(0, 5)} kind="easy" heroes={porId} route={route} navigate={navigate} />
               <LaneList
+                self={hero.heroId}
                 title={t.matchups.laneHard}
                 rows={ins.lane.filter((p) => p[3] < 0).reverse().slice(0, 5)}
                 kind="hard"

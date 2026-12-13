@@ -16,7 +16,7 @@ export default function DeadlockHeroesTabs({
 }: {
   route: Route;
   navigate: (r: Route) => void;
-  active: "stats" | "duos" | "records" | "week";
+  active: "stats" | "duos" | "records" | "week" | "lane";
 }) {
   const t = useCopy().deadlock.heroes.subtabs;
   return (
@@ -46,6 +46,19 @@ export default function DeadlockHeroesTabs({
         active={active === "duos"}
       >
         {t.duos}
+      </RouteLink>
+      <RouteLink
+        className="dl-htab"
+        to={{
+          ...route,
+          view: "deadlock",
+          dlSection: "heroes",
+          detail: "lane",
+        }}
+        onNavigate={navigate}
+        active={active === "lane"}
+      >
+        {t.lane}
       </RouteLink>
       <RouteLink
         className="dl-htab"

@@ -25,6 +25,8 @@ import { AREA_FILES, DEADLOCK_TAB_FILES, filesFor, originsFor, PZ_TAB_FILES, RUS
 /** El nombre del producto sale de la copia, como todo el resto del texto. */
 const BRAND = COPY.en.brand;
 
+/** Cruces de línea con menos partidas que esto (sumando los rangos) no van al sitemap. */
+const LANE_PAIR_MIN = 300;
 const deadlockDir = fileURLToPath(new URL("../games/deadlock/data", import.meta.url));
 // Valheim (2026-09-24): lo que arma `games/valheim/pipeline/site.py`, una lista por pestaña.
 const valheimDir = fileURLToPath(new URL("../games/valheim/data/site", import.meta.url));
@@ -118,6 +120,19 @@ function readSitemapData(): { data: OgData } {
         }),
       )
     : undefined;
+  // Cruces de línea (2026-12-13): los que suman muestra en todos los rangos tienen página en el sitemap.
+  const dlLanePairs: [string, string][] = [];
+  try {
+    for (const f of readdirSync(`${deadlockDir}/lane-matchups`)) {
+      const lf = readDlMaybe(`lane-matchups/${f}`) as { hero: number; bands: Record<string, { vs: [number, number][] }> } | null;
+      if (!lf) continue;
+      const n = new Map<number, number>();
+      for (const b of Object.values(lf.bands)) for (const [y, m] of b.vs) n.set(y, (n.get(y) ?? 0) + m);
+      for (const [y, m] of n) if (m >= LANE_PAIR_MIN) dlLanePairs.push([String(lf.hero), String(y)]);
+    }
+  } catch {
+    /* sin cruces de línea en este checkout */
+  }
   const dlEditions: OgData["dlEditions"] = {};
   for (const e of dlNews) {
     const ed = readDlMaybe(`news/${e.slug}.json`);
@@ -353,6 +368,7 @@ function readSitemapData(): { data: OgData } {
       dlItemIds: dlItemsFile.items.map((i: { itemId: number }) => String(i.itemId)),
       dlNews,
       dlBuilds,
+      dlLanePairs,
       dlHeroStats: { band: dlHeroesFile.band, heroes: dlHeroesFile.heroes },
       dlEditions,
     },

@@ -193,6 +193,8 @@ const en = {
     later: (team: string) => `${team} won the match.`,
     noLanes: "This match does not say who played which lane.",
     summary: (team: string, n: number) => `${team} won ${n} of 3 lanes.`,
+    matchups: "How these matchups usually go:",
+    vs: (a: string, b: string) => `${a} vs ${b}`,
   },
   numbers: {
     lead: "Every player's totals at the end of the match. The best value in each column is in bold.",
@@ -410,6 +412,8 @@ const es: typeof en = {
     later: (team) => `${team} ganó la partida.`,
     noLanes: "Esta partida no dice quién jugó cada línea.",
     summary: (team, n) => `${team} ganó ${n} de 3 líneas.`,
+    matchups: "Cómo suelen salir estos cruces:",
+    vs: (a, b) => `${a} vs ${b}`,
   },
   numbers: {
     lead: "Los totales de cada jugador al terminar la partida. El mejor de cada columna va en negrita.",
