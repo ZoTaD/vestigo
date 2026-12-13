@@ -1,6 +1,7 @@
 import { laneDetail } from "./deadlockLaneData";
 import DeadlockHeroPlaystyle from "./DeadlockHeroPlaystyle";
 import DeadlockHeroMoments from "./DeadlockHeroMoments";
+import DeadlockNewHero from "./DeadlockNewHero";
 import DeadlockKillMap from "./DeadlockKillMap";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import RouteLink from "./RouteLink";
@@ -718,6 +719,9 @@ export default function DeadlockHeroPage({
         </div>
         {picker}
       </nav>
+
+      {/* ── Héroe nuevo (2026-12-13): sólo sus dos primeras semanas ── */}
+      <DeadlockNewHero heroId={hero.heroId} heroName={hero.name} />
 
       {/* ── El kit ──────────────────────────────────────────────── */}
       <section className="dl-hp-block" aria-labelledby="dl-hp-kit">
