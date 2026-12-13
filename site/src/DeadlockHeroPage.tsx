@@ -1,5 +1,6 @@
 import { laneDetail } from "./deadlockLaneData";
 import DeadlockHeroPlaystyle from "./DeadlockHeroPlaystyle";
+import DeadlockHeroMoments from "./DeadlockHeroMoments";
 import DeadlockKillMap from "./DeadlockKillMap";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import RouteLink from "./RouteLink";
@@ -798,6 +799,8 @@ export default function DeadlockHeroPage({
 
       {/* ── Cómo juega (2026-11-07) ──────────────────────────────── */}
       <DeadlockHeroPlaystyle heroId={hero.heroId} heroName={hero.name} band={band} bandName={bandName} />
+      {/* ── Cuándo pega más fuerte (2026-12-13) ───────────────────── */}
+      <DeadlockHeroMoments heroId={hero.heroId} heroName={hero.name} band={band} bandName={bandName} />
 
       {/* ── Enfrentamientos ─────────────────────────────────────── */}
       <section className="dl-hp-block" aria-labelledby="dl-hp-matchups">

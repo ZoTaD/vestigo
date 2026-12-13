@@ -1,0 +1,103 @@
+/* ---------------------------------------------------------------------------
+   Deadlock: "Cuándo pega más fuerte" en la ficha del héroe (2026-12-13).
+   Barras desde la línea del 50 %: arriba verde, abajo roja, en tinte; las cifras
+   van en tinta de texto. Los tramos con poca muestra, tenues.
+   --------------------------------------------------------------------------- */
+
+.dl-mo { margin: 1rem 0 0; min-width: 0; }
+.dl-mo-say { margin: 0.2rem 0 0.8rem; font: 600 1rem/1.45 var(--font-body); }
+
+.dl-mo-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding-left: 2.6rem;
+}
+.dl-mo-mid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 80px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+.dl-mo-mid span {
+  position: absolute;
+  left: 0;
+  top: -0.55rem;
+  font: 600 0.72rem/1 var(--font-body);
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-mo-col { position: relative; display: grid; gap: 0.35rem; min-width: 0; outline: none; border-radius: var(--radius); }
+.dl-mo-col:hover,
+.dl-mo-col:focus-visible { background: rgba(255, 255, 255, 0.05); }
+.dl-mo-col:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.dl-mo-plot { position: relative; display: block; height: 160px; }
+.dl-mo-bar {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  min-height: 2px;
+}
+.dl-mo-bar[data-sign="up"] { bottom: 50%; background: color-mix(in srgb, var(--good) 70%, transparent); border-radius: 4px 4px 0 0; }
+.dl-mo-bar[data-sign="down"] { top: 50%; background: color-mix(in srgb, var(--bad) 70%, transparent); border-radius: 0 0 4px 4px; }
+.dl-mo-col[data-thin] .dl-mo-bar { opacity: 0.4; }
+.dl-mo-col[data-thin] .dl-mo-val { opacity: 0.6; }
+
+.dl-mo-val {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 0.82rem/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dl-mo-val[data-sign="up"] { bottom: calc(50% + var(--off) + 4px); }
+.dl-mo-val[data-sign="down"] { top: calc(50% + var(--off) + 4px); }
+.dl-mo-col[data-best] .dl-mo-val { font-weight: 800; color: var(--good); }
+
+.dl-mo-x { text-align: center; font: 600 0.75rem/1.2 var(--font-body); opacity: 0.8; white-space: nowrap; }
+.dl-mo-axis { margin: 0.3rem 0 0; padding-left: 2.6rem; text-align: center; font: 500 0.72rem/1.2 var(--font-body); opacity: 0.6; }
+
+.dl-mo-tip {
+  position: absolute;
+  bottom: calc(100% - 1.5rem);
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius);
+  background: #0e0c0a;
+  color: #f2ebdd;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  font: 600 0.75rem/1.2 var(--font-body);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.dl-mo-col:hover .dl-mo-tip,
+.dl-mo-col:focus-visible .dl-mo-tip { opacity: 1; }
+.dl-mo-col:first-child .dl-mo-tip { left: 0; transform: none; }
+.dl-mo-col:last-child .dl-mo-tip { left: auto; right: 0; transform: none; }
+
+.dl-mo-axis-small { display: none; }
+
+@media (max-width: 560px) {
+  .dl-mo-unit,
+  .dl-mo-axis-big { display: none; }
+  .dl-mo-axis-small { display: inline; }
+  .dl-mo-chart { gap: 0.15rem; padding-left: 0; }
+  .dl-mo-mid span { display: none; }
+  .dl-mo-axis { padding-left: 0; }
+  .dl-mo-plot { height: 140px; }
+  .dl-mo-mid { top: 70px; }
+  .dl-mo-val { font-size: 0.68rem; }
+  .dl-mo-x { font-size: 0.7rem; }
+  .dl-mo-bar { left: 12%; right: 12%; }
+}

@@ -780,6 +780,13 @@ jobs:
       # (con 6 h de margen, desde el principio de ese día) y tira lo de más de 7
       # días: ~1 min. En cada corrida (4 por día). Necesita `report.json` (las
       # normas de la nota), que ya está commiteado. **Perdona fallar.**
+      # Curva de poder (2026-12-13): % de victoria por duración, 7 pedidos por
+      # banda, ~45 s. Cada corrida. **Perdona fallar**: queda lo commiteado.
+      - name: build hero moments
+        continue-on-error: true
+        timeout-minutes: 5
+        run: npm run build:hero-moments --prefix games/deadlock/pipeline
+
       # Cruces de línea (2026-12-13): 4 rangos x 44 héroes contra la API, ~8 min.
       # Una vez por día con la puerta por edad (mira el archivo de Abrams).
       # **Perdona fallar**: queda lo commiteado.
