@@ -774,6 +774,17 @@ jobs:
             echo "los récords de partida tienen ${edad_h}h (< 20); esta corrida los saltea"
           fi
 
+      # Mejores de la semana (2026-12-13): las notas más altas de los últimos 7
+      # días en rankeadas, por rango y por héroe, más el histograma para el
+      # "mejor que el X %" del informe de partida. Lee desde la corrida anterior
+      # (con 6 h de margen, desde el principio de ese día) y tira lo de más de 7
+      # días: ~1 min. En cada corrida (4 por día). Necesita `report.json` (las
+      # normas de la nota), que ya está commiteado. **Perdona fallar.**
+      - name: build weekly best
+        continue-on-error: true
+        timeout-minutes: 20
+        run: timeout -k 1m 15m npm run build:weekly-best --prefix games/deadlock/pipeline
+
       - name: guard
         id: guard
         run: |

@@ -397,6 +397,11 @@ export function sitemapPaths(data: SitemapData): string[] {
     for (const slug of deadlockDetailSlugs(data).heroes) {
       paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: `duos/${slug}` }));
     }
+    // Mejores de la semana (2026-12-13), sub-pestaña de Héroes: por rango y de cada héroe.
+    paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: "week" }));
+    for (const slug of deadlockDetailSlugs(data).heroes) {
+      paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: `week/${slug}` }));
+    }
     // Récords (2026-11-18), sub-pestaña de Héroes: la del mundo y la de cada héroe.
     paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: "records" }));
     for (const slug of deadlockDetailSlugs(data).heroes) {

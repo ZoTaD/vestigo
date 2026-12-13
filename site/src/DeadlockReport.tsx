@@ -40,6 +40,7 @@ import { objectiveKind } from "./deadlockReplay";
 
 const DeadlockMatchTabs = lazy(() => import("./DeadlockMatchTabs"));
 import DeadlockVsRankCard from "./DeadlockVsRankCard";
+import DeadlockWeekStanding from "./DeadlockWeekStanding";
 
 /**
  * El informe de una partida.
@@ -791,6 +792,17 @@ export default function DeadlockReport({
                 <span>{c.gradeHow(nota.letter, nombreHeroe(jugador.heroId))}</span>
               </p>
               <GradeBreakdown grade={nota} hero={nombreHeroe(jugador.heroId)} lang={lang} />
+              {/* Mejores de la semana (2026-12-13): dónde cae esta nota en la semana y la tarjeta. */}
+              <DeadlockWeekStanding
+                match={match}
+                player={jugador}
+                grade={nota}
+                hero={nombreHeroe(jugador.heroId)}
+                playerName={names.get(jugador.accountId)?.name ?? nombreHeroe(jugador.heroId)}
+                lang={lang}
+                route={route}
+                navigate={navigate}
+              />
             </>
           ) : (
             <p className="box-empty">{c.noGrade}</p>

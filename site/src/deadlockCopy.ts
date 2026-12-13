@@ -36,7 +36,7 @@ const EN = {
      * base del juego, ordenable por columna. Cada fila abre la página del héroe.
      */
     heroes: {
-      subtabs: { label: "Heroes", stats: "Hero stats", duos: "Lane duos", records: "Records" },
+      subtabs: { label: "Heroes", stats: "Hero stats", duos: "Lane duos", records: "Records", week: "Best of the week" },
       title: "Deadlock heroes",
       accent: "side by side",
       lead:
@@ -2057,7 +2057,7 @@ const ES: typeof EN = {
       kpis: { winRate: "Victorias", pickRate: "Uso", skillGap: "Brecha", trend: "Desde el parche" },
     },
     heroes: {
-      subtabs: { label: "Héroes", stats: "Estadísticas", duos: "Dúos de línea", records: "Récords" },
+      subtabs: { label: "Héroes", stats: "Estadísticas", duos: "Dúos de línea", records: "Récords", week: "Mejores de la semana" },
       title: "Héroes de Deadlock",
       accent: "lado a lado",
       lead:

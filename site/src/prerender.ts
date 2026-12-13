@@ -109,6 +109,12 @@ export function metaFor(
   if (detailName && route.view === "deadlock" && route.dlSection === "heroes" && route.detail?.startsWith("duos/")) {
     return seo.deadlock.duosHero(detailName);
   }
+  if (route.view === "deadlock" && route.dlSection === "heroes" && route.detail === "week") {
+    return { title: seo.deadlock.week.title(), description: seo.deadlock.week.description() };
+  }
+  if (detailName && route.view === "deadlock" && route.dlSection === "heroes" && route.detail?.startsWith("week/")) {
+    return seo.deadlock.weekHero(detailName);
+  }
   if (route.view === "deadlock" && route.dlSection === "heroes" && route.detail === "records") {
     return { title: seo.deadlock.records.title(), description: seo.deadlock.records.description() };
   }
@@ -269,6 +275,7 @@ function detailNames(data: SitemapData, lang: Lang): Record<string, string> {
   // Los récords de cada héroe (2026-11-18).
   dlSlugs.heroes.forEach((slug, i) => {
     out[`dl-heroes/records/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
+    out[`dl-heroes/week/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
     out[`dl-heroes/duos/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
   });
   for (const e of data.dlNews ?? []) out[`dl-patches/${e.slug}`] = e.title;

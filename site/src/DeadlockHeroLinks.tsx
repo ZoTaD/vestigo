@@ -10,14 +10,14 @@ import type { Route } from "./route";
  * ficha de Héroes no se llegaba a la build, y desde Builds a ninguna. Google reparte el
  * peso de una página por sus enlaces. Va igual en todas, debajo del encabezado.
  */
-export type HeroPageKind = "build" | "codes" | "guide" | "ladder" | "records" | "duos";
+export type HeroPageKind = "build" | "codes" | "guide" | "ladder" | "records" | "duos" | "week";
 
 const LABELS = {
-  en: { build: "Build", codes: "Build codes", guide: "Counters & guide", ladder: "Leaderboard", records: "Records", duos: "Lane partners", aria: (h: string) => `${h} pages` },
-  es: { build: "Build", codes: "Códigos de builds", guide: "Counters y guía", ladder: "Ranking", records: "Récords", duos: "Compañeros de línea", aria: (h: string) => `Páginas de ${h}` },
+  en: { build: "Build", codes: "Build codes", guide: "Counters & guide", ladder: "Leaderboard", records: "Records", duos: "Lane partners", week: "Best of the week", aria: (h: string) => `${h} pages` },
+  es: { build: "Build", codes: "Códigos de builds", guide: "Counters y guía", ladder: "Ranking", records: "Récords", duos: "Compañeros de línea", week: "Mejores de la semana", aria: (h: string) => `Páginas de ${h}` },
 } as const;
 
-const ORDER: HeroPageKind[] = ["build", "codes", "guide", "ladder", "records", "duos"];
+const ORDER: HeroPageKind[] = ["build", "codes", "guide", "ladder", "records", "week", "duos"];
 
 function routeOf(route: Route, kind: HeroPageKind, slug: string): Route {
   const base: Route = { ...route, view: "deadlock", detail: slug };
@@ -34,6 +34,8 @@ function routeOf(route: Route, kind: HeroPageKind, slug: string): Route {
       return { ...base, dlSection: "heroes", detail: `records/${slug}` };
     case "duos":
       return { ...base, dlSection: "heroes", detail: `duos/${slug}` };
+    case "week":
+      return { ...base, dlSection: "heroes", detail: `week/${slug}` };
   }
 }
 

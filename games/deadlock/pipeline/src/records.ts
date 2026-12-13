@@ -168,7 +168,7 @@ export function mergeFiles(
 const API = "https://api.deadlock-api.com/v1";
 const OUT = "../data/records.json";
 
-async function steamNames(ids: number[]): Promise<Record<string, string>> {
+export async function steamNames(ids: number[]): Promise<Record<string, string>> {
   const names: Record<string, string> = {};
   for (let i = 0; i < ids.length; i += 100) {
     const part = ids.slice(i, i + 100);
