@@ -34,7 +34,7 @@ const PLATES: [string, string][] = [
   ["#f8c08f", "#dd6638"], // oro (el naranja del sitio)
 ];
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
+export function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const im = new Image();
     im.crossOrigin = "anonymous";
@@ -44,7 +44,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function fit(g: CanvasRenderingContext2D, s: string, max: number): string {
+export function fit(g: CanvasRenderingContext2D, s: string, max: number): string {
   if (g.measureText(s).width <= max) return s;
   let t = s;
   while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1);
@@ -52,7 +52,7 @@ function fit(g: CanvasRenderingContext2D, s: string, max: number): string {
 }
 
 /** Parte un texto en renglones de hasta `max` píxeles; el último se corta con "…". */
-function wrap(g: CanvasRenderingContext2D, s: string, max: number, lines: number): string[] {
+export function wrap(g: CanvasRenderingContext2D, s: string, max: number, lines: number): string[] {
   const out: string[] = [];
   let cur = "";
   const words = s.split(" ");
