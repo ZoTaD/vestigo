@@ -185,6 +185,8 @@ export interface SitemapData {
    * prerenderizada. Opcional: un checkout sin el pipeline corrido no tiene fichas de builds.
    */
   dlBuilds?: Record<string, { id: number; name: string }[]>;
+  /** Cruces de línea (2026-12-13): `[x, y]` (ids) con muestra para tener página indexable. */
+  dlLanePairs?: [string, string][];
   /** Valheim. Opcional por lo mismo. */
   vh?: ValheimSitemapData;
   /** Project Zomboid. Opcional por lo mismo. */
@@ -396,6 +398,23 @@ export function sitemapPaths(data: SitemapData): string[] {
     paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: "duos" }));
     for (const slug of deadlockDetailSlugs(data).heroes) {
       paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: `duos/${slug}` }));
+    }
+    // Cruces de línea (2026-12-13): el índice, los de cada héroe y cada cruce con muestra.
+    paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: "lane" }));
+    deadlockDetailSlugs(data).heroes.forEach((slug, i) => {
+      paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: `lane/${slug}` }));
+      const id = data.dlHeroIds[i];
+      for (const [x, y] of data.dlLanePairs ?? []) {
+        if (x !== id) continue;
+        const j = data.dlHeroIds.indexOf(y);
+        const slugY = j >= 0 ? deadlockDetailSlugs(data).heroes[j] : undefined;
+        if (slugY) paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: `lane/${slug}-vs-${slugY}` }));
+      }
+    });
+    // Mejores de la semana (2026-12-13), sub-pestaña de Héroes: por rango y de cada héroe.
+    paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: "week" }));
+    for (const slug of deadlockDetailSlugs(data).heroes) {
+      paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: `week/${slug}` }));
     }
     // Récords (2026-11-18), sub-pestaña de Héroes: la del mundo y la de cada héroe.
     paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "heroes", detail: "records" }));

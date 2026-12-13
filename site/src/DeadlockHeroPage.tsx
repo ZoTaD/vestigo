@@ -1,4 +1,7 @@
+import { laneDetail, useLane } from "./deadlockLaneData";
 import DeadlockHeroPlaystyle from "./DeadlockHeroPlaystyle";
+import DeadlockHeroMoments from "./DeadlockHeroMoments";
+import DeadlockNewHero from "./DeadlockNewHero";
 import DeadlockKillMap from "./DeadlockKillMap";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import RouteLink from "./RouteLink";
@@ -395,7 +398,10 @@ function LaneList({
   heroes,
   route,
   navigate,
+  self,
 }: {
+  /** El héroe de la ficha: cada fila lleva a su cruce de línea (2026-12-13). */
+  self: number;
   title: string;
   rows: LanePoint[];
   kind: "hard" | "easy";
@@ -406,6 +412,9 @@ function LaneList({
   const copy = useCopy();
   const t = copy.deadlock.hero.matchups;
   const locale = useLocale();
+  // Cada rival lleva a su cruce si tiene página; si no (pocas partidas al minuto 15), a su ficha.
+  const lane = useLane(self);
+  const conPagina = new Set(Object.values(lane?.bands ?? {}).flatMap((b) => b?.vs.map((m) => m[0]) ?? []));
   return (
     <section className="box dl-hp-pairs" data-kind={kind}>
       <h3 className="dl-hp-pairs-title">{title}</h3>
@@ -419,7 +428,7 @@ function LaneList({
             const wr = ((p[2] / p[1]) * 100).toLocaleString(locale, { maximumFractionDigits: 0 });
             return (
               <li key={p[0]}>
-                <RouteLink className="dl-hp-pair" to={toHero(route, h.heroId)} onNavigate={navigate}>
+                <RouteLink className="dl-hp-pair" to={conPagina.has(h.heroId) ? { ...route, view: "deadlock", dlSection: "heroes", detail: laneDetail(self, h.heroId) } : toHero(route, h.heroId)} onNavigate={navigate}>
                   {h.img && <GameImg src={h.img} alt="" width={40} height={40} loading="lazy" decoding="async" />}
                   <span className="dl-hp-pair-name">{h.name}</span>
                   <span className="dl-hp-pair-n" title={t.laneWinTitle}>{t.laneWin(wr)}</span>
@@ -714,6 +723,9 @@ export default function DeadlockHeroPage({
         {picker}
       </nav>
 
+      {/* ── Héroe nuevo (2026-12-13): sólo sus dos primeras semanas ── */}
+      <DeadlockNewHero heroId={hero.heroId} heroName={hero.name} />
+
       {/* ── El kit ──────────────────────────────────────────────── */}
       <section className="dl-hp-block" aria-labelledby="dl-hp-kit">
         <Head kicker={t.kit.kicker} title={t.kit.title} lead={t.kit.lead} id="dl-hp-kit" />
@@ -794,6 +806,8 @@ export default function DeadlockHeroPage({
 
       {/* ── Cómo juega (2026-11-07) ──────────────────────────────── */}
       <DeadlockHeroPlaystyle heroId={hero.heroId} heroName={hero.name} band={band} bandName={bandName} />
+      {/* ── Cuándo pega más fuerte (2026-12-13) ───────────────────── */}
+      <DeadlockHeroMoments heroId={hero.heroId} heroName={hero.name} band={band} bandName={bandName} />
 
       {/* ── Enfrentamientos ─────────────────────────────────────── */}
       <section className="dl-hp-block" aria-labelledby="dl-hp-matchups">
@@ -824,8 +838,9 @@ export default function DeadlockHeroPage({
             <h3 className="dl-hp-lane-title">{t.matchups.lane}</h3>
             <p className="detail-note">{t.matchups.laneLead}</p>
             <div className="dl-hp-pairs-grid" data-cols="2">
-              <LaneList title={t.matchups.laneEasy} rows={ins.lane.filter((p) => p[3] > 0).slice(0, 5)} kind="easy" heroes={porId} route={route} navigate={navigate} />
+              <LaneList self={hero.heroId} title={t.matchups.laneEasy} rows={ins.lane.filter((p) => p[3] > 0).slice(0, 5)} kind="easy" heroes={porId} route={route} navigate={navigate} />
               <LaneList
+                self={hero.heroId}
                 title={t.matchups.laneHard}
                 rows={ins.lane.filter((p) => p[3] < 0).reverse().slice(0, 5)}
                 kind="hard"

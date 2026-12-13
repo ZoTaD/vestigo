@@ -118,6 +118,20 @@ function readSitemapData(): { data: OgData } {
         }),
       )
     : undefined;
+  // Cruces de línea (2026-12-13): todo cruce con datos en algún rango tiene página (el pipeline ya
+  // descarta los de menos de 80 partidas), y el selector de la página enlaza sólo a ésos.
+  const dlLanePairs: [string, string][] = [];
+  try {
+    for (const f of readdirSync(`${deadlockDir}/lane-matchups`)) {
+      const lf = readDlMaybe(`lane-matchups/${f}`) as { hero: number; bands: Record<string, { vs: [number, number][] }> } | null;
+      if (!lf) continue;
+      const n = new Map<number, number>();
+      for (const b of Object.values(lf.bands)) for (const [y, m] of b.vs) n.set(y, (n.get(y) ?? 0) + m);
+      for (const y of n.keys()) dlLanePairs.push([String(lf.hero), String(y)]);
+    }
+  } catch {
+    /* sin cruces de línea en este checkout */
+  }
   const dlEditions: OgData["dlEditions"] = {};
   for (const e of dlNews) {
     const ed = readDlMaybe(`news/${e.slug}.json`);
@@ -353,6 +367,7 @@ function readSitemapData(): { data: OgData } {
       dlItemIds: dlItemsFile.items.map((i: { itemId: number }) => String(i.itemId)),
       dlNews,
       dlBuilds,
+      dlLanePairs,
       dlHeroStats: { band: dlHeroesFile.band, heroes: dlHeroesFile.heroes },
       dlEditions,
     },

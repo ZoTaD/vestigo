@@ -25,6 +25,8 @@ interface RawPlayer {
   hero_id: number;
   team: number;
   player_slot: number;
+  /** Las muertes del K/D/A: las mismas que cuenta el informe de partida. */
+  deaths?: number;
   final_stats?: Record<string, number>;
 }
 
@@ -50,7 +52,10 @@ function toMatch(raw: RawMatch): ParsedMatch {
     team: p.team,
     won: p.team === raw.winning_team,
     kills: 0,
-    deaths: Number(p.final_stats?.deaths ?? 0),
+    // Del K/D/A y no de `final_stats`: la última muestra a veces cuenta una muerte
+    // más (medido en la partida 153297214) y la nota de la lista no coincidía
+    // con la del informe, que lee `deaths`.
+    deaths: Number(p.deaths ?? p.final_stats?.deaths ?? 0),
     assists: 0,
     netWorth: Number(p.final_stats?.net_worth ?? 0),
     level: 0,

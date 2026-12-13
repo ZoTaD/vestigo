@@ -1,3 +1,4 @@
+import { laneDetail } from "./deadlockLaneData";
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import type { Lang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
@@ -211,8 +212,22 @@ const LANE_T = 540;
 
 /** Envuelve el nombre en el enlace al perfil del jugador (lo arma el informe, que tiene la ruta). */
 type PlayerLink = (p: MatchPlayer, label: string) => ReactNode;
+/** Un enlace a una página de Héroes (`detail`), para los cruces de línea (2026-12-13). */
+type HeroesLink = (detail: string, label: string) => ReactNode;
 
-function Lanes({ match, names, lang, link }: { match: ParsedMatch; names: Map<number, SteamAccount>; lang: Lang; link: PlayerLink }) {
+function Lanes({
+  match,
+  names,
+  lang,
+  link,
+  heroesLink,
+}: {
+  match: ParsedMatch;
+  names: Map<number, SteamAccount>;
+  lang: Lang;
+  link: PlayerLink;
+  heroesLink?: HeroesLink;
+}) {
   const c = MATCH_TABS_COPY[lang].lanes;
   const nombre = usePlayerName(names, lang);
   const heroe = useHeroName(lang);
@@ -298,6 +313,19 @@ function Lanes({ match, names, lang, link }: { match: ParsedMatch; names: Map<nu
                 </div>
               ))}
             </div>
+            {/* Los cruces de esta línea (2026-12-13): cada héroe contra cada rival, con su página. */}
+            {heroesLink && l.lados[0].ps.length > 0 && l.lados[1].ps.length > 0 && (
+              <p className="dl-lane-matchups">
+                <span>{c.matchups}</span>{" "}
+                {l.lados[0].ps.flatMap((a) =>
+                  l.lados[1].ps.map((b) => (
+                    <span key={`${a.heroId}-${b.heroId}`} className="dl-lane-matchup">
+                      {heroesLink(laneDetail(a.heroId, b.heroId), c.vs(heroe(a.heroId), heroe(b.heroId)))}
+                    </span>
+                  ))
+                )}
+              </p>
+            )}
           </article>
         ))}
       </div>
@@ -450,6 +478,7 @@ export default function DeadlockMatchTabs({
   names,
   lang,
   link,
+  heroesLink,
   focus = null,
 }: {
   tab: Exclude<MatchTab, "report">;
@@ -457,6 +486,7 @@ export default function DeadlockMatchTabs({
   names: Map<number, SteamAccount>;
   lang: Lang;
   link: PlayerLink;
+  heroesLink?: HeroesLink;
   /** El jugador del informe, si hay uno elegido. */
   focus?: number | null;
 }) {
@@ -468,6 +498,6 @@ export default function DeadlockMatchTabs({
     );
   if (tab === "replay") return <DeadlockMatchReplay match={match} lang={lang} />;
   if (tab === "win-chance") return <WinChance match={match} lang={lang} />;
-  if (tab === "lanes") return <Lanes match={match} names={names} lang={lang} link={link} />;
+  if (tab === "lanes") return <Lanes match={match} names={names} lang={lang} link={link} heroesLink={heroesLink} />;
   return <Numbers match={match} names={names} lang={lang} link={link} />;
 }

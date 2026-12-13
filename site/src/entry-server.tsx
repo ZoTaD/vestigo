@@ -16,6 +16,7 @@ import { loadIndex as loadVhIndex, loadSkills as loadVhSkills, loadTab as loadVh
 import { loadEdition as loadVhEdition, loadEditions as loadVhEditions } from "./valheimPatchesData";
 import { preloadItemsRoute } from "./zomboid/items/data";
 import { loadHeroBoard } from "./deadlockHeroBoards";
+import { laneRouteOf, loadLane } from "./deadlockLaneData";
 import { preloadRecipesRoute } from "./zomboid/recipes/data";
 import { preloadCraftRoute } from "./zomboid/crafting/data";
 import { preloadItemsRoute as preloadRsItemsRoute } from "./rust/items/data";
@@ -102,6 +103,8 @@ async function preload(route: Route): Promise<void> {
     await Promise.all([
       quiet(loadBuilds()),
       quiet(loadMastery()),
+      // Los cruces de línea del héroe (2026-12-13): la lista de línea enlaza a los que tienen página.
+      ...(Number.isFinite(id) ? [quiet(loadLane(id))] : []),
       quiet(loadHeroKit()),
       quiet(loadInsights(PUBLISHED_BAND)),
       ...(Number.isFinite(id) ? [quiet(loadHeroDetail(id))] : []),
@@ -109,6 +112,12 @@ async function preload(route: Route): Promise<void> {
     ]);
   }
   if (route.dlSection === "heroes") await quiet(loadHeroKit());
+  // Cruces de línea (2026-12-13): los dos héroes del cruce, así el HTML sale con los números.
+  if (route.dlSection === "heroes") {
+    const lane = laneRouteOf(route.detail);
+    if (lane?.x != null) await quiet(loadLane(lane.x));
+    if (lane?.y != null) await quiet(loadLane(lane.y));
+  }
   // Builds (2026-11-15): la portada lleva el índice; la biblioteca y la ficha, las builds del héroe y sus
   // habilidades (de las builds medidas), así el HTML sale con la lista entera.
   if (route.dlSection === "builds") {

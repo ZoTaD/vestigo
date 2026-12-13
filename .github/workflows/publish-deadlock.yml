@@ -774,6 +774,45 @@ jobs:
             echo "los récords de partida tienen ${edad_h}h (< 20); esta corrida los saltea"
           fi
 
+      # Mejores de la semana (2026-12-13): las notas más altas de los últimos 7
+      # días en rankeadas, por rango y por héroe, más el histograma para el
+      # "mejor que el X %" del informe de partida. Lee desde la corrida anterior
+      # (con 6 h de margen, desde el principio de ese día) y tira lo de más de 7
+      # días: ~1 min. En cada corrida (4 por día). Necesita `report.json` (las
+      # normas de la nota), que ya está commiteado. **Perdona fallar.**
+      # Curva de poder (2026-12-13): % de victoria por duración, 7 pedidos por
+      # banda, ~45 s. Cada corrida. **Perdona fallar**: queda lo commiteado.
+      - name: build hero moments
+        continue-on-error: true
+        timeout-minutes: 5
+        run: npm run build:hero-moments --prefix games/deadlock/pipeline
+
+      # Cruces de línea (2026-12-13): 4 rangos x 44 héroes contra la API, ~8 min.
+      # Una vez por día con la puerta por edad (mira el archivo de Abrams).
+      # **Perdona fallar**: queda lo commiteado.
+      - name: build lane matchups
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          edad_h=$(node -e '
+            const fs = require("fs");
+            try {
+              const f = JSON.parse(fs.readFileSync("games/deadlock/data/lane-matchups/6.json", "utf8"));
+              console.log(Math.floor((Date.now() - Date.parse(f.generatedAt)) / 3600000));
+            } catch { console.log(9999); }
+          ')
+          if [ "$edad_h" -ge 20 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "los cruces de línea tienen ${edad_h}h; se regeneran"
+            timeout -k 1m 20m npm run build:lane-matchups --prefix games/deadlock/pipeline
+          else
+            echo "los cruces de línea tienen ${edad_h}h (< 20); esta corrida los saltea"
+          fi
+
+      - name: build weekly best
+        continue-on-error: true
+        timeout-minutes: 20
+        run: timeout -k 1m 15m npm run build:weekly-best --prefix games/deadlock/pipeline
+
       - name: guard
         id: guard
         run: |

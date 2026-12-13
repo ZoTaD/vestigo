@@ -1,0 +1,38 @@
+/* ---------------------------------------------------------------------------
+   Deadlock: "Tu semana" en el resumen del perfil (2026-12-13). Caja en tinta;
+   lo que subió o bajó se dice en el texto (verde/rojo), sin bordes de color.
+   --------------------------------------------------------------------------- */
+
+.dl-myweek-range { margin: 0 0 0.6rem; }
+
+[data-theme="codex"] .dl-myweek-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; margin: 0; }
+[data-theme="codex"] .dl-myweek-tiles > div { padding: 0.5rem 0.65rem; border-radius: var(--radius); background: rgba(255, 255, 255, 0.045); min-width: 0; }
+[data-theme="codex"] .dl-myweek-tiles dt { font: 600 0.72rem/1.2 var(--font-body); opacity: 0.75; }
+[data-theme="codex"] .dl-myweek-tiles dd { display: grid; gap: 0.15rem; margin: 0.2rem 0 0; }
+.dl-myweek-tiles b { font: 800 1.4rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.dl-myweek-delta { font: 600 0.72rem/1.2 var(--font-body); opacity: 0.85; }
+.dl-myweek-delta[data-sign="up"] { color: var(--good); opacity: 1; }
+.dl-myweek-delta[data-sign="down"] { color: var(--bad); opacity: 1; }
+
+.dl-myweek-facts { display: grid; gap: 0.5rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
+.dl-myweek-facts li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0.6rem; align-items: center; font: 500 0.85rem/1.3 var(--font-body); }
+.dl-myweek-facts img { width: 36px; height: 36px; object-fit: contain; border-radius: var(--radius); }
+.dl-myweek-facts small,
+.dl-myweek-goal small { display: block; font: 700 0.68rem/1.2 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.65; }
+[data-theme="codex"] .dl-myweek-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 2px; cursor: pointer; }
+[data-theme="codex"] .dl-myweek-link:hover { color: var(--accent); }
+
+.dl-myweek-goal { margin: 0.8rem 0 0; padding: 0.55rem 0.7rem; border-radius: var(--radius); background: rgba(245, 154, 108, 0.1); font: 600 0.88rem/1.4 var(--font-body); }
+
+.dl-myweek-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.8rem; }
+[data-theme="codex"] .dl-myweek-share {
+  min-height: 2.1rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #17120a;
+  font: 700 0.85rem/1 var(--font-body);
+  cursor: pointer;
+}
+.dl-myweek-aviso { font: 600 0.82rem/1.2 var(--font-body); opacity: 0.85; }

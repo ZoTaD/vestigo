@@ -42,7 +42,10 @@
     "build:shop-filters": "node src/shopFilters.mjs",
     "lake:local": "node node_modules/tsx/dist/cli.mjs src/lakeLocal.ts",
     "build:community-builds": "node node_modules/tsx/dist/cli.mjs src/communityBuilds.ts",
-    "build:hero-boards": "node node_modules/tsx/dist/cli.mjs src/heroBoards.ts"
+    "build:hero-boards": "node node_modules/tsx/dist/cli.mjs src/heroBoards.ts",
+    "build:weekly-best": "node node_modules/tsx/dist/cli.mjs src/weeklyBest.ts",
+    "build:lane-matchups": "node node_modules/tsx/dist/cli.mjs src/laneMatchups.ts",
+    "build:hero-moments": "node node_modules/tsx/dist/cli.mjs src/heroMoments.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

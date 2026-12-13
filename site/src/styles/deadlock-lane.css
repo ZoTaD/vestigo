@@ -1,0 +1,113 @@
+/* ---------------------------------------------------------------------------
+   Deadlock: Cruces de línea (2026-12-13). Cajas en tinta (Mixto). Lo que se
+   mira es el veredicto y las almas al minuto 15; verde/rojo sólo en el texto.
+   --------------------------------------------------------------------------- */
+
+.dl-lane { display: grid; gap: 1rem; min-width: 0; }
+
+.dl-lx-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; align-items: start; }
+.dl-lx-pick:not(:has(.dl-lx-all)) { grid-template-columns: minmax(0, 1fr); }
+.dl-lx-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.3rem, 1fr)); gap: 0.3rem; min-width: 0; }
+[data-theme="codex"] a.dl-lx-all {
+  display: flex;
+  align-items: center;
+  min-height: 2.1rem;
+  padding: 0 0.8rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font: 700 0.8rem/1 var(--font-body);
+  white-space: nowrap;
+  text-decoration: none;
+  color: inherit;
+}
+[data-theme="codex"] a.dl-lx-all[aria-current="page"] { box-shadow: 0 0 0 2px var(--accent); }
+[data-theme="codex"] a.dl-lx-face { display: block; line-height: 0; border-radius: var(--radius); text-decoration: none; }
+[data-theme="codex"] a.dl-lx-face img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
+[data-theme="codex"] a.dl-lx-face:hover img { filter: brightness(1.15); }
+[data-theme="codex"] a.dl-lx-face[aria-current="page"] { box-shadow: 0 0 0 2px var(--accent); }
+
+/* El veredicto: las dos cartas y el titular. */
+.dl-lx-verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.4rem; align-items: center; margin: 0; }
+.dl-lx-faceoff { display: flex; align-items: center; gap: 0.6rem; }
+[data-theme="codex"] .dl-lx-big { display: block; line-height: 0; text-decoration: none; }
+.dl-lx-big img { width: 120px; height: 160px; object-fit: cover; border-radius: var(--radius); }
+.dl-lx-vs { font: 800 1.4rem/1 var(--font-display); text-transform: uppercase; opacity: 0.75; }
+.dl-lx-verdict-body { display: grid; gap: 0.6rem; min-width: 0; }
+.dl-lx-verdict-title { margin: 0; font: 800 1.7rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
+.dl-lx-verdict-title[data-sign="up"] { color: var(--good); }
+.dl-lx-verdict-title[data-sign="down"] { color: var(--bad); }
+.dl-lx-verdict-line { margin: 0; font: 500 0.98rem/1.45 var(--font-body); }
+
+[data-theme="codex"] .dl-lx-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; margin: 0.2rem 0 0; }
+[data-theme="codex"] .dl-lx-stats > div { padding: 0.55rem 0.7rem; border-radius: var(--radius); background: rgba(255, 255, 255, 0.045); min-width: 0; }
+.dl-lx-stats dt { font: 600 0.72rem/1.2 var(--font-body); opacity: 0.75; }
+.dl-lx-stats dd { margin: 0.2rem 0 0; font: 800 1.35rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.dl-lx-stats dd[data-sign="up"],
+.dl-lx-souls[data-sign="up"],
+.dl-lx-wr[data-sign="up"] { color: var(--good); }
+.dl-lx-stats dd[data-sign="down"],
+.dl-lx-souls[data-sign="down"],
+.dl-lx-wr[data-sign="down"] { color: var(--bad); }
+[data-theme="codex"] .dl-lx-flip { justify-self: start; font: 700 0.85rem/1.2 var(--font-body); color: inherit; }
+
+.dl-lx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.8rem; }
+.dl-lx-box { margin: 0; min-width: 0; }
+.dl-lx-note { margin: 0 0 0.4rem; font: 500 0.8rem/1.3 var(--font-body); opacity: 0.75; }
+
+.dl-lx-partners { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dl-lx-partner {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-areas: "img name souls" "img n souls";
+  column-gap: 0.6rem;
+  align-items: center;
+  padding: 0.35rem 0.2rem;
+}
+.dl-lx-partner img { grid-area: img; width: 36px; height: 36px; object-fit: cover; border-radius: var(--radius); }
+.dl-lx-partner-name { grid-area: name; font: 700 0.9rem/1.2 var(--font-body); }
+.dl-lx-partner-n { grid-area: n; font: 500 0.76rem/1.2 var(--font-body); opacity: 0.8; }
+.dl-lx-partner .dl-lx-souls { grid-area: souls; font: 800 1rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+
+/* La tabla de todos los rivales: filas que son enlaces. */
+.dl-lx-table { display: grid; margin: 0; padding: 0; list-style: none; }
+.dl-lx-head,
+[data-theme="codex"] a.dl-lx-rowlink {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.35rem 0.4rem;
+}
+.dl-lx-head { font: 700 0.72rem/1.2 var(--font-body); opacity: 0.7; }
+.dl-lx-head span:not(:first-child),
+.dl-lx-wr,
+.dl-lx-rowlink .dl-lx-souls,
+.dl-lx-n { text-align: right; font-variant-numeric: tabular-nums; }
+.dl-lx-table > li:nth-child(odd):not(.dl-lx-head) { background: rgba(255, 255, 255, 0.035); }
+[data-theme="codex"] a.dl-lx-rowlink { color: inherit; text-decoration: none; font: 600 0.9rem/1.2 var(--font-body); }
+[data-theme="codex"] a.dl-lx-rowlink:hover { background: rgba(255, 255, 255, 0.06); }
+[data-theme="codex"] a.dl-lx-rowlink[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--accent); }
+.dl-lx-who { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.dl-lx-who img { width: 32px; height: 32px; object-fit: cover; border-radius: var(--radius); flex: none; }
+.dl-lx-who span { min-width: 0; line-height: 1.15; }
+.dl-lx-n { opacity: 0.75; font-weight: 500; }
+
+@media (max-width: 720px) {
+  .dl-lx-verdict { grid-template-columns: minmax(0, 1fr); }
+  .dl-lx-faceoff { justify-content: center; }
+  .dl-lx-big img { width: 96px; height: 128px; }
+  .dl-lx-verdict-title { font-size: 1.35rem; }
+}
+@media (max-width: 560px) {
+  .dl-lx-pick { grid-template-columns: minmax(0, 1fr); }
+  [data-theme="codex"] a.dl-lx-all { justify-self: start; }
+  .dl-lx-head,
+  [data-theme="codex"] a.dl-lx-rowlink { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); }
+  .dl-lx-head span:last-child,
+  .dl-lx-n { display: none; }
+  [data-theme="codex"] .dl-lx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-theme="codex"] .dl-lx-stats > div:last-child { grid-column: 1 / -1; }
+}
+
+
+.dl-lx-hint { margin: 0 0 -0.4rem; font: 500 0.9rem/1.4 var(--font-body); opacity: 0.85; }

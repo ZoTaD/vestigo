@@ -99,12 +99,20 @@ function dlDetailName(route: Route, lang: "en" | "es"): string | null {
   if (!route.detail) return null;
   if (route.view === "deadlock") {
     if (route.dlSection === "meta" || route.dlSection === "heroes") {
-      // Récords y dúos de un héroe (`records/<héroe>`, `duos/<héroe>`) se nombran por el héroe, como en `metaFor`.
+      // Récords, dúos y mejores de la semana de un héroe (`records/<héroe>`, `duos/<héroe>`, `week/<héroe>`) se nombran por el héroe, como en `metaFor`.
       // Sin esto el título quedaba el de la lista de Héroes apenas cargaba la página (2026-12-09).
-      const id = dlHeroSlugs.toId.get(route.detail.replace(/^(records|duos)\//, ""));
-      if (!id) return null;
-      const hero = buildHeroes(DL_PUBLISHED_BAND, lang).find((h) => String(h.heroId) === id);
-      return hero?.name ?? null;
+      const nombre = (slug: string) => {
+        const id = dlHeroSlugs.toId.get(slug);
+        return id ? (buildHeroes(DL_PUBLISHED_BAND, lang).find((h) => String(h.heroId) === id)?.name ?? null) : null;
+      };
+      // Cruces de línea (2026-12-13): `lane/<x>` por el héroe y `lane/<x>-vs-<y>` por los dos, como en `metaFor`.
+      if (route.detail.startsWith("lane/")) {
+        const [x, y] = route.detail.slice("lane/".length).split("-vs-");
+        const nx = nombre(x);
+        const ny = y ? nombre(y) : null;
+        return nx ? (ny ? `${nx}${BUILD_NAME_SEP}${ny}` : y ? null : nx) : null;
+      }
+      return nombre(route.detail.replace(/^(records|duos|week)\//, ""));
     }
     if (route.dlSection === "items") {
       const id = dlItemSlugs.toId.get(route.detail);

@@ -1,0 +1,150 @@
+/* ---------------------------------------------------------------------------
+   Deadlock: Mejores de la semana (2026-12-13). Caja en tinta (Mixto); la letra
+   es lo que se mira, como en el informe de partida (oro / plata / bronce).
+   También usa .dl-rec-pick y compañía de deadlock-records.css.
+   --------------------------------------------------------------------------- */
+
+.dl-week { display: grid; gap: 1rem; min-width: 0; }
+
+/* El selector del selector de héroes: sale de Récords, se repite acá por si
+   esta página se abre sin haber pasado por Récords. */
+.dl-week .dl-rec-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; align-items: start; }
+.dl-week .dl-rec-heroes { min-width: 0; }
+[data-theme="codex"] .dl-week a.dl-rec-all {
+  display: flex;
+  align-items: center;
+  min-height: 2.1rem;
+  padding: 0 0.8rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font: 700 0.8rem/1 var(--font-body);
+  white-space: nowrap;
+  text-decoration: none;
+  color: inherit;
+}
+[data-theme="codex"] .dl-week a.dl-rec-all[aria-current="page"] { box-shadow: 0 0 0 2px var(--accent); }
+[data-theme="codex"] .dl-week a.dl-rec-hero { display: block; text-decoration: none; }
+[data-theme="codex"] .dl-week a.dl-rec-hero[aria-current="page"] { filter: none; box-shadow: 0 0 0 2px var(--accent); }
+
+/* Los cuatro rangos. */
+.dl-week-bands { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+[data-theme="codex"] .dl-week-band {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-height: 2.2rem;
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: inherit;
+  font: 700 0.85rem/1.1 var(--font-body);
+  cursor: pointer;
+}
+[data-theme="codex"] .dl-week-band:hover { background: var(--surface-3, rgba(255, 255, 255, 0.08)); }
+[data-theme="codex"] .dl-week-band.is-on { box-shadow: 0 0 0 2px var(--accent); }
+.dl-week-band-n { font-weight: 500; font-size: 0.75rem; opacity: 0.65; font-variant-numeric: tabular-nums; }
+
+.dl-week-box { margin: 0; min-width: 0; }
+
+.dl-week-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.dl-week-row {
+  display: grid;
+  grid-template-columns: 1.8rem 44px minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0.4rem;
+  min-width: 0;
+}
+.dl-week-row:nth-child(even) { background: rgba(255, 255, 255, 0.035); }
+.dl-week-pos { font: 700 0.95rem/1 var(--font-display); opacity: 0.6; text-align: right; font-variant-numeric: tabular-nums; }
+.dl-week-hero { width: 44px; height: 44px; object-fit: cover; border-radius: var(--radius); }
+.dl-week-who { display: grid; gap: 0.15rem; min-width: 0; }
+[data-theme="codex"] .dl-week-name {
+  font: 700 0.98rem/1.2 var(--font-body);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-theme="codex"] .dl-week-name:hover { text-decoration: underline; }
+.dl-week-sub { font: 500 0.78rem/1.35 var(--font-body); opacity: 0.85; }
+
+.dl-week-why { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; font: 500 0.8rem/1.35 var(--font-body); min-width: 0; }
+.dl-week-why li { min-width: 0; }
+
+/* La letra: la placa del informe, más grande, y el enlace a la partida debajo. */
+[data-theme="codex"] .dl-week-grade {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 4.6rem;
+  text-decoration: none;
+  color: inherit;
+}
+.dl-week-letter {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.35rem;
+  font: 800 1.45rem/1 var(--font-display);
+  color: #17120a;
+}
+.dl-week-grade.is-gold .dl-week-letter { background: linear-gradient(180deg, var(--gold-lit, #f3d27a), var(--gold, #c99a3a)); }
+.dl-week-grade.is-silver .dl-week-letter { background: linear-gradient(180deg, #dfe3e6, #a9b0b6); }
+.dl-week-grade.is-bronze .dl-week-letter { background: linear-gradient(180deg, #d3a077, #9c6b40); }
+.dl-week-go { font: 600 0.7rem/1 var(--font-body); opacity: 0.7; white-space: nowrap; }
+[data-theme="codex"] .dl-week-grade:hover .dl-week-go { opacity: 1; text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .dl-week-row {
+    grid-template-columns: 1.6rem 40px minmax(0, 1fr) auto;
+    grid-template-areas: "pos hero who grade" "pos hero why grade";
+    row-gap: 0.35rem;
+  }
+  .dl-week-pos { grid-area: pos; }
+  .dl-week-hero { grid-area: hero; width: 40px; height: 40px; }
+  .dl-week-who { grid-area: who; }
+  .dl-week-why { grid-area: why; }
+  .dl-week-grade { grid-area: grade; }
+}
+
+@media (max-width: 560px) {
+  .dl-week .dl-rec-pick { grid-template-columns: minmax(0, 1fr); }
+  [data-theme="codex"] .dl-week .dl-rec-heroes { grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr)); }
+  [data-theme="codex"] .dl-week a.dl-rec-all { justify-self: start; }
+  .dl-week-row { grid-template-columns: 1.3rem 36px minmax(0, 1fr) auto; gap: 0.5rem; }
+  .dl-week-hero { width: 36px; height: 36px; }
+  .dl-week-letter { width: 2.5rem; height: 2.5rem; font-size: 1.2rem; }
+  [data-theme="codex"] .dl-week-grade { min-width: 3.4rem; }
+  .dl-week-go { display: none; }
+}
+
+/* "Esta partida en la semana", en el informe de partida. */
+.dl-week-standing {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+}
+.dl-week-standing-title { margin: 0; font: 700 0.78rem/1.2 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+.dl-week-standing-line { margin: 0; font: 600 0.95rem/1.4 var(--font-body); }
+.dl-week-standing-line.is-quiet { font-weight: 500; font-size: 0.85rem; opacity: 0.8; }
+.dl-week-standing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.35rem; font: 600 0.85rem/1.2 var(--font-body); }
+[data-theme="codex"] .dl-week-standing-actions a { color: inherit; }
+[data-theme="codex"] .dl-week-share {
+  min-height: 2.1rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #17120a;
+  font: 700 0.85rem/1 var(--font-body);
+  cursor: pointer;
+}
+[data-theme="codex"] .dl-week-share:disabled { opacity: 0.6; cursor: wait; }
+.dl-week-standing-note { opacity: 0.75; font-weight: 500; }

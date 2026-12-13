@@ -48,6 +48,13 @@ interface NewsCopy {
     title: string;
     sub: (days: number) => string;
     open: (days: number) => string;
+    live: (since: string, matches: string, days: number) => string;
+    hours: (h: number) => string;
+    days: (d: number) => string;
+    lessThanHour: string;
+    firstDay: string;
+    notYet: string;
+    counting: string;
     heroes: { up: string; down: string };
     items: { up: string; down: string };
   };
@@ -97,6 +104,13 @@ const EN: NewsCopy = {
     title: "Who moved",
     sub: (d) => `Phantom+ win rate, ${d} days before against ${d} days after`,
     open: (d) => `Phantom+ win rate, ${d} days before against the days since · still counting`,
+    live: (since, n, d) => `Live · ${since} since the patch, ${n} Phantom+ matches, against the ${d} days before`,
+    hours: (h) => `${h} ${h === 1 ? "hour" : "hours"}`,
+    days: (d) => `${d} days`,
+    lessThanHour: "less than an hour",
+    firstDay: "First day: few matches yet, so the bar is lower (100 per hero, 400 per item). It firms up as the day goes on.",
+    notYet: "Not enough matches since the patch yet. Check back in a while.",
+    counting: "Counting the first matches since the patch…",
     heroes: { up: "Heroes up", down: "Heroes down" },
     items: { up: "Items up", down: "Items down" },
   },
@@ -146,6 +160,13 @@ const ES: NewsCopy = {
     title: "Quién se movió",
     sub: (d) => `Winrate en Fantasma+, ${d} días antes contra ${d} días después`,
     open: (d) => `Winrate en Fantasma+, ${d} días antes contra los días que van · se sigue contando`,
+    live: (since, n, d) => `En vivo · ${since} desde el parche, ${n} partidas en Fantasma+, contra los ${d} días anteriores`,
+    hours: (h) => `${h} ${h === 1 ? "hora" : "horas"}`,
+    days: (d) => `${d} días`,
+    lessThanHour: "menos de una hora",
+    firstDay: "Primer día: todavía hay pocas partidas, así que la vara es más baja (100 por héroe, 400 por objeto). Se afirma a medida que pasan las horas.",
+    notYet: "Todavía no hay partidas suficientes desde el parche. Volvé en un rato.",
+    counting: "Contando las primeras partidas desde el parche…",
     heroes: { up: "Héroes que subieron", down: "Héroes que bajaron" },
     items: { up: "Objetos que subieron", down: "Objetos que bajaron" },
   },

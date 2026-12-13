@@ -38,6 +38,7 @@ import RankBadge from "./DeadlockRankBadge";
 import { useRanks } from "./deadlockRanksData";
 import DeadlockStreakForm from "./DeadlockStreakForm";
 import DeadlockActivity from "./DeadlockActivity";
+import DeadlockMyWeek from "./DeadlockMyWeek";
 import DeadlockScopePicker from "./DeadlockScopePicker";
 import DeadlockSeasonPicker from "./DeadlockSeasonPicker";
 import DeadlockShareCard from "./DeadlockShareCard";
@@ -1010,6 +1011,8 @@ export default function DeadlockPlayer({
 
           {pestana === "overview" && (
             <Piso>
+            {/* Tu semana (2026-12-13): los últimos 7 días contra los 7 anteriores. */}
+            <DeadlockMyWeek rows={enModo} player={cuenta?.name ?? String(id)} onOpenMatch={onOpenMatch} />
             {rasgos.length > 0 && (
               <div className="box dl-pcard">
                 <h2 className="box-title dl-pcard-title">{copy.deadlock.report.traits.title}</h2>

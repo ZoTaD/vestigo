@@ -441,6 +441,7 @@ html:lang(es) .vn-x-tag { font-family: "Barlow Condensed", sans-serif; }
 
 /* Quién se movió (2026-10-30): winrate antes → después, en cuatro columnas. -- */
 .vn-mv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.vn-mv-note { margin: 0 0 12px; font-size: 0.85rem; line-height: 1.4; opacity: 0.8; }
 .vn-mv-col { padding: 14px 16px; background: var(--vn-panel); border-radius: var(--radius, 4px); }
 .vn-mv-col h3 { margin: 0 0 10px; }
 .vn-mv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

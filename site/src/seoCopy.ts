@@ -108,6 +108,16 @@ const EN = {
         description: () =>
           "Every Deadlock lane duo ranked by how often it wins when both heroes go to the same lane, by rank: the best and worst pairs, and the ones that are better together.",
       },
+      lane: {
+        title: () => "Deadlock Lane Matchups — Every Hero vs Every Hero | Vestigo",
+        description: () =>
+          "Who wins the lane in Deadlock: every hero against every lane opponent, with the soul lead at minute 15, lane kills and deaths, the win rate and the best lane partner, by rank.",
+      },
+      week: {
+        title: () => "Best Deadlock Games of the Week — Top Match Grades in Ranked | Vestigo",
+        description: () =>
+          "The highest match grades of the last 7 days in Deadlock ranked, by rank and by hero: who carried, how, and a link to every match. Updated several times a day.",
+      },
       records: {
         title: () => "Deadlock Records — Most Kills, Damage & Souls in One Match | Vestigo",
         description: () => "The best single-match performances of the Deadlock season: most kills, hero damage, souls, healing and more, for every hero, with a link to each match.",
@@ -192,6 +202,18 @@ const EN = {
         description: `Who to lane with as ${hero} in Deadlock: the win rate of every lane partner when both start in the same lane, from the best duo to the worst, by rank.`,
       }),
       /** Récords (2026-11-18): los de un héroe. */
+      laneHero: (hero: string) => ({
+        title: `${hero} Lane Matchups – Hardest & Easiest Lanes in Deadlock | Vestigo`,
+        description: `Every lane opponent for ${hero} in Deadlock, from the hardest to the easiest: the soul lead at minute 15, lane kills and deaths and the win rate of each matchup, by rank.`,
+      }),
+      laneVs: (x: string, y: string) => ({
+        title: `${x} vs ${y} in Lane – Deadlock Matchup Stats | Vestigo`,
+        description: `Who wins the lane when ${x} faces ${y} in Deadlock: the soul lead at minute 15, lane kills and deaths, the win rate and the best lane partners for each side, by rank.`,
+      }),
+      weekHero: (hero: string) => ({
+        title: `Best ${hero} Games of the Week – Deadlock Match Grades | Vestigo`,
+        description: `The best ${hero} games of the last 7 days in Deadlock ranked, graded A+ to D: damage, deaths and the match behind every grade.`,
+      }),
       recordsHero: (hero: string) => ({
         title: `${hero} Records – Most Kills, Damage & Souls in One Deadlock Match | Vestigo`,
         description: `The best ${hero} matches of the Deadlock season: most kills, hero damage, souls, healing and more in a single game, with the player and a link to each match.`,
@@ -323,6 +345,16 @@ const ES: typeof EN = {
         description: () =>
           "Todos los dúos de línea de Deadlock ordenados por cuánto ganan cuando los dos héroes van a la misma línea, por rango: las mejores y peores parejas, y las que rinden más juntas.",
       },
+      lane: {
+        title: () => "Cruces de línea de Deadlock — cada héroe contra cada héroe | Vestigo",
+        description: () =>
+          "Quién gana la línea en Deadlock: cada héroe contra cada rival de línea, con la ventaja de almas al minuto 15, las kills y muertes de la línea, el % de victoria y el mejor compañero, por rango.",
+      },
+      week: {
+        title: () => "Mejores partidas de Deadlock de la semana — las notas más altas en rankeadas | Vestigo",
+        description: () =>
+          "Las notas más altas de los últimos 7 días en las rankeadas de Deadlock, por rango y por héroe: quién la llevó, cómo, y el enlace a cada partida. Se actualiza varias veces por día.",
+      },
       records: {
         title: () => "Récords de Deadlock — más kills, daño y almas en una partida | Vestigo",
         description: () => "Las mejores partidas de la temporada de Deadlock: más kills, daño a héroes, almas, curación y más, de cada héroe, con el enlace a cada partida.",
@@ -393,6 +425,18 @@ const ES: typeof EN = {
       duosHero: (hero: string) => ({
         title: `Mejores compañeros de línea de ${hero} – dúos de Deadlock | Vestigo`,
         description: `Con quién ir a la línea jugando ${hero} en Deadlock: las victorias con cada compañero cuando los dos empiezan en la misma línea, del mejor dúo al peor, por rango.`,
+      }),
+      laneHero: (hero: string) => ({
+        title: `Cruces de línea de ${hero} – las líneas más difíciles y más fáciles en Deadlock | Vestigo`,
+        description: `Todos los rivales de línea de ${hero} en Deadlock, del más difícil al más fácil: la ventaja de almas al minuto 15, las kills y muertes de la línea y el % de victoria de cada cruce, por rango.`,
+      }),
+      laneVs: (x: string, y: string) => ({
+        title: `${x} vs ${y} en línea – estadísticas del cruce en Deadlock | Vestigo`,
+        description: `Quién gana la línea cuando ${x} se cruza con ${y} en Deadlock: la ventaja de almas al minuto 15, las kills y muertes de la línea, el % de victoria y los mejores compañeros de cada lado, por rango.`,
+      }),
+      weekHero: (hero: string) => ({
+        title: `Las mejores partidas de ${hero} de la semana – notas de Deadlock | Vestigo`,
+        description: `Las mejores partidas de ${hero} de los últimos 7 días en las rankeadas de Deadlock, con nota de A+ a D: daño, muertes y la partida detrás de cada nota.`,
       }),
       recordsHero: (hero: string) => ({
         title: `Récords de ${hero} – más kills, daño y almas en una partida de Deadlock | Vestigo`,
