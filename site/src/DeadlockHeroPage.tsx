@@ -1,4 +1,4 @@
-import { laneDetail } from "./deadlockLaneData";
+import { laneDetail, useLane } from "./deadlockLaneData";
 import DeadlockHeroPlaystyle from "./DeadlockHeroPlaystyle";
 import DeadlockHeroMoments from "./DeadlockHeroMoments";
 import DeadlockNewHero from "./DeadlockNewHero";
@@ -412,6 +412,9 @@ function LaneList({
   const copy = useCopy();
   const t = copy.deadlock.hero.matchups;
   const locale = useLocale();
+  // Cada rival lleva a su cruce si tiene página; si no (pocas partidas al minuto 15), a su ficha.
+  const lane = useLane(self);
+  const conPagina = new Set(Object.values(lane?.bands ?? {}).flatMap((b) => b?.vs.map((m) => m[0]) ?? []));
   return (
     <section className="box dl-hp-pairs" data-kind={kind}>
       <h3 className="dl-hp-pairs-title">{title}</h3>
@@ -425,7 +428,7 @@ function LaneList({
             const wr = ((p[2] / p[1]) * 100).toLocaleString(locale, { maximumFractionDigits: 0 });
             return (
               <li key={p[0]}>
-                <RouteLink className="dl-hp-pair" to={{ ...route, view: "deadlock", dlSection: "heroes", detail: laneDetail(self, h.heroId) }} onNavigate={navigate}>
+                <RouteLink className="dl-hp-pair" to={conPagina.has(h.heroId) ? { ...route, view: "deadlock", dlSection: "heroes", detail: laneDetail(self, h.heroId) } : toHero(route, h.heroId)} onNavigate={navigate}>
                   {h.img && <GameImg src={h.img} alt="" width={40} height={40} loading="lazy" decoding="async" />}
                   <span className="dl-hp-pair-name">{h.name}</span>
                   <span className="dl-hp-pair-n" title={t.laneWinTitle}>{t.laneWin(wr)}</span>

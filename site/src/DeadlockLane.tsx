@@ -76,6 +76,11 @@ export default function DeadlockLane({
   const x = heroOf(sel.x);
   const y = heroOf(sel.y);
 
+  // Los rivales con datos en algún rango: son los que tienen página propia (ver el sitemap).
+  const conDatos = useMemo(
+    () => new Set(Object.values(fileX?.bands ?? {}).flatMap((b) => b?.vs.map((m) => m[0]) ?? [])),
+    [fileX]
+  );
   const cruces = useMemo(() => (fileX ? matchupsOf(fileX, bands) : []), [fileX, bands.join()]);
   const crucesY = useMemo(() => (fileY ? matchupsOf(fileY, bands) : []), [fileY, bands.join()]);
   const cruce = sel.y != null ? cruces.find((m) => m.enemy === sel.y) : undefined;
@@ -184,7 +189,8 @@ export default function DeadlockLane({
           )}
           <div className="dl-lx-faces">
             {caras
-              .filter((h) => h.heroId !== sel.x)
+              // Con un héroe elegido, sólo los rivales que tienen página (mientras carga, todos).
+              .filter((h) => h.heroId !== sel.x && (!x || fileX === undefined || conDatos.has(h.heroId)))
               .map((h) => (
                 <RouteLink
                   key={h.heroId}

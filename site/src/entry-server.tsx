@@ -103,6 +103,8 @@ async function preload(route: Route): Promise<void> {
     await Promise.all([
       quiet(loadBuilds()),
       quiet(loadMastery()),
+      // Los cruces de línea del héroe (2026-12-13): la lista de línea enlaza a los que tienen página.
+      ...(Number.isFinite(id) ? [quiet(loadLane(id))] : []),
       quiet(loadHeroKit()),
       quiet(loadInsights(PUBLISHED_BAND)),
       ...(Number.isFinite(id) ? [quiet(loadHeroDetail(id))] : []),
