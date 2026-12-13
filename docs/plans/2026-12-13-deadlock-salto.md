@@ -56,3 +56,20 @@ Cada punto se recortó a lo que falta de verdad.
 Presupuesto de `CLAUDE.md` (≤250 pedidos, ≤200 imágenes, ≤3.000 nodos),
 `LazyRows` en listas largas, datos por `import()`, estilo Mixto, ES/EN,
 capturas a 1440 y 375 px con zoom antes de mostrar.
+
+## Estado (2026-12-13, en la rama, sin publicar)
+
+Los 5 puntos hechos y probados en localhost (capturas en `docs/maquetas/2026-12-13-salto/`):
+
+1. Mejores de la semana (`/deadlock/heroes/week`), "Esta partida en la semana" en el informe y tarjeta de la nota.
+2. Cruces de línea (`/deadlock/heroes/lane[/<x>[-vs-<y>]]`), enlazados desde la ficha y la pestaña Líneas.
+3. "Cuándo pega más fuerte" en la ficha (`hero-moments.json`).
+4. "Tu semana" en el resumen del perfil, con imagen.
+5. "Quién se movió" en vivo la primera semana del parche (en desarrollo, `?ahora=<ISO>` lo simula) y aviso de héroe nuevo (`?heroeNuevo=<días>`).
+
+Mediciones:
+
+- Build (`npm run build`, pico sumando todos los `node`): 189 s y 4,84 GB con los cruces; 175 s y 4,8 GB sin ellos. 34.446 páginas (+3.772 de los cruces), prerender 88 s. 0 enlaces rotos.
+- Presupuesto en `vite preview`: cruce 129 pedidos / 67 imágenes / 768 nodos; héroe 76/51/675; índice 74/52/313; semana 75/48/739. Sin 4xx/5xx.
+- La ficha de Abrams da 3.197 nodos: la curva suma 60; el resto ya estaba (la sección Build tiene 1.662).
+- Pipeline nuevo en la publicación: `build:weekly-best` (cada corrida, ~85 s), `build:hero-moments` (cada corrida, ~45 s), `build:lane-matchups` (una vez por día, ~8 min).

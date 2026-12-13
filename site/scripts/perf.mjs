@@ -40,6 +40,12 @@ export const PAGES = [
   "/en/deadlock/ladder/abrams",
   "/en/deadlock/ladder/stats",
   "/en/deadlock/ladder/check",
+  // El salto (2026-12-13): mejores de la semana, cruces de línea, ficha con la curva de poder.
+  "/en/deadlock/heroes/week",
+  "/en/deadlock/heroes/lane",
+  "/en/deadlock/heroes/lane/infernus",
+  "/en/deadlock/heroes/lane/infernus-vs-abrams",
+  "/en/deadlock/heroes/abrams",
   "/en/deadlock/live",
   // Preguntas con datos, rangos por temporada y el perfil con las tarjetas nuevas (2026-12-11).
   "/en/deadlock/questions",
