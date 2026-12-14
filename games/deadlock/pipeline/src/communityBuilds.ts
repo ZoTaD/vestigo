@@ -23,6 +23,7 @@ import {
   type WeekPicks,
   type WeekStat,
 } from "./communityBuildsCore";
+import { retryDelay } from "./heroRecords";
 
 export { abilityPath, cleanName, isOffensive, styleOf, toBuild, weekPicks, wilson };
 export type { BuildStyle, CatalogItem, CommunityBuild, CurrencyChange, HeroBuildsFile, IndexCard, IndexFile, RawBuild, StatRow, Tag };
@@ -121,22 +122,31 @@ export function weekCards(week: WeekPicks<WeekStat>, builds: CommunityBuild[]): 
 
 /* ── La corrida ────────────────────────────────────────────────────── */
 
+/**
+ * Un pedido con reintentos. Las esperas son las de `retryDelay` (respeta el
+ * `Retry-After` de la API, hasta 5 min): desde el 10/12 los pasos de antes en
+ * la Action gastan el tope de la API, el primer pedido de acá recibía 429 y
+ * con 50 s de reintentos se rendía todas las corridas (biblioteca congelada
+ * desde el 9/12 sin aviso).
+ */
 async function traer<T>(path: string, base = API): Promise<T> {
-  let ultimo: unknown;
-  for (let intento = 0; intento < 5; intento++) {
+  const que = path.split("?")[0];
+  for (let intento = 0; ; intento++) {
+    let status = 0;
+    let retryAfter: string | null = null;
     try {
       const res = await fetch(`${base}/${path}`, { headers: { "User-Agent": "vestigo.gg pipeline" }, signal: AbortSignal.timeout(60_000) });
-      if (res.status === 429 || res.status >= 500) throw new Error(`${path.split("?")[0]} contestó ${res.status}`);
-      if (!res.ok) throw Object.assign(new Error(`${path.split("?")[0]} contestó ${res.status}`), { final: true });
-      return (await res.json()) as T;
-    } catch (e) {
-      ultimo = e;
-      if ((e as { final?: boolean }).final) break;
-      // 504 y 429 son pasajeros en deadlock-api: se espera más cada vez (5, 10, 15, 20 s).
-      if (intento < 4) await espera(5000 * (intento + 1));
+      if (res.ok) return (await res.json()) as T;
+      status = res.status;
+      retryAfter = res.headers.get("retry-after");
+    } catch {
+      // Corte de red o tiempo agotado: se trata como un 5xx.
     }
+    const ms = retryDelay(status, intento, retryAfter);
+    if (ms == null) throw new Error(`${que} contestó ${status || "sin respuesta"}`);
+    if (status === 429 && que !== "builds") console.log(`  ${que} contestó 429; reintento en ${Math.round(ms / 1000)} s`);
+    await espera(ms);
   }
-  throw ultimo;
 }
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
