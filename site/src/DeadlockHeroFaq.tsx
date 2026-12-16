@@ -54,7 +54,7 @@ const COPY = {
     buildA: (h: string, name: string, wr: string, n: string, items: string) =>
       `La build más jugada es “${name}”, que gana el ${wr} de sus ${n} partidas. Los objetos que más le suman: ${items}. El orden de compra completo, por etapa de la partida, está arriba de todo.`,
     max: (h: string) => `¿Qué habilidad subo primero con ${h}?`,
-    maxA: (order: string) => `Subí ${order}, en ese orden. El camino de habilidades de arriba muestra dónde va cada punto, nivel por nivel.`,
+    maxA: (order: string) => `Sube ${order}, en ese orden. El camino de habilidades de arriba muestra dónde va cada punto, nivel por nivel.`,
     counter: (h: string) => `¿Qué compran los que juegan ${h} contra ciertos héroes?`,
     counterA: (rows: string) => `${rows}.`,
     counterRow: (item: string, foes: string) => `${item} contra ${foes}`,

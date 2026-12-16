@@ -395,3 +395,33 @@
     transition: none;
   }
 }
+
+/* "Hola de nuevo" (2026-12-16): quien ya abrió un perfil de Deadlock, a un clic. Tinte, sin filos. */
+[data-theme="codex"][data-place="home"] .home-welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 2rem;
+  margin: 0 0 1.4rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  background: rgba(221, 102, 56, 0.12);
+}
+[data-theme="codex"][data-place="home"] .home-welcome-hi {
+  margin: 0;
+  font: 700 1.3rem/1.1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+[data-theme="codex"][data-place="home"] .home-welcome-news { margin: 0.3rem 0 0; color: var(--text-dim); }
+[data-theme="codex"][data-place="home"] .home-welcome-open {
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background: #dd6638;
+  color: #160d08;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+[data-theme="codex"][data-place="home"] .home-welcome-open:hover { filter: brightness(1.1); }

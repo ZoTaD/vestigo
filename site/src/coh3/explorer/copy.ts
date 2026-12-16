@@ -115,8 +115,8 @@ const ES: typeof EN = {
   units: {
     k: "Explorador",
     h1: (g: string) => `Unidades de ${g}`,
-    lede: "Cada unidad multijugador por facción con vida, blindaje, costo, armas, mejoras y veteranía. Tocá un encabezado para ordenar.",
-    ledeCoh1: "Cada unidad multijugador por facción con vida, costo, armas, mejoras y habilidades. Tocá un encabezado para ordenar.",
+    lede: "Cada unidad multijugador por facción con vida, blindaje, costo, armas, mejoras y veteranía. Toca un encabezado para ordenar.",
+    ledeCoh1: "Cada unidad multijugador por facción con vida, costo, armas, mejoras y habilidades. Toca un encabezado para ordenar.",
     weapons: "Armas",
     upgrades: "Mejoras",
     abilities: "Habilidades",
@@ -133,7 +133,7 @@ const ES: typeof EN = {
   weapons: {
     k: "Explorador",
     h1: (g: string) => `Armas de ${g}`,
-    lede: "Daño, precisión, penetración y alcance de cada arma a corta, media y larga distancia. Tocá un encabezado para ordenar.",
+    lede: "Daño, precisión, penetración y alcance de cada arma a corta, media y larga distancia. Toca un encabezado para ordenar.",
     cls: "Clase",
     dmg: "Daño",
     pen: "Penetración",

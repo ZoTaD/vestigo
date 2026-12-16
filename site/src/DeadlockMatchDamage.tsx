@@ -73,7 +73,7 @@ const COPY = {
   },
   es: {
     loading: "Cargando el daño de esta partida…",
-    error: "deadlock-api no mandó el detalle de daño de esta partida. Probá de nuevo en un minuto.",
+    error: "deadlock-api no mandó el detalle de daño de esta partida. Prueba de nuevo en un minuto.",
     pick: "El daño de",
     total: "Daño a héroes",
     mixTitle: "De dónde salió el daño",

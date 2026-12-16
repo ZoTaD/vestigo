@@ -213,7 +213,7 @@ describe("lo que dice cada zona al tocarla", () => {
     for (const n of ["army", "burnt", "spiffos", "racecar12", "trafficjamne"])
       expect(label("ParkingStall", n), n).toBe(`Vehículos: ${es.zone.noVehicles}`);
     // Sin jerga: "acá no aparecen autos", no "sin tipo".
-    expect(es.zone.noVehicles).toBe("acá no aparecen autos");
+    expect(es.zone.noVehicles).toBe("aquí no aparecen autos");
     expect(en.zone.noVehicles).toBe("no cars spawn here");
     // Las historias se comparan con `String.equals` (con mayúsculas): el juego usa "KirstyKormick", no "KirstyCormick".
     expect(label("ZoneStory", "Forest")).toBe("Historia: una escena al azar en el bosque");

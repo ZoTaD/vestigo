@@ -1,3 +1,4 @@
+import { trackEvent } from "./analytics";
 import { useMemo, useState } from "react";
 import { useLang, useLocale, type Lang } from "./i18n";
 import { text } from "./localized";
@@ -69,10 +70,10 @@ const COPY = {
     goals: {
       wr: (p: string) => `El % de victoria bajó a ${p}. Unas partidas con tus mejores héroes.`,
       deaths: (d: string, p: string) => `Las muertes subieron a ${d} por partida (venías de ${p}). Más cuidado en los primeros 10 minutos.`,
-      spm: (s: string, p: string) => `Las almas por minuto bajaron a ${s} (venías de ${p}). Limpiá más tropas y campamentos entre peleas.`,
+      spm: (s: string, p: string) => `Las almas por minuto bajaron a ${s} (venías de ${p}). Limpia más tropas y campamentos entre peleas.`,
       kda: (k: string, p: string) => `El KDA bajó a ${k} (venías de ${p}). Menos peleas solo, más con el equipo.`,
-      none: "Mejor que la semana anterior en todos los números. Seguí así.",
-      few: "Jugá unas partidas más para comparar con la semana anterior.",
+      none: "Mejor que la semana anterior en todos los números. Sigue así.",
+      few: "Juega unas partidas más para comparar con la semana anterior.",
     },
     share: "Compartir imagen",
     shared: "Compartida",
@@ -129,6 +130,7 @@ export default function DeadlockMyWeek({
   };
 
   async function compartir() {
+    trackEvent("share", { what: "my_week" });
     const { drawMyWeekCard } = await import("./deadlockMyWeekCard");
     const cv = await drawMyWeekCard({
       title: t.cardTitle,

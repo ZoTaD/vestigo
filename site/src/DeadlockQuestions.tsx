@@ -1,6 +1,8 @@
 import SectionHead from "./SectionHead";
 import RouteLink from "./RouteLink";
 import GameImg from "./GameImg";
+import DeadlockYouBox from "./DeadlockYouBox";
+import { heroes as heroSlugs } from "./deadlockSlugs";
 import { useLang, useLocale, type Lang } from "./i18n";
 import { text } from "./localized";
 import { useCopy } from "./deadlockCopy";
@@ -9,6 +11,23 @@ import { heroImg, heroName } from "./deadlockReportData";
 import { QUESTION_SLUGS, QUESTION_TEXT, isQuestionSlug, type QuestionSlug } from "./deadlockQuestionSlugs";
 import questionsJson from "@deadlock/questions.json";
 import type { Route } from "./route";
+
+/** A dónde lleva cada héroe de las listas y la tabla: su ficha (2026-12-16; antes no llevaban a ningún lado). */
+interface Nav {
+  hero: (id: number) => Route | null;
+  navigate: (r: Route) => void;
+}
+
+function HeroLink({ id, nav, className, children }: { id: number; nav: Nav; className?: string; children: React.ReactNode }) {
+  const to = nav.hero(id);
+  return to ? (
+    <RouteLink className={className} to={to} onNavigate={nav.navigate}>
+      {children}
+    </RouteLink>
+  ) : (
+    <span className={className}>{children}</span>
+  );
+}
 import "./styles/deadlock-questions.css";
 
 /**
@@ -175,7 +194,7 @@ const COPY = {
       },
     },
     comebacks: {
-      title: "¿Perdés la línea, perdés la partida?",
+      title: "¿Pierdes la línea, pierdes la partida?",
       short: "Cuántas veces gana un equipo según cuántas almas de ventaja o de desventaja llevaba en cada minuto de una clasificatoria.",
     },
     hero: "Héroe",
@@ -211,7 +230,7 @@ function Bars({ rows, locale }: { rows: { label: string; value: number; sub?: st
   );
 }
 
-function CompareView({ rows, q, c, lang, locale }: { rows: Compare[]; q: Copy["q"]["which-heroes-win-long-games"]; c: Copy; lang: Lang; locale: string }) {
+function CompareView({ rows, q, c, lang, locale, nav }: { rows: Compare[]; q: Copy["q"]["which-heroes-win-long-games"]; c: Copy; lang: Lang; locale: string; nav: Nav }) {
   const pct = (cell: Cell) => `${(wr(cell) * 100).toLocaleString(locale, { maximumFractionDigits: 1 })} %`;
   const pts = (d: number) => `${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d).toLocaleString(locale, { maximumFractionDigits: 1 })}`;
   const lista = (titulo: string, lead: string, ls: Compare[]) => (
@@ -221,14 +240,16 @@ function CompareView({ rows, q, c, lang, locale }: { rows: Compare[]; q: Copy["q
       <ol>
         {ls.map((l) => (
           <li key={l.heroId}>
-            <GameImg src={heroImg(l.heroId) ?? ""} alt="" width={32} height={32} loading="lazy" decoding="async" />
-            <span className="dl-qs-name">
-              {heroLabel(l.heroId, lang)}
-              <span>
-                {pct(l.a)} → {pct(l.b)}
+            <HeroLink id={l.heroId} nav={nav} className="dl-qs-row">
+              <GameImg src={heroImg(l.heroId) ?? ""} alt="" width={32} height={32} loading="lazy" decoding="async" />
+              <span className="dl-qs-name">
+                {heroLabel(l.heroId, lang)}
+                <span>
+                  {pct(l.a)} → {pct(l.b)}
+                </span>
               </span>
-            </span>
-            <b data-tone={l.diff > 0 ? "up" : l.diff < 0 ? "down" : undefined}>{pts(l.diff)}</b>
+              <b data-tone={l.diff > 0 ? "up" : l.diff < 0 ? "down" : undefined}>{pts(l.diff)}</b>
+            </HeroLink>
           </li>
         ))}
       </ol>
@@ -255,7 +276,11 @@ function CompareView({ rows, q, c, lang, locale }: { rows: Compare[]; q: Copy["q
             <tbody>
               {rows.map((l) => (
                 <tr key={l.heroId}>
-                  <th scope="row">{heroLabel(l.heroId, lang)}</th>
+                  <th scope="row">
+                    <HeroLink id={l.heroId} nav={nav}>
+                      {heroLabel(l.heroId, lang)}
+                    </HeroLink>
+                  </th>
                   <td title={c.games(l.a[1].toLocaleString(locale))}>{pct(l.a)}</td>
                   <td title={c.games(l.b[1].toLocaleString(locale))}>{pct(l.b)}</td>
                   <td data-tone={l.diff > 0 ? "up" : l.diff < 0 ? "down" : undefined}>{pts(l.diff)}</td>
@@ -270,7 +295,7 @@ function CompareView({ rows, q, c, lang, locale }: { rows: Compare[]; q: Copy["q
   );
 }
 
-function Question({ slug, c, lang, locale }: { slug: QuestionSlug; c: Copy; lang: Lang; locale: string }) {
+function Question({ slug, c, lang, locale, nav, you }: { slug: QuestionSlug; c: Copy; lang: Lang; locale: string; nav: Nav; you: React.ReactNode }) {
   const pct = (v: number) => `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })} %`;
   if (slug === "how-many-games-to-master-a-hero") {
     const q = c.q[slug];
@@ -283,6 +308,7 @@ function Question({ slug, c, lang, locale }: { slug: QuestionSlug; c: Copy; lang
         <p className="dl-qs-answer">
           <b>{c.answer}:</b> {q.answer(pct(wr(all[0])), pct(wr(all[2])), pct(pico))}
         </p>
+        {you}
         <section className="box">
           <h2 className="box-title">{q.chart}</h2>
           <Bars
@@ -290,7 +316,7 @@ function Question({ slug, c, lang, locale }: { slug: QuestionSlug; c: Copy; lang
             rows={b.map((x, i) => ({ label: q.bucket(x, b[i + 1] ?? null), value: wr(all[i]), sub: c.games(all[i][1].toLocaleString(locale)) }))}
           />
         </section>
-        <CompareView rows={rows} q={q as unknown as Copy["q"]["which-heroes-win-long-games"]} c={c} lang={lang} locale={locale} />
+        <CompareView rows={rows} q={q as unknown as Copy["q"]["which-heroes-win-long-games"]} c={c} lang={lang} locale={locale} nav={nav} />
       </>
     );
   }
@@ -304,7 +330,8 @@ function Question({ slug, c, lang, locale }: { slug: QuestionSlug; c: Copy; lang
             <b>{c.answer}:</b> {q.answer(heroLabel(rows[0].heroId, lang), heroLabel(rows[rows.length - 1].heroId, lang))}
           </p>
         )}
-        <CompareView rows={rows} q={q} c={c} lang={lang} locale={locale} />
+        {you}
+        <CompareView rows={rows} q={q} c={c} lang={lang} locale={locale} nav={nav} />
       </>
     );
   }
@@ -322,6 +349,7 @@ function Question({ slug, c, lang, locale }: { slug: QuestionSlug; c: Copy; lang
           <b>{c.answer}:</b> {q.answer(mmss(primero.durationS), mmss(ultimo.durationS), pct(primero.accuracy), pct(ultimo.accuracy))}
         </p>
       )}
+      {you}
       <section className="box">
         <h2 className="box-title">{q.chart}</h2>
         <div className="dl-qs-table-wrap">
@@ -366,6 +394,13 @@ export default function DeadlockQuestions({ route, navigate }: { route: Route; n
   const qt = QUESTION_TEXT[lang === "es" ? "es" : "en"];
   const slug = isQuestionSlug(route.detail) ? route.detail : null;
   const to = (detail?: string) => ({ ...route, view: "deadlock" as const, dlSection: "questions" as const, detail });
+  const nav: Nav = {
+    hero: (id) => {
+      const s = heroSlugs.toSlug.get(String(id));
+      return s ? { ...route, view: "deadlock", dlSection: "heroes", detail: s } : null;
+    },
+    navigate,
+  };
 
   return (
     <main className="deadlock deadlock-questions">
@@ -379,7 +414,14 @@ export default function DeadlockQuestions({ route, navigate }: { route: Route; n
       <div className="page">
         {slug ? (
           <>
-            <Question slug={slug} c={c} lang={lang} locale={locale} />
+            <Question
+              slug={slug}
+              c={c}
+              lang={lang}
+              locale={locale}
+              nav={nav}
+              you={<DeadlockYouBox route={route} navigate={navigate} from={`question:${slug}`} />}
+            />
             <nav className="dl-qs-more" aria-label={c.all}>
               <RouteLink to={to()} onNavigate={navigate}>
                 ← {c.all}

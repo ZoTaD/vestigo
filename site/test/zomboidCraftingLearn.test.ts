@@ -63,7 +63,7 @@ const part = (html: string, title: string) => {
 describe("Para aprender: la bragueta de metal", () => {
   const { learn } = render(craft, { ...EMPTY, q: [{ id: "metal-codpiece", qty: 1 }] });
 
-  it("la receta, con link a Recetas, y «la aprendés con cualquiera de»", () => {
+  it("la receta, con link a Recetas, y «la aprendes con cualquiera de»", () => {
     expect(learn).toContain(t.learnTitle);
     expect(learn).toContain(esc(craft.recipes["forge-codpiece"].es));
     expect(learn).toContain('href="/es/project-zomboid/recetas/');
@@ -81,7 +81,7 @@ describe("Para aprender: la bragueta de metal", () => {
     expect(learn).toMatch(/href="\/es\/project-zomboid\/habilidades\/[^"]+"/);
   });
 
-  it("la bragueta de cuero en «desarmá o estudiá»", () => {
+  it("la bragueta de cuero en «desarma o estudia»", () => {
     const at = learn.indexOf(t.research);
     expect(at).toBeGreaterThan(-1);
     expect(learn.slice(at)).toContain(esc(craft.items["leather-codpiece"].es));
@@ -119,7 +119,7 @@ describe("Para aprender: los clavos y tu personaje", () => {
   });
 });
 
-describe("lo que ya tenés", () => {
+describe("lo que ya tienes", () => {
   it("con un tronco, 10 tablas piden 3 troncos y el «tengo» del tronco dice 1", () => {
     const { route, tree } = render(craft, { ...EMPTY, q: [{ id: "plank", qty: 10 }], have: { log: 1 } });
     const raw = part(route, t.raw);
@@ -131,7 +131,7 @@ describe("lo que ya tenés", () => {
     expect(tree).toContain(`>${t.have}<`);
   });
 
-  it("una herramienta: la casilla «la tengo», y marcada dice «✓ la tenés»", () => {
+  it("una herramienta: la casilla «la tengo», y marcada dice «✓ la tienes»", () => {
     const off = render(craft, { ...EMPTY, q: [{ id: "plank", qty: 10 }] }).route;
     expect(part(off, t.tools)).toContain(t.haveTool);
     expect(part(off, t.tools)).not.toContain(t.youHaveIt);
@@ -141,7 +141,7 @@ describe("lo que ya tenés", () => {
     expect(part(on, t.tools)).toMatch(/type="checkbox"[^>]*checked=""/);
   });
 
-  it("un objeto que ya tenés entero sigue en la lista, con su «tengo», para poder sacarlo", () => {
+  it("un objeto que ya tienes entero sigue en la lista, con su «tengo», para poder sacarlo", () => {
     const { route } = render(craft, { ...EMPTY, q: [{ id: "plank", qty: 10 }], have: { log: 4 } });
     expect(part(route, t.raw)).toMatch(/<input[^>]*value="4"/);
     expect(part(route, t.raw)).toMatch(/>0</);

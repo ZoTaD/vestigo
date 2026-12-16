@@ -121,7 +121,7 @@ describe("la ficha de un moodle", () => {
     for (const lvl of [1, 2, 3, 4]) expect(levels).toContain(`--pzmo-tint:${moodleTint(lvl, false)}`);
     const advice = sheet(html, "pzmo-advice");
     expect(advice).toContain("Qué hacer");
-    expect(advice).toContain("Abrí el panel de salud");
+    expect(advice).toContain("Abre el panel de salud");
     expect(advice).toContain('href="/es/project-zomboid/objetos/venda"');
     expect(advice).toContain(`href="${href("es", "items", "suture-needle")}"`);
   });

@@ -39,7 +39,7 @@ const WHERE = [
       ],
       es: [
         `En el panel de tu hosting abre el administrador de archivos (o el FTP) y entra a ${code("worlds_local")}: en DatHost es ${code("SaveDir/worlds_local")}.`,
-        "Descarga la carpeta con el nombre de tu mundo (casi todos los paneles la bajan como zip) y suéltala acá.",
+        "Descarga la carpeta con el nombre de tu mundo (casi todos los paneles la bajan como zip) y suéltala aquí.",
       ],
     },
   },
@@ -107,12 +107,12 @@ type SaveCopy = typeof EN;
 
 const ES: SaveCopy = {
   title: "Tu partida",
-  private: "Tus archivos se leen acá, en tu navegador: no se suben ni se guardan en ningún lado.",
+  private: "Tus archivos se leen aquí, en tu navegador: no se suben ni se guardan en ningún lado.",
   tableTitle: "Mesa de cartografía",
   recommended: "recomendado",
   tableText: "Suelta la carpeta de tu mundo: vas a ver lo que todos compartieron en la mesa de cartografía, los portales unidos por nombre, tumbas, camas, barcos y bases. La semilla se carga sola.",
   pickWorld: "Elegir carpeta del mundo",
-  worldHint: "o arrastra la carpeta acá",
+  worldHint: "o arrastra la carpeta aquí",
   pickZip: "Elegir un .zip",
   zipHint: "la carpeta del mundo en zip (así la bajan los servidores)",
   playersTitle: "Cada jugador",
@@ -134,7 +134,7 @@ const ES: SaveCopy = {
   whereTitle: "¿Dónde están estos archivos?",
   where: WHERE,
   kinds: { pin: "Pin", portal: "Portal", tombstone: "Tumba", bed: "Cama", ship: "Barco", cart: "Carro", cartography: "Mesa de cartografía", base: "Construcción" },
-  basePieces: (n) => `${n} piezas construidas por acá`,
+  basePieces: (n) => `${n} piezas construidas por aquí`,
   unnamed: "sin nombre",
   of: (who) => `de ${who}`,
 };

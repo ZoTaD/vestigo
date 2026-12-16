@@ -43,7 +43,7 @@ describe("addItem", () => {
     expect(addItem([10], 10, look)).toEqual({ items: [10], result: "duplicate" });
   });
 
-  it("no agrega un componente si ya tenés su mejora", () => {
+  it("no agrega un componente si ya tienes su mejora", () => {
     expect(addItem([2], 1, look)).toEqual({ items: [2], result: "has-upgrade" });
   });
 

@@ -49,7 +49,7 @@ describe("la ficha de un objeto", () => {
     expect(ficha("es", "items", "plank")).toBe("/es/project-zomboid/objetos/tabla");
     const html = await renderApp(parseRoute("/es/project-zomboid/objetos/tabla"));
     expect(html).toContain('href="/es/project-zomboid/fabricacion?q=plank"');
-    expect(html).toContain("Planificá qué juntar →");
+    expect(html).toContain("Planifica qué juntar →");
     const en = await renderApp(parseRoute("/en/project-zomboid/items/plank"));
     expect(en).toContain('href="/en/project-zomboid/crafting?q=plank"');
     expect(en).toContain("Plan what to gather →");
@@ -67,7 +67,7 @@ describe("la ficha de una receta", () => {
   it("la que da un objeto lo pide, con esta receta elegida", async () => {
     const html = await renderApp(parseRoute(ficha("es", "recipes", "saw-log")));
     expect(html).toContain('href="/es/project-zomboid/fabricacion?q=plank&amp;r=plank~saw-log"');
-    expect(html).toContain("Planificá esta receta →");
+    expect(html).toContain("Planifica esta receta →");
     // Y Fabricación se queda con las dos cosas (la receta es una de las que dan tablas).
     expect(sanitize(craft, decodeState("?q=plank&r=plank~saw-log"))).toMatchObject({ q: [{ id: "plank", qty: 1 }], r: { plank: "saw-log" } });
   });
@@ -99,12 +99,12 @@ describe("Personaje", () => {
   it("con un herrero, lleva al planificador con ese personaje", () => {
     const html = render({ prof: "blacksmith", traits: [] });
     expect(html).toContain('href="/es/project-zomboid/fabricacion?b=blacksmith"');
-    expect(html).toContain("Planificá qué fabricar con este personaje →");
+    expect(html).toContain("Planifica qué fabricar con este personaje →");
   });
 
   it("el de entrada, a la página limpia y sin \"con este personaje\"", () => {
     expect(craftLinks(render(DEFAULT_BUILD), "es")).toEqual(["/es/project-zomboid/fabricacion"]);
-    expect(render(DEFAULT_BUILD)).toContain("Planificá qué fabricar →");
+    expect(render(DEFAULT_BUILD)).toContain("Planifica qué fabricar →");
     expect(render(DEFAULT_BUILD)).not.toContain("con este personaje");
     expect(render(DEFAULT_BUILD, "en")).toContain('href="/en/project-zomboid/crafting"');
   });

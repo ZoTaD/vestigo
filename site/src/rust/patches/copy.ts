@@ -41,7 +41,7 @@ const ES: PatchesCopy = {
   h1: "Parches de Rust",
   lede: (n) => `Las notas oficiales de las últimas ${n} actualizaciones de Rust, de la más nueva a la más vieja. Cada objeto que nombran enlaza a su ficha.`,
   back: "Todos los parches",
-  missing: "Ese parche no está (o cambió de nombre). Acá están todos.",
+  missing: "Ese parche no está (o cambió de nombre). Aquí están todos.",
   inEnglish: "Esta edición todavía no está traducida: va en inglés, tal como la publicó Facepunch.",
   blog: "Lista completa de cambios",
   steam: "Anuncio en Steam",

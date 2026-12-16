@@ -80,6 +80,30 @@ export function trackPage(path: string, title: string): void {
 }
 
 /**
+ * Los eventos propios (2026-12-16): lo que la gente HACE, no sólo qué página ve.
+ *
+ * Con sólo `page_view`, una build que se abre, se copia el ID y se cierra para
+ * ir a jugar cuenta como "3 segundos": parece un fracaso y es el uso perfecto.
+ * Estos nombres son los que se miran en GA4 (Informes → Eventos):
+ *
+ * - `copy_build_id` — copió el ID de una build para el juego.
+ * - `player_search` — buscó un jugador por nombre o id.
+ * - `share` — compartió (imagen, link o tarjeta).
+ * - `profile_cta` — tocó una caja que lleva al perfil (`from` dice cuál).
+ * - `dle_finish` — terminó un Deadlockdle.
+ *
+ * Igual que `trackPage`, no hace nada sin consentimiento. En el servidor de
+ * desarrollo se escribe en la consola, para poder probarlo sin GA.
+ */
+export type EventName = "copy_build_id" | "player_search" | "share" | "profile_cta" | "dle_finish";
+
+export function trackEvent(name: EventName, params: Record<string, string | number | boolean | undefined> = {}): void {
+  if (import.meta.env.DEV && typeof console !== "undefined") console.info(`[evento] ${name}`, params);
+  if (!loaded || !window.gtag) return;
+  window.gtag("event", name, params);
+}
+
+/**
  * Undo consent within the session.
  *
  * Once gtag.js is on the page it cannot be unloaded, so withdrawal has to be

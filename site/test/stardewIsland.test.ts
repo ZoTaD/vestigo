@@ -141,7 +141,7 @@ describe("las cuentas de las nueces", () => {
     for (const lang of ["en", "es"] as const) {
       const html = book("nuts", lang, {}, { nuts: {}, walnuts: 17, mail: [] });
       expect(html).not.toContain("sd-btn");
-      expect(plain(html)).toContain(lang === "es" ? "Volvé a abrir tu partida en el Lector" : "Open your save in the Save reader again");
+      expect(plain(html)).toContain(lang === "es" ? "Vuelve a abrir tu partida en el Lector" : "Open your save in the Save reader again");
     }
     expect(book("nuts", "es", {}, { nuts: { TreeNut: 1 }, walnuts: 17, mail: [] })).toContain("Traer de mi partida");
   });

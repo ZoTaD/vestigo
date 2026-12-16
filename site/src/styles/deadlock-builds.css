@@ -1822,3 +1822,17 @@
     display: none;
   }
 }
+
+/* A dónde seguir después de una build (2026-12-16): la ficha del héroe y su línea. */
+.dl-bl-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 1.5rem;
+}
+.dl-bl-next a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+.dl-bl-next a:hover { text-decoration: underline; text-underline-offset: 3px; }

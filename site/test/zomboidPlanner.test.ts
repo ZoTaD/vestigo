@@ -277,7 +277,7 @@ describe("la pestaña en el servidor", () => {
     const html = render("es");
     expect(html).toMatch(/<h1 class="pzi-h1"[^>]*>Planificador de personaje de Project Zomboid<\/h1>/);
     expect(html).toContain("25 profesiones");
-    expect(html).toContain("Copiá el link");
+    expect(html).toContain("Copia el link");
     // Una tarjeta por profesión, con Desempleado elegida (la de entrada) y +8 puntos para gastar.
     expect(html.match(/class="pzb-prof(?: is-on)?"/g)).toHaveLength(25);
     expect(html).toMatch(/class="pzb-prof is-on"[^>]*aria-pressed="true"[\s\S]*?Desempleado/);
@@ -351,7 +351,7 @@ describe("la pestaña en el servidor", () => {
     expect(PLANNER_COPY.en.dropped("Brave and Deaf", 2)).toContain("they can't be combined");
   });
 
-  it("Desempleado, la única profesión sin ícono en el juego, lleva la hoja en blanco de la libreta (acá y en Rasgos)", () => {
+  it("Desempleado, la única profesión sin ícono en el juego, lleva la hoja en blanco de la libreta (aquí y en Rasgos)", () => {
     expect(render("es")).toMatch(/class="pzb-prof is-on"[^>]*><span class="pzi-noicon is-blank"/);
     // Es el mismo `ItemIcon` de la lista de Rasgos: una profesión sin ícono, la hoja; un objeto sin ícono, el hueco de siempre.
     expect(renderToStaticMarkup(createElement(ItemIcon, { icon: null, dir: "professions", size: 48 }))).toContain('class="pzi-noicon is-blank"');
@@ -443,7 +443,7 @@ describe("Personaje publicada", () => {
   it("la ficha de un rasgo que se elige lleva al planificador con él; la de uno de profesión, no", async () => {
     const brave = await renderApp(parseRoute("/es/project-zomboid/rasgos/valiente"));
     expect(brave).toContain(`href="/es/project-zomboid/personaje?b=${DEFAULT_PROF}.brave"`);
-    expect(brave).toContain("Probalo en el planificador de personaje");
+    expect(brave).toContain("Pruébalo en el planificador de personaje");
     const burglar = await renderApp(parseRoute("/es/project-zomboid/rasgos/ladron"));
     expect(burglar).not.toContain("pzt-planbtn");
   });

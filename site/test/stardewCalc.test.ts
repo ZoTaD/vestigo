@@ -101,7 +101,7 @@ describe("harvests", () => {
     expect(h.filter((d) => d > 28)).toEqual([31, 35, 39, 43, 47, 51, 55]);
   });
 
-  it("Maíz plantado en otoño no cuenta más allá del otoño", () => {
+  it("Maíz plantado en otoño no cuenta más allí del otoño", () => {
     // 1 de otoño + 14 = 15; 19, 23, 27.
     expect(harvests(crop("corn"), o({ season: 2 }))).toEqual([15, 19, 23, 27]);
   });

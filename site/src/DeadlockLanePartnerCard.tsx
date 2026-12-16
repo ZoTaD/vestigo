@@ -36,9 +36,9 @@ const COPY = {
   },
   es: {
     title: "Tu compañero de línea ideal",
-    lead: (band: string) => `Con los héroes que más jugás: quién gana más con ellos en la misma línea, en salas ${band}.`,
-    take: "Llevá a",
-    avoid: "Evitá",
+    lead: (band: string) => `Con los héroes que más juegas: quién gana más con ellos en la misma línea, en salas ${band}.`,
+    take: "Lleva a",
+    avoid: "Evita",
     games: (n: string) => `${n} partidas juntos`,
     all: (hero: string) => `Todos los compañeros de ${hero}`,
     none: "Todavía no hay partidas de línea suficientes para tus héroes en tu rango.",

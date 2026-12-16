@@ -26,7 +26,7 @@ const COPY = {
   },
   es: {
     title: "Puzzle: paso a paso",
-    bring: "Llevá",
+    bring: "Lleva",
     nothing: "Nada: no pide tarjeta ni fusible.",
     inside: "Lo que hay adentro",
     changes: "Cambios recientes",

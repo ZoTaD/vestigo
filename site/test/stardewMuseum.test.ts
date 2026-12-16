@@ -156,7 +156,7 @@ describe("la partida guardada del Lector", () => {
     expect(museumSync({ ids: [], stale: true })).toBe("stale");
     expect(museumSync({ ids: [], stale: false })).toBe("ok");
     const viejo = book("collection", "es", {}, { ids: [], stale: true });
-    expect(viejo).toContain("Volvé a abrir tu partida en el Lector para traer lo donado.");
+    expect(viejo).toContain("Vuelve a abrir tu partida en el Lector para traer lo donado.");
     expect(viejo).not.toContain("Traer de mi partida");
     const nuevo = book("collection", "en", {}, { ids: ["96"], stale: false });
     expect(nuevo).toContain("Bring in my save");

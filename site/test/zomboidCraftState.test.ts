@@ -87,7 +87,7 @@ describe("un link que llega se suma a lo guardado", () => {
   it("el botón de Personaje (sólo b=) no borra la lista: le suma el personaje", () => {
     expect(encodeState(startState(D, "?b=carpenter", saved))).toBe(saved + "&b=carpenter");
   });
-  it("Planificá esta receta / qué juntar: el objetivo se agrega, y su receta manda", () => {
+  it("Planifica esta receta / qué juntar: el objetivo se agrega, y su receta manda", () => {
     const s = startState(D, "?q=log&r=plank~saw-log", saved);
     expect(s.q).toEqual([{ id: "plank", qty: 10 }, { id: "c:large-plant-drying-rack", qty: 1 }, { id: "log", qty: 1 }]);
     expect(s.r).toEqual({ plank: "saw-log" });

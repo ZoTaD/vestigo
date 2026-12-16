@@ -52,7 +52,7 @@ const EN = {
 const ES: typeof EN = {
   k: "Parte de la partida",
   title: (map: string, mode: string) => `${map} · ${mode}: partida de CoH3`,
-  noPlayer: "Abrí la partida desde la ficha de un jugador: las partidas sólo quedan en el historial reciente de cada jugador.",
+  noPlayer: "Abre la partida desde la ficha de un jugador: las partidas sólo quedan en el historial reciente de cada jugador.",
   findPlayer: "Buscar jugador",
   notFound: "Esta partida ya no está en el historial reciente del jugador (quedan unas 50).",
   backToPlayer: "Volver al jugador",

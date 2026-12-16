@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { gradeOf, type ReportFile } from "./deadlockAdvice";
+import { gradeOf, type Grade, type ReportFile, type Signal } from "./deadlockAdvice";
 import type { MatchPlayer, ParsedMatch } from "./deadlockMatch";
 import { loadReport, report } from "./deadlockReportData";
 
@@ -93,8 +93,8 @@ function toMatch(raw: RawMatch): ParsedMatch {
 export async function fetchGrades(
   accountId: number,
   matchIds: number[]
-): Promise<Map<number, string>> {
-  const out = new Map<number, string>();
+): Promise<Map<number, Grade>> {
+  const out = new Map<number, Grade>();
   if (matchIds.length === 0) return out;
 
   await loadReport();
@@ -120,7 +120,7 @@ export async function fetchGrades(
     const yo = match.players.find((p) => p.accountId === accountId);
     if (!yo) continue;
     const g = gradeOf(yo, match, ref);
-    if (g) out.set(match.matchId, g.letter);
+    if (g) out.set(match.matchId, g);
   }
   return out;
 }
@@ -132,8 +132,8 @@ export async function fetchGrades(
  * filtrar por héroe aparecen partidas nuevas que todavía no tienen nota. El
  * mapa se acumula, así que las que ya se calcularon no se vuelven a pedir.
  */
-export function useGrades(accountId: number | null, matchIds: number[]): Map<number, string> {
-  const [grades, setGrades] = useState<Map<number, string>>(new Map());
+export function useGrades(accountId: number | null, matchIds: number[]): Map<number, Grade> {
+  const [grades, setGrades] = useState<Map<number, Grade>>(new Map());
 
   // La clave de la dependencia es la lista de ids, no el array: un array nuevo
   // con los mismos ids no tiene que disparar otro pedido.
@@ -160,4 +160,32 @@ export function useGrades(accountId: number | null, matchIds: number[]): Map<num
   }, [accountId, clave]);
 
   return grades;
+}
+
+/**
+ * Por qué esa nota, en una señal (2026-12-16): la que más restó, o si ninguna
+ * restó, la que más sumó. Es el mismo criterio del veredicto del informe
+ * (`GradeBreakdown` en `DeadlockReport.tsx`), para que la lista y la partida
+ * abierta digan lo mismo.
+ */
+export function gradeVerdict(g: Grade): { signal: Signal; bad: boolean } | null {
+  const ordenadas = [...g.signals].sort((a, b) => a.impact - b.impact);
+  const peor = ordenadas[0];
+  const mejor = ordenadas[ordenadas.length - 1];
+  if (peor && peor.impact < 0) return { signal: peor, bad: true };
+  return mejor ? { signal: mejor, bad: false } : null;
+}
+
+/**
+ * El motivo en dos palabras, debajo de la letra. Sin flechas: "▲ muertes" en
+ * verde se leía como "muchas muertes". La palabra dice el sentido y el color el tono.
+ */
+const WHY = {
+  en: { good: { souls: "high souls", damage: "high damage", deaths: "few deaths" }, bad: { souls: "low souls", damage: "low damage", deaths: "many deaths" } },
+  es: { good: { souls: "muchas almas", damage: "mucho daño", deaths: "pocas muertes" }, bad: { souls: "pocas almas", damage: "poco daño", deaths: "muchas muertes" } },
+};
+
+export function gradeWhy(id: string, bad: boolean, lang: string): string {
+  const t = WHY[lang === "es" ? "es" : "en"][bad ? "bad" : "good"];
+  return t[id as keyof typeof t] ?? id;
 }

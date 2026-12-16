@@ -361,7 +361,7 @@ const ES: typeof EN = {
 
   home: {
     pick: {
-      title: "Elegí un juego",
+      title: "Elige un juego",
       lead: "Tier lists, mapas, planificadores y precios de los juegos que cubrimos. Gratis y sin cuenta.",
       updated: (when: string) => `Actualizado ${when}`,
       today: (game: string) => `Hoy en ${game}`,
@@ -456,7 +456,7 @@ const ES: typeof EN = {
     tools: {
       heading: "Herramientas",
       vhMap: { name: "Mapa del mundo", note: "Cualquier semilla: biomas, jefes y cada lugar." },
-      vhPlanner: { name: "Planificador", note: "Elegí qué fabricar y te arma la ruta." },
+      vhPlanner: { name: "Planificador", note: "Elige qué fabricar y te arma la ruta." },
       rsRaid: { name: "Calculadora de raideo", note: "Cuánto cuesta romper cada pared y puerta." },
       trTree: { name: "Árbol de crafteo", note: "Cada material de cualquier objeto, hasta el mineral." },
       dlBuilder: { name: "Armador de builds", note: "La tienda del juego, para planear y compartir una build." },
@@ -471,7 +471,7 @@ const ES: typeof EN = {
     sourcesValheim: "Tipografía Averia de Dan Sayers (SIL Open Font License).",
     privacy: "Política de Privacidad",
     terms: "Términos del Servicio",
-    support: "Apoyá a Vestigo en Ko-fi",
+    support: "Apoya a Vestigo en Ko-fi",
     englishOnly: "(en inglés)",
     disclaimerValve:
       "Vestigo tampoco está avalado por Valve Corporation. Deadlock, Dota 2 y todas sus " +
@@ -506,7 +506,7 @@ const ES: typeof EN = {
 
   consent: {
     title: "Cookies de análisis",
-    body: "Usamos cookies para saber qué páginas se usan y qué conviene mejorar. Si las rechazás, no se carga nada y el sitio funciona igual.",
+    body: "Usamos cookies para saber qué páginas se usan y qué conviene mejorar. Si las rechazas, no se carga nada y el sitio funciona igual.",
     accept: "Aceptar",
     decline: "Rechazar",
     more: "Política de privacidad",

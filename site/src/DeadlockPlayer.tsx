@@ -1,3 +1,4 @@
+import { trackEvent } from "./analytics";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMasonry } from "./useMasonry";
 import RouteLink from "./RouteLink";
@@ -7,7 +8,8 @@ import { seasonAchievements, seasonsWithMatches, useRecords, type Achievement } 
 import { ACH_COPY, PROFILE_TABS, type ProfileTab } from "./deadlockAchievementsCopy";
 import SectionHead from "./SectionHead";
 import { takePendingSearch } from "./pendingSearch";
-import { lastProfile, rememberProfile } from "./lastProfile";
+import { lastProfile, nextVisit, rememberProfile, visitSince } from "./lastProfile";
+import DeadlockSinceLast from "./DeadlockSinceLast";
 import { useLang, useLocale, type Lang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
 import { text } from "./localized";
@@ -32,7 +34,7 @@ import {
   type PlayerSummary,
   type PlayerRank,
 } from "./deadlockMatch";
-import { useGrades } from "./deadlockGrades";
+import { gradeVerdict, gradeWhy, useGrades } from "./deadlockGrades";
 import { heroCard, heroImg, heroName, rankLabel, rankOf } from "./deadlockReportData";
 import RankBadge from "./DeadlockRankBadge";
 import { useRanks } from "./deadlockRanksData";
@@ -267,7 +269,7 @@ function Profile({
               </span>
             )}
             {/* Dónde queda en el juego (2026-12-09): la misma cuenta que
-                "¿Dónde estás vos?" en Rangos, con su archivo (~20 KB). */}
+                "¿Dónde estás tú?" en Rangos, con su archivo (~20 KB). */}
             {debajo !== null && <span className="dl-rank-note dl-rank-share">{c.rankShare(debajo)}</span>}
           </span>
           <WorldTag world={world} />
@@ -502,6 +504,8 @@ export default function DeadlockPlayer({
   const [cuentas, setCuentas] = useState<SteamAccount[] | null>(null);
   const [historial, setHistorial] = useState<HistoryRow[] | null>(null);
   const [cuenta, setCuenta] = useState<SteamAccount | null>(null);
+  /** La visita anterior a este perfil en este navegador, leída antes de pisarla (ver `DeadlockSinceLast`). */
+  const [vistoAntes, setVistoAntes] = useState<number | null>(null);
   const [rango, setRango] = useState<PlayerRank | null>(null);
   /**
    * Si el pedido del rango llegó, aunque haya llegado vacío.
@@ -562,6 +566,9 @@ export default function DeadlockPlayer({
     }
     let vivo = true;
     rememberAccount(id);
+    const guardado = lastProfile();
+    const propio = guardado?.accountId === id ? guardado : null;
+    setVistoAntes(visitSince(propio));
     setHistorial(null);
     setError(null);
     // Cambiar de cuenta con un héroe filtrado dejaría el filtro puesto sobre
@@ -606,7 +613,9 @@ export default function DeadlockPlayer({
         if (!vivo) return;
         setCuenta(a);
         // Para la portada: "último visto", a un clic.
-        if (a?.name) rememberProfile({ accountId: id, name: a.name });
+        // La visita se anota ahora, pero una recarga dentro de la hora no la cierra
+        // (ver `nextVisit`): si no, "desde tu última visita" desaparecería al primer F5.
+        if (a?.name) rememberProfile({ accountId: id, name: a.name, ...nextVisit(propio) });
       },
       () => undefined
     );
@@ -628,6 +637,7 @@ export default function DeadlockPlayer({
   }, [id, c.apiDown, c.noAccounts]);
 
   async function buscarNombre(nombre: string) {
+    if (nombre.trim()) trackEvent("player_search", { from: "player" });
     if (nombre.trim().length < 2) return;
     setBuscando(true);
     setError(null);
@@ -1007,6 +1017,8 @@ export default function DeadlockPlayer({
             </Suspense>
           )}
 
+          {pestana === "overview" && <DeadlockSinceLast rows={historialTodo} since={vistoAntes} onOpenMatch={onOpenMatch} />}
+
           {pestana === "overview" && recap && <DeadlockSeasonRecap recap={recap} player={cuenta?.name ?? String(id)} />}
 
           {pestana === "overview" && (
@@ -1171,9 +1183,35 @@ export default function DeadlockPlayer({
                       </span>
                       <span className="dl-rep-match-result">{m.won ? c.win : c.loss}</span>
                       <span className="dl-rep-match-grade">
-                        {grades.get(m.matchId) && (
-                          <em data-grade={grades.get(m.matchId)}>{grades.get(m.matchId)}</em>
-                        )}
+                        {(() => {
+                          const g = grades.get(m.matchId);
+                          if (!g) return null;
+                          // Por qué esa letra, sin abrir la partida (2026-12-16): la señal que más
+                          // restó (o sumó), con la misma frase que el informe en el tooltip.
+                          const v = gradeVerdict(g);
+                          const nombre = v ? (c.signals[v.signal.id as keyof typeof c.signals] ?? v.signal.id) : "";
+                          const share = (x: number) => `${(x * 100).toLocaleString(lang, { maximumFractionDigits: 1 })}%`;
+                          const frase = v
+                            ? (v.bad ? c.costMost : c.helpedMost)({
+                                signal: nombre,
+                                mine: share(v.signal.share),
+                                typical: share(v.signal.typical),
+                                hero: text(heroName(m.heroId) ?? undefined, lang, ""),
+                              })
+                            : undefined;
+                          return (
+                            <>
+                              <em data-grade={g.letter} title={frase}>
+                                {g.letter}
+                              </em>
+                              {v && (
+                                <small className="dl-grade-why" data-tone={v.bad ? "bad" : "good"} aria-label={frase}>
+                                  {gradeWhy(v.signal.id, v.bad, lang)}
+                                </small>
+                              )}
+                            </>
+                          );
+                        })()}
                       </span>
                       <span className="dl-rep-match-kda">
                         {m.kills}/{m.deaths}/{m.assists}

@@ -79,7 +79,7 @@ const ES: ServerCopy = {
   wipeTitle: "Wipes forzados",
   wipeNote: "Primer jueves de cada mes, cuando Facepunch saca la actualización (cerca de las 14 de Nueva York). Horas en tu zona horaria.",
   setupTitle: "Línea de arranque y server.cfg",
-  setupLede: "Completá lo que quieras cambiar: lo demás queda con el valor por defecto del juego.",
+  setupLede: "Completa lo que quieras cambiar: lo demás queda con el valor por defecto del juego.",
   fields: {
     hostname: "Nombre del servidor", identity: "Identidad (carpeta de guardado)", description: "Descripción", url: "Sitio web",
     headerimage: "URL de la imagen de cabecera", port: "Puerto", maxplayers: "Jugadores máximos", worldsize: "Tamaño del mapa",
@@ -90,7 +90,7 @@ const ES: ServerCopy = {
   linux: "Linux",
   startup: "Línea de arranque",
   cfg: "server/<identidad>/cfg/server.cfg",
-  cfgNote: "Poné una contraseña de RCON fuerte: quien la tenga maneja el servidor.",
+  cfgNote: "Pon una contraseña de RCON fuerte: quien la tenga maneja el servidor.",
   copy: "Copiar",
   copied: "Copiado",
   refTitle: "Todas las convars y comandos",

@@ -1,3 +1,5 @@
+import { trackEvent } from "./analytics";
+import DeadlockYouBox from "./DeadlockYouBox";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
@@ -866,6 +868,17 @@ function BuildPage({ c, route, navigate, hero, buildId, to }: { c: Copy; route: 
         <BuildDetail c={c} hero={hero} row={{ build, pub, id: buildId }} file={file} route={route} navigate={navigate} to={to} />
       )}
 
+      {/* Después de la build, a dónde seguir (2026-12-16): tus números con el héroe y su ficha. */}
+      {build && <DeadlockYouBox route={route} navigate={navigate} heroId={hero.heroId} from="build" />}
+      <nav className="dl-bl-next" aria-label={hero.name}>
+        <RouteLink to={{ ...route, dlSection: "heroes", detail: heroSlug }} onNavigate={navigate}>
+          {lang === "es" ? `${hero.name}: counters, guía y estadísticas →` : `${hero.name}: counters, guide and stats →`}
+        </RouteLink>
+        <RouteLink to={{ ...route, dlSection: "heroes", detail: `lane/${heroSlug}` }} onNavigate={navigate}>
+          {lang === "es" ? `Contra quién gana la línea →` : `Who it beats in lane →`}
+        </RouteLink>
+      </nav>
+
       {otras.length > 0 && (
         <section className="dl-bl-section" aria-labelledby="dl-bl-more">
           <h2 className="dl-bl-h2" id="dl-bl-more">
@@ -964,8 +977,12 @@ function BuildDetail({
   const editor: Route = { ...route, dlSection: "builder", detail: undefined };
   const editorQ = b ? editorSearch(hero.heroId, b, (n) => categoryName(n, lang) || c.noName, slotOf, b.name) : "";
 
-  const copiarId = async () => show((await copyText(String(row.id))) ? c.copied : c.copyFail);
+  const copiarId = async () => {
+    trackEvent("copy_build_id", { hero: heroSlug, build: row.id });
+    show((await copyText(String(row.id))) ? c.copied : c.copyFail);
+  };
   const compartir = async () => {
+    trackEvent("share", { what: "build", hero: heroSlug });
     const url = `${window.location.origin}${routePath(to(`${heroSlug}/${row.id}`))}`;
     show((await copyText(url)) ? c.shared : c.copyFail);
   };
