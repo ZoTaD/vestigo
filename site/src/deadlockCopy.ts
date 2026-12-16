@@ -2158,7 +2158,7 @@ const ES: typeof EN = {
           maxTitle: "Qué habilidad maxean primero",
           pathTitle: "Punto por punto",
           pathLead:
-            "Qué hace la gente con cada punto y cómo le va. Tocá otra opción para ver a dónde lleva ese camino; desde ahí sigue por lo que más se juega.",
+            "Qué hace la gente con cada punto y cómo le va. Toca otra opción para ver a dónde lleva ese camino; desde ahí sigue por lo que más se juega.",
           reset: "Volver a lo más jugado",
           unlock: (a: string) => `Abre ${a}`,
           upgrade: (a: string, n: number) => `${a}, mejora ${n}`,
@@ -2238,8 +2238,8 @@ const ES: typeof EN = {
         reached: (p: string) => `llega el ${p} de las partidas`,
         buy: (p: string) => `lo compra el ${p}`,
         after: (p: string) => `lo compra después el ${p}`,
-        tap: "Tocá un objeto para ver qué compra la gente después.",
-        selected: (item: string) => `Se ve qué compraron después de ${item}. Tocalo de nuevo para sacarlo.`,
+        tap: "Toca un objeto para ver qué compra la gente después.",
+        selected: (item: string) => `Se ve qué compraron después de ${item}. Tócalo de nuevo para sacarlo.`,
         method:
           "Todos los rangos, últimos 30 días. Sólo objetos que compra al menos el 4 % en esa etapa. Verde y rojo desde 1,5 puntos contra la etapa.",
       },
@@ -2253,10 +2253,10 @@ const ES: typeof EN = {
         noneGood: "Todavía ningún objeto suma claro.",
         noneBad: "Ningún objeto resta claro.",
         grade: ["Resta seguro", "Resta, probable", "No se sabe", "Suma, probable", "Suma seguro"],
-        legend: "El punto es lo estimado; la barra, cuánto podría ser en realidad. Tocá un objeto para ver cuándo rinde.",
+        legend: "El punto es lo estimado; la barra, cuánto podría ser en realidad. Toca un objeto para ver cuándo rinde.",
         showAll: (n: number) => `Ver los ${n} objetos`,
         hideAll: "Ver menos",
-        whenTitle: "Según cuándo lo comprás",
+        whenTitle: "Según cuándo lo compras",
         minutes: (m: number) => (m >= 60 ? "60+ min" : `${m}–${m + 10} min`),
         whenNote: "Las filas apagadas pueden ir para cualquier lado.",
         matchTitle: "Cuánto suelen sumar tus compras",
@@ -2387,7 +2387,7 @@ const ES: typeof EN = {
       topHero: (name: string) => `Por qué ${name} es S`,
       ranked: "Tier list de clasificatorias",
       brawl: "Tier list de pelea callejera",
-      comebacks: "¿Perdés la línea, perdés la partida?",
+      comebacks: "¿Pierdes la línea, pierdes la partida?",
     },
     mode: { label: "Modo de juego", ranked: "Clasificatorias", brawl: "Pelea callejera" },
     brawl: {
@@ -2420,7 +2420,7 @@ const ES: typeof EN = {
       title: "Partidas en vivo de Deadlock",
       lead: "Las partidas de Deadlock de mayor nivel que se están jugando ahora, con cada héroe, quién va arriba en almas y el ID para espectarla desde el juego.",
       loading: "Buscando partidas en juego…",
-      error: "No se pudieron traer las partidas en vivo. Probá de nuevo en un minuto.",
+      error: "No se pudieron traer las partidas en vivo. Prueba de nuevo en un minuto.",
       none: "No hay partidas en juego con estos filtros.",
       modeLabel: "Modo de juego",
       modes: { all: "Todas", ranked: "Clasificatorias", unranked: "Normales", brawl: "Street Brawl" },
@@ -2434,8 +2434,8 @@ const ES: typeof EN = {
       even: "Parejos en almas",
       ahead: (team: string, k: string) => `${team} arriba por ${k} mil almas`,
       copy: (id: number) => `ID ${id} · copiar`,
-      copied: "Copiado: pegalo en Espectar dentro del juego",
-      copyTip: "Copiá el ID y pegalo en el menú Espectar del juego para mirarla",
+      copied: "Copiado: pégalo en Espectar dentro del juego",
+      copyTip: "Copia el ID y pégalo en el menú Espectar del juego para mirarla",
       more: (n: number) => `Ver ${n} más`,
     },
     duos: {
@@ -2463,7 +2463,7 @@ const ES: typeof EN = {
       worst: "Los peores dúos",
       synergy: "Mejor juntos",
       synergyLead: "Dúos que ganan claramente más que sus dos héroes por separado: la pareja en sí hace la diferencia.",
-      synergyNone: "En estos rangos ningún dúo gana claramente más que sus dos héroes por separado. Elegí Todos los rangos para una muestra más grande.",
+      synergyNone: "En estos rangos ningún dúo gana claramente más que sus dos héroes por separado. Elige Todos los rangos para una muestra más grande.",
       none: "Todavía no hay partidas suficientes de los dúos de este héroe en estos rangos.",
       note: (min: string, from: string, to: string) =>
         `Partidas clasificatorias del ${from} al ${to} en que los dos héroes empezaron en la misma línea. Sólo dúos con ${min} partidas juntos o más. Letras: S 57 % o más, A 54–57 %, B 50–54 %, C 46–50 %, D menos de 46 %.`,
@@ -2533,8 +2533,8 @@ const ES: typeof EN = {
       day: (n: number) => `#${n}`,
       nextIn: "Nuevos en",
       modes: { heroes: "Héroes", items: "Objetos", abilities: "Habilidades", ranking: "Ranking" },
-      ask: { heroes: "Adiviná el héroe de hoy", items: "Adiviná el objeto de hoy", abilities: "Adiviná la habilidad de hoy" },
-      placeholder: { heroes: "Escribí un héroe (en inglés)…", items: "Escribí un objeto (en inglés)…", abilities: "Escribí una habilidad (en inglés)…" },
+      ask: { heroes: "Adivina el héroe de hoy", items: "Adivina el objeto de hoy", abilities: "Adivina la habilidad de hoy" },
+      placeholder: { heroes: "Escribe un héroe (en inglés)…", items: "Escribe un objeto (en inglés)…", abilities: "Escribe una habilidad (en inglés)…" },
       guess: "Probar",
       guesses: (n: number, max: number) => `${n}/${max} intentos`,
       hintIn: (n: number) => `En ${n} ${n === 1 ? "intento" : "intentos"}`,
@@ -2567,21 +2567,21 @@ const ES: typeof EN = {
       legend:
         "Verde: igual · Amarillo: cerca (stats a menos del 10 %, victorias a menos de 1 punto) o comparte algo · " +
         "Rojo: no · ▲▼ la respuesta es mayor / menor",
-      offline: "No se pudo conectar con el juego, probá de nuevo",
+      offline: "No se pudo conectar con el juego, prueba de nuevo",
       unknown: "Ese nombre no está en este modo",
       duplicate: "Ya probaste ese",
-      busy: "Demasiados intentos, esperá un momento",
+      busy: "Demasiados intentos, espera un momento",
       over: "No te quedan intentos por hoy",
       lost: (name: string) => `Sin intentos · era ${name}`,
       solved: (n: number) => `Resuelto en ${n} ${n === 1 ? "intento" : "intentos"}`,
       see: "Verlo en Vestigo",
       share: "Compartir",
       copied: "¡Copiado!",
-      signIn: "Entrá con Steam para estar en el ranking",
+      signIn: "Entra con Steam para estar en el ranking",
       todayRanking: "Ranking de hoy",
       players: (n: string, count: number) => `${n} ${count === 1 ? "jugó" : "jugaron"} hoy`,
       resets: "se reinicia a las 00:00 UTC",
-      you: "(vos)",
+      you: "(tú)",
       yourRank: "Tu puesto",
       streak: "Racha",
       winRate: "Ganadas",
@@ -2596,8 +2596,8 @@ const ES: typeof EN = {
       standingTop: (v: string) => `Top ${v.replace(".", ",")} %`,
       standingPlace: (p: string, of: string) => `#${p} de ${of}`,
       standingSub: "de los que jugaron hoy",
-      standingSolve: "Resolvé el de hoy para ver dónde quedaste.",
-      standingSignIn: "Entrá con Steam para ver dónde quedaste",
+      standingSolve: "Resuelve el de hoy para ver dónde quedaste.",
+      standingSignIn: "Entra con Steam para ver dónde quedaste",
     },
 
     report: {
@@ -2681,15 +2681,15 @@ const ES: typeof EN = {
       },
       buildVs: {
         title: "Tu build contra la de tu banda",
-        lead: (band: string) => `Lo que comprás distinto que los jugadores de ${band} con el mismo héroe, esta temporada. Objetos de 1.600 almas o más.`,
+        lead: (band: string) => `Lo que compras distinto que los jugadores de ${band} con el mismo héroe, esta temporada. Objetos de 1.600 almas o más.`,
         pick: "Héroe",
-        more: "Comprás más seguido",
-        skip: "Te salteás",
-        later: "Comprás más tarde",
-        earlier: "Comprás antes",
+        more: "Compras más seguido",
+        skip: "Te saltas",
+        later: "Compras más tarde",
+        earlier: "Compras antes",
         rate: (mine: string, band: string) => `${mine} de tus partidas · banda ${band}`,
         minute: (mine: string, band: string) => `min ${mine} · banda ${band}`,
-        same: "Con este héroe comprás lo mismo que tu banda.",
+        same: "Con este héroe compras lo mismo que tu banda.",
         none: "Todavía no hay compras cargadas de tus partidas de esta temporada.",
         loading: "Comparando tus compras…",
         failed: "No se pudo comparar tu build ahora.",
@@ -2709,7 +2709,7 @@ const ES: typeof EN = {
         matches: (n: number) => (n === 1 ? "1 partida" : `${n} partidas`),
         loading: "Midiendo cada héroe…",
         failed: "No se pudieron medir tus héroes ahora.",
-        none: "Jugá 5 clasificatorias con un héroe esta temporada para medirlo.",
+        none: "Juega 5 clasificatorias con un héroe esta temporada para medirlo.",
       },
       luck: {
         title: "Suerte de rango",
@@ -2728,7 +2728,7 @@ const ES: typeof EN = {
       vsBand: {
         title: "Vos contra tu banda",
         lead: (band: string) =>
-          `Tus promedios en clasificatorias de esta temporada contra los jugadores de salas ${band}. El punto sos vos; la marca es la mediana de la banda.`,
+          `Tus promedios en clasificatorias de esta temporada contra los jugadores de salas ${band}. El punto eres tú; la marca es la mediana de la banda.`,
         loading: "Midiendo tu banda…",
         failed: "No se pudo medir tu banda ahora.",
         betterThan: (pct: number) => (pct >= 50 ? `mejor que el ${pct} %` : `peor que el ${100 - pct} %`),
@@ -2753,17 +2753,17 @@ const ES: typeof EN = {
       performance: {
         standoutTitle: "Lo que te distingue",
         standoutLead: (band: string) => `Tus promedios en clasificatorias contra los jugadores de salas ${band}: lo mejor y lo peor primero.`,
-        strengths: "Donde sacás ventaja",
-        weaknesses: "Donde perdés terreno",
+        strengths: "Donde sacas ventaja",
+        weaknesses: "Donde pierdes terreno",
         noWeakness: "Nada por debajo de la mediana de tu banda. Parejo en todo.",
         noStrength: "Todavía nada por encima de la mediana de tu banda.",
         line: (pct: number) => (pct >= 50 ? `mejor que el ${pct} % de tu banda` : `peor que el ${100 - pct} % de tu banda`),
         seeAll: "Ver todas tus cifras",
-        noRank: "Hace falta un rango: jugá clasificatorias esta temporada y tus cifras aparecen acá.",
+        noRank: "Hace falta un rango: juega clasificatorias esta temporada y tus cifras aparecen aquí.",
         groups: {
-          fight: { title: "Pelea", lead: "Cuánto daño le hacés al otro equipo y en cuántas kills participás." },
+          fight: { title: "Pelea", lead: "Cuánto daño le haces al otro equipo y en cuántas kills participas." },
           aim: { title: "Puntería", lead: "Cuántos de tus disparos pegan, y cuántas veces le das a la cabeza." },
-          souls: { title: "Almas", lead: "Qué tan rápido juntás: tropas, negaciones y la jungla." },
+          souls: { title: "Almas", lead: "Qué tan rápido juntas: tropas, negaciones y la jungla." },
           objectives: { title: "Objetivos", lead: "Daño a guardianes, caminantes, santuarios y el Patrón, por minuto de partida." },
           survive: { title: "Seguir vivo", lead: "Morir cuesta almas y tiempo en el mapa. Menos es mejor." },
         },
@@ -2880,7 +2880,7 @@ const ES: typeof EN = {
       },
       traits: {
         title: "Rasgos",
-        lead: "Lo que tus partidas dicen de cómo jugás. Cada etiqueta sale de una regla fija, con el número que la disparó.",
+        lead: "Lo que tus partidas dicen de cómo juegas. Cada etiqueta sale de una regla fija, con el número que la disparó.",
         list: {
           farmer: ["Buen farmeo", (v: string) => `Más almas por minuto que el ${v}% de tu rango`],
           lowFarm: ["Farmeo bajo", (v: string) => `El ${v}% de tu rango junta más almas por minuto`],
@@ -2979,7 +2979,7 @@ const ES: typeof EN = {
       soulsTitle: "Quién iba arriba en almas",
       soulsLead: (team: string, souls: string) => `${team} arriba por ${souls}`,
       soulsNote:
-        "El gráfico es la diferencia entre las almas totales de los dos equipos: arriba de la línea manda Hidden King, abajo Archmother. Pasá por encima para leer cualquier momento; las barras muestran las almas de cada jugador en ese instante.",
+        "El gráfico es la diferencia entre las almas totales de los dos equipos: arriba de la línea manda Hidden King, abajo Archmother. Pasa por encima para leer cualquier momento; las barras muestran las almas de cada jugador en ese instante.",
       buildTitle: "Qué compró, en orden",
       boughtAt: (m: string) => `comprado en el minuto ${m}`,
       adviceTitle: "Qué costaron las compras",
@@ -3028,7 +3028,7 @@ const ES: typeof EN = {
       accent: " minuto a minuto",
       lead:
         "Cada campamento de la jungla, caja, estatua y objetivo del mapa de Deadlock: cuánta vida tiene, " +
-        "cuántas almas da y cuándo aparece. Armá una ruta de farmeo y mirá cuánto tarda con cada héroe.",
+        "cuántas almas da y cuándo aparece. Arma una ruta de farmeo y mira cuánto tarda con cada héroe.",
       alt: "Mapa de Deadlock con los campamentos de la jungla, las cajas y los objetivos",
       layers: "Capas",
       groups: { jungle: "Jungla", loot: "Botín", objectives: "Objetivos", places: "Lugares" },
@@ -3089,8 +3089,8 @@ const ES: typeof EN = {
       ticks: { small: "Chicos", crates: "Cajas", medium: "Medianos", large: "Grandes + Sacrificios" },
       route: {
         title: "Tu ruta",
-        lead: "Pasá a Armar una ruta y tocá campamentos, cajas o estatuas en el orden en que los harías. Cada toque suma una parada; tocarla de nuevo la saca.",
-        hint: "Armando una ruta: tocá una marca para sumarla como próxima parada, y tocala de nuevo para sacarla.",
+        lead: "Pasa a Armar una ruta y toca campamentos, cajas o estatuas en el orden en que los harías. Cada toque suma una parada; tocarla de nuevo la saca.",
+        hint: "Armando una ruta: toca una marca para sumarla como próxima parada, y tócala de nuevo para sacarla.",
         hero: "Héroe",
         dps: "Daño por segundo",
         suggest: "Sugerir una ruta para",
@@ -3098,8 +3098,8 @@ const ES: typeof EN = {
         west: "Jungla izquierda",
         east: "Jungla derecha",
         speed: (v: string) =>
-          `Corriendo a ${v} m/s. El daño por segundo arranca en el del arma base del héroe, con recargas: escribí el tuyo para que coincida con una partida real.`,
-        empty: "Todavía no hay paradas. Armá una tocando el mapa, o pedí una ruta sugerida.",
+          `Corriendo a ${v} m/s. El daño por segundo arranca en el del arma base del héroe, con recargas: escribe el tuyo para que coincida con una partida real.`,
+        empty: "Todavía no hay paradas. Arma una tocando el mapa, o pide una ruta sugerida.",
         notUp: "todavía no apareció",
         walk: "camina",
         clear: "limpia",
@@ -3107,7 +3107,7 @@ const ES: typeof EN = {
         souls: "Almas",
         repeat: "La ruta entera vuelve en",
         repeatNote: (wait: string, last: string) =>
-          `Contado desde que arrancás. Al terminar son ${wait} de espera; la última parada en volver es: ${last}.`,
+          `Contado desde que empiezas. Al terminar son ${wait} de espera; la última parada en volver es: ${last}.`,
         remove: "Sacar esta parada",
         addStop: "Sumar a la ruta",
         removeStop: "Sacar de la ruta",
@@ -3116,7 +3116,7 @@ const ES: typeof EN = {
         undo: "Sacar la última parada",
         clearAll: "Borrar la ruta",
         note:
-          "Los tiempos son estimados: caminar es la distancia en línea recta más un 35% por paredes y escaleras, sin tirolesas; limpiar es la vida de la parada dividida por el daño por segundo de arriba. Las almas de una caja son el promedio de lo que suelta. Cada parada arranca su reloj de reaparición cuando la limpiás. Las rutas sugeridas sólo usan campamentos que ya aparecieron al minuto elegido.",
+          "Los tiempos son estimados: caminar es la distancia en línea recta más un 35% por paredes y escaleras, sin tirolesas; limpiar es la vida de la parada dividida por el daño por segundo de arriba. Las almas de una caja son el promedio de lo que suelta. Cada parada arranca su reloj de reaparición cuando la limpias. Las rutas sugeridas sólo usan campamentos que ya aparecieron al minuto elegido.",
       },
       heat: {
         title: "Mapa de calor",
@@ -3126,20 +3126,20 @@ const ES: typeof EN = {
         allRanks: "Todos los rangos",
         slice: (m: number) => (m >= 30 ? "después del minuto 30" : `entre el minuto ${m} y el ${m + 10}`),
         lead: (mode: "off" | "deaths" | "kills", team: string, slice: string, n: string, from: string, to: string) =>
-          `${mode === "kills" ? "Kills de" : "Muertes de"} ${team} ${slice}: ${n} del ${from} al ${to}, todos los héroes. Mové el tiempo de partida para ver cómo cambia.`,
+          `${mode === "kills" ? "Kills de" : "Muertes de"} ${team} ${slice}: ${n} del ${from} al ${to}, todos los héroes. Mueve el tiempo de partida para ver cómo cambia.`,
         missing: "Todavía no hay datos para este rango y este momento.",
       },
       ziplines: "Carriles y tirolesas",
       lanes: { "1": "Carril amarillo", "4": "Carril azul", "6": "Carril verde" },
       minute: "Minuto de partida",
       timeNote:
-        "Los íconos apagados todavía no aparecieron a esa altura. Rueda o botones para acercar, arrastrá para mover, y tocá un ícono para ver su ficha.",
+        "Los íconos apagados todavía no aparecieron a esa altura. Rueda o botones para acercar, arrastra para mover, y toca un ícono para ver su ficha.",
       fromStart: "Desde el inicio",
       zoomIn: "Acercar",
       zoomOut: "Alejar",
       zoomReset: "Volver a la vista entera",
-      pickTitle: "Elegí una marca",
-      pick: "Tocá cualquier marca del mapa para ver qué es, cuánto aguanta y cuándo aparece.",
+      pickTitle: "Elige una marca",
+      pick: "Toca cualquier marca del mapa para ver qué es, cuánto aguanta y cuándo aparece.",
       facts: {
         units: "Criaturas",
         health: "Vida",
@@ -3168,11 +3168,11 @@ const ES: typeof EN = {
       title: "Draft de Deadlock:",
       titleBreak: " ¿quién gana?",
       lead:
-        "Elegí los seis héroes de cada lado y mirá a qué equipo favorece el draft, y por qué: qué tan " +
+        "Elige los seis héroes de cada lado y mira a qué equipo favorece el draft, y por qué: qué tan " +
         "fuerte es cada héroe en tu rango, quién le gana a quién y qué héroes se llevan bien.",
       amber: "Hidden King",
       sapphire: "Archmother",
-      pick: "Elegí un héroe",
+      pick: "Elige un héroe",
       pickFor: (team: string) => `Sumando a ${team}`,
       empty: "Vacío",
       remove: (name: string) => `Sacar a ${name}`,
@@ -3181,7 +3181,7 @@ const ES: typeof EN = {
       share: "Copiar enlace",
       copied: "Enlace copiado",
       chance: "Chance de ganar",
-      even: "Elegí héroes para ver las chances",
+      even: "Elige héroes para ver las chances",
       why: "Lo que inclina",
       none: "Todavía nada inclina la balanza",
       hero: (name: string, wr: string) => `${name} gana ${wr} en este rango`,
@@ -3197,10 +3197,10 @@ const ES: typeof EN = {
       title: "Remontadas en Deadlock:",
       titleBreak: " cuánto vale ir adelante",
       lead:
-        "Si perdés la línea, ¿perdiste? Cuántas veces gana un equipo según cuántas almas de ventaja " +
+        "Si pierdes la línea, ¿perdiste? Cuántas veces gana un equipo según cuántas almas de ventaja " +
         "o de desventaja llevaba en cada minuto de una clasificatoria.",
       headline: (minute: number, from: string, to: string, pct: string) =>
-        `Al minuto ${minute}, de ${from} a ${to} abajo: ganás ${pct}`,
+        `Al minuto ${minute}, de ${from} a ${to} abajo: ganas ${pct}`,
       headlineDeep: (minute: number, over: string) => `gana el que va más de ${over} abajo al minuto ${minute}`,
       headlineEarly: (minute: number, from: string, to: string) =>
         `todavía gana al minuto ${minute} yendo de ${from} a ${to} abajo: el principio perdona`,
@@ -3218,7 +3218,7 @@ const ES: typeof EN = {
         `Minuto ${minute}, ${range}: ganó el ${pct} (${n} partidas)`,
       sample: (n: string, from: string, to: string) => `${n} partidas clasificatorias · del ${from} al ${to}`,
       read:
-        "Cómo se lee: buscá el minuto a la izquierda y cuánto iba arriba o abajo tu equipo; el número " +
+        "Cómo se lee: busca el minuto a la izquierda y cuánto iba arriba o abajo tu equipo; el número " +
         "es cuántas veces ganaron los equipos que estaban así.",
       compare: {
         title: "Antes y después del recorte a las remontadas",
@@ -3252,9 +3252,9 @@ const ES: typeof EN = {
         calibration: "Calibrando, victoria / derrota",
       },
       mine: {
-        title: "¿Dónde estás vos?",
+        title: "¿Dónde estás tú?",
         pick: "Tu rango",
-        none: "Elegí tu rango para ver cuánta gente tenés abajo y cuántas victorias te faltan para subir.",
+        none: "Elige tu rango para ver cuánta gente tienes abajo y cuántas victorias te faltan para subir.",
         above: (n: string) => `de los ${n} jugadores clasificados medidos hoy están por debajo tuyo`,
         sub: (tier: string, sub: number) => `${tier} ${sub}`,
       },
@@ -3306,9 +3306,9 @@ const ES: typeof EN = {
       kicker: "Armador de builds",
       title: "Armador de builds de Deadlock",
       lead:
-        "Elegí un héroe y doce objetos de la tienda del juego. Te decimos cuántas almas son, qué " +
+        "Elige un héroe y doce objetos de la tienda del juego. Te decimos cuántas almas son, qué " +
         "bonificación de inversión te dan y cuánto se parece a las builds que ganan de verdad.",
-      pickHero: "Elegí un héroe",
+      pickHero: "Elige un héroe",
       shop: "Tienda",
       all: "Todos los objetos",
       filters: {
@@ -3330,7 +3330,7 @@ const ES: typeof EN = {
       maxed: "tope de la escalera",
       similar: "Las builds medidas más parecidas",
       similarRow: (games, wr) => `${games} partidas · ${wr} ganadas`,
-      noSimilar: "Agregá objetos para compararla con las builds que se juegan.",
+      noSimilar: "Agrega objetos para compararla con las builds que se juegan.",
       copyLink: "Copiar link",
       copied: "¡Copiado!",
       clear: "Vaciar",
@@ -3382,7 +3382,7 @@ const ES: typeof EN = {
       },
       editor: {
         title: "Editor de la build",
-        lead: "Como el del juego: categorías con nombre y una nota, y los objetos en el orden en que se compran. Arrastrá las tarjetas para reordenarlas o pasarlas de categoría, y la esquina para cambiar el tamaño del recuadro.",
+        lead: "Como el del juego: categorías con nombre y una nota, y los objetos en el orden en que se compran. Arrastra las tarjetas para reordenarlas o pasarlas de categoría, y la esquina para cambiar el tamaño del recuadro.",
         addCategory: "Añadir categoría",
         newCategory: "Nueva categoría",
         seed: "Empezar de la build medida",
@@ -3391,16 +3391,16 @@ const ES: typeof EN = {
         moveUp: "Subir",
         moveDown: "Bajar",
         remove: "Borrar categoría",
-        resize: "Arrastrá para cambiar el ancho y el alto",
-        drag: "Arrastrá para mover la categoría",
+        resize: "Arrastra para cambiar el ancho y el alto",
+        drag: "Arrastra para mover la categoría",
         select: (cat) => `Agregar objetos a ${cat}`,
-        emptyCategory: "Hacé clic en objetos de la tienda o arrastralos acá.",
+        emptyCategory: "Haz clic en objetos de la tienda o arrástralos aquí.",
         removeFrom: (item, cat) => `Quitar ${item} de ${cat}`,
-        empty: "Todavía no hay categorías. Añadí una, o empezá de la build que se juega.",
+        empty: "Todavía no hay categorías. Añade una, o empieza de la build que se juega.",
       },
       abilities: {
         title: "Orden de los puntos de habilidad",
-        hint: "Hacé clic en una habilidad para darle su próximo punto. El rombo la desbloquea; 1, 2 y 5 son los puntos que cuesta cada mejora.",
+        hint: "Haz clic en una habilidad para darle su próximo punto. El rombo la desbloquea; 1, 2 y 5 son los puntos que cuesta cada mejora.",
         add: (name) => `Darle un punto a ${name}`,
         undo: "Deshacer",
         clear: "Borrar",
@@ -3415,8 +3415,8 @@ const ES: typeof EN = {
         added: (item) => `${item} agregado.`,
         upgraded: (item, from) => `${from} se mejoró a ${item}.`,
         duplicate: (item) => `${item} ya está en la build.`,
-        "has-upgrade": (item) => `Ya tenés la mejora de ${item}.`,
-        full: "La build está llena: sacá un objeto primero.",
+        "has-upgrade": (item) => `Ya tienes la mejora de ${item}.`,
+        full: "La build está llena: saca un objeto primero.",
         unknown: "Ese objeto no está en la tienda.",
       },
     },
@@ -3508,7 +3508,7 @@ const ES: typeof EN = {
       lead:
         "Cada objeto medido contra lo que rinde su propio precio, no contra toda la tienda. " +
         "Uno de 6400 gana más que uno de 800 porque sólo se compra en una partida que ya venía " +
-        "larga — así que el número de acá es cuánto le saca cada objeto a los que cuestan lo mismo. " +
+        "larga — así que el número de aquí es cuánto le saca cada objeto a los que cuestan lo mismo. " +
         "Y cada compra se cuenta contra lo que gana su héroe: un objeto que sólo compran héroes " +
         "fuertes no se lleva gratis su porcentaje.",
       costGroup: (cost, n) => `${cost} almas, ${n} objetos`,
@@ -3518,9 +3518,9 @@ const ES: typeof EN = {
       allSlots: "Todos",
       views: { shop: "Tienda", tiers: "Por letra", list: "Lista", patch: "Cambios del parche", timing: "Temprano o tarde", value: "Infravalorados", label: "Vista" },
       value: {
-        lead: "Elegí un héroe: a la izquierda, lo que casi nadie le compra y aun así gana; a la derecha, lo que le compran casi todos y gana menos de lo que rinde su precio.",
+        lead: "Elige un héroe: a la izquierda, lo que casi nadie le compra y aun así gana; a la derecha, lo que le compran casi todos y gana menos de lo que rinde su precio.",
         pickHero: "Héroe",
-        error: "No se pudieron cargar los objetos de este héroe. Probá de nuevo en un minuto.",
+        error: "No se pudieron cargar los objetos de este héroe. Prueba de nuevo en un minuto.",
         sample: (hero: string, n: string, days: number) => `${hero} · ${n} partidas en esta banda de rango, últimos ${days} días`,
         under: "Infravalorados",
         underLead: (p: string) => `Se compran en menos del ${p} de las partidas y ganan más que cualquier otro del mismo precio.`,
@@ -3544,19 +3544,19 @@ const ES: typeof EN = {
         lead:
           "Cuándo rinde cada objeto. Cada uno se compara con los de su precio comprados en el mismo minuto: temprano es antes del minuto 20, tarde es del 25 en adelante. Las cifras se leen temprano → tarde, en puntos de victoria contra su precio.",
         groups: {
-          early: { title: "Fuerte temprano, se apaga tarde", lead: "Mejor que su precio antes del minuto 20, peor después del 25. Compralo a tiempo o salteálo." },
+          early: { title: "Fuerte temprano, se apaga tarde", lead: "Mejor que su precio antes del minuto 20, peor después del 25. Cómpralo a tiempo o salteálo." },
           late: { title: "Mejora con la partida", lead: "Peor que su precio temprano, mejor después del minuto 25. Para partidas largas." },
           always: { title: "Bueno siempre", lead: "Mejor que su precio temprano y tarde." },
-          never: { title: "Flojo siempre", lead: "Peor que su precio en todo momento de la partida. Los objetos de respuesta también caen acá: se compran cuando el rival ya va ganando." },
+          never: { title: "Flojo siempre", lead: "Peor que su precio en todo momento de la partida. Los objetos de respuesta también caen aquí: se compran cuando el rival ya va ganando." },
         },
         tip: (name: string, early: string, late: string) => `${name}: ${early} temprano, ${late} tarde (puntos de victoria contra su precio)`,
         none: "Todavía no hay suficientes compras en esta banda.",
       },
       tiers: {
         count: (n: number) => `${n} ${n === 1 ? "objeto" : "objetos"}`,
-        lead: "Todos los objetos por letra y familia, el mejor primero. Pasá el mouse para ver la ficha; tocalo para ver sus números.",
+        lead: "Todos los objetos por letra y familia, el mejor primero. Pasa el mouse para ver la ficha; tócalo para ver sus números.",
       },
-      shopNote: "Cada tarjeta lleva su tier y su ventaja contra lo que se habría comprado con las mismas almas. Pasá el mouse para ver la ficha; tocala para ver sus números.",
+      shopNote: "Cada tarjeta lleva su tier y su ventaja contra lo que se habría comprado con las mismas almas. Pasa el mouse para ver la ficha; tócala para ver sus números.",
       types: {
         bullet_damage: "Daño de arma",
         tech_damage: "Daño de espíritu",
@@ -3676,7 +3676,7 @@ const ES: typeof EN = {
     why: {
       skillGap: (points) =>
         `Gana ${points} puntos más en Fantasma+ que en Centinela y abajo. Un héroe que sube ` +
-        "allá arriba tiene algo que aprender; uno que baja funciona hasta que el rival sabe.",
+        "allí arriba tiene algo que aprender; uno que baja funciona hasta que el rival sabe.",
       trend: (points) => `Sus victorias se movieron ${points} puntos contra los 15 días anteriores.`,
     },
     thin: "Pocas partidas",

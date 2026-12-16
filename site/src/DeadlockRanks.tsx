@@ -292,7 +292,7 @@ export default function DeadlockRanks() {
         </div>
 
         {/* Un rango que no llega a la muestra mínima no se dibuja: la ausencia
-            dice "no sé", y un punto sobre el 50% diría "acá no pasa nada". */}
+            dice "no sé", y un punto sobre el 50% diría "aquí no pasa nada". */}
         {file.sides.length === 0 ? (
           <p className="box-empty">{t.sides.thin(n(20000))}</p>
         ) : (

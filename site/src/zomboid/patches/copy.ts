@@ -185,7 +185,7 @@ const ES: PzPatchesCopy = {
   sourceKind: { notes: "Notas completas de The Indie Stone", steam: "Anuncio en Steam" },
   sourceOther: (host) => `Fuente (${host})`,
   first: (counts) =>
-    `Es la primera versión que guardamos completa: ${counts}. Desde la próxima, acá aparece qué cambió en cada uno.`,
+    `Es la primera versión que guardamos completa: ${counts}. Desde la próxima, aquí aparece qué cambió en cada uno.`,
   firstChip: "la primera guardada",
   before: (first) => `Este parche es anterior a la ${first}: desde esa versión comparamos una contra otra.`,
   beforeChip: "sin comparar",
@@ -194,7 +194,7 @@ const ES: PzPatchesCopy = {
   hotfixOf: (v) => `Hotfix de la ${v}`,
   up: "sube",
   down: "baja",
-  notFound: "No encontramos esa versión. Buscala en la lista.",
+  notFound: "No encontramos esa versión. Búscala en la lista.",
   back: "Todas las versiones",
   backBottom: "Volver a todas las versiones",
   kicker: "Project Zomboid · Notas del parche",

@@ -130,7 +130,7 @@ describe("la ficha de una receta", () => {
     expect(reqs).toContain("230");
     expect(reqs).toMatch(/Carpintería[\s\S]{0,40}\+5/);
     // Sin NeedToBeLearn: se sabe de entrada.
-    expect(sheet(html, "pzr-learn")).toContain("La sabés desde el principio");
+    expect(sheet(html, "pzr-learn")).toContain("La sabes desde el principio");
     // La vuelta a la lista.
     expect(html).toContain('href="/es/project-zomboid/recetas"');
   });
@@ -160,7 +160,7 @@ describe("la ficha de una receta", () => {
     expect(learn).toContain(`href="${traitHref}"`);
     expect(learn).toContain(`href="${profHref}"`);
     expect(sheet(ficha("en", "make-mildew-cure"), "pzr-learn")).toContain('href="/en/project-zomboid/traits/gardener"');
-    expect(learn).not.toContain("La sabés desde el principio");
+    expect(learn).not.toContain("La sabes desde el principio");
   });
 
   it("un líquido va con su nombre y su recipiente; «cualquier objeto» con líquido es cualquier recipiente", () => {
@@ -207,10 +207,10 @@ describe("la ficha de una receta", () => {
     expect(sheet(ficha("es", "scrap-jewellery"), "pzr-out")).toContain("No da un objeto fijo");
   });
 
-  it("sin resultado pero sobre un objeto que usás (teñir una prenda, abrir una lata): dice que lo modifica", () => {
+  it("sin resultado pero sobre un objeto que usas (teñir una prenda, abrir una lata): dice que lo modifica", () => {
     for (const id of ["dye-clothes", "open-dented-unlabeled-can"]) {
       const es = sheet(ficha("es", id), "pzr-out");
-      expect(es, id).toContain("Modifica el objeto que usás");
+      expect(es, id).toContain("Modifica el objeto que usas");
       expect(es, id).not.toContain("No da un objeto fijo");
     }
     expect(sheet(ficha("en", "dye-clothes"), "pzr-out")).toContain("Changes the item you use");

@@ -96,7 +96,7 @@ describe("genética de Rust: lo que cambia cada gen", () => {
 });
 
 describe("genética de Rust: el buscador", () => {
-  it("si ya tenés el clon, no hay que cruzar", () => {
+  it("si ya tienes el clon, no hay que cruzar", () => {
     expect(findPlans(g("GGGYYY"), [g("XXXXXX"), g("GGGYYY")], W)).toEqual([{ center: "GGGYYY", neighbours: [], p: 1 }]);
   });
 

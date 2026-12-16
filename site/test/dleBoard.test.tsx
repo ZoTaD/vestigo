@@ -76,7 +76,7 @@ describe("el prerender de la pestaña", () => {
 
   it("en español traduce la interfaz", () => {
     const html = wrap(<DeadlockDle route={parseRoute("/es/deadlock/dle")} navigate={() => undefined} />, "es");
-    expect(html).toContain("Adiviná el héroe de hoy");
+    expect(html).toContain("Adivina el héroe de hoy");
     expect(html).toContain("Complejidad");
   });
 });

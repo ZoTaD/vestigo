@@ -79,7 +79,7 @@ const ES: typeof EN = {
   maps: {
     k: "Explorador",
     h1: (g: string) => `Mapas de ${g}`,
-    lede: "Cada mapa multijugador con sus puntos de victoria, recursos e ingresos. Tocá un encabezado para ordenar; abrí uno para ver su plano y cómo le va a cada facción.",
+    lede: "Cada mapa multijugador con sus puntos de victoria, recursos e ingresos. Toca un encabezado para ordenar; abre uno para ver su plano y cómo le va a cada facción.",
     layout: "Modo",
     community: "Mostrar mapas de la comunidad",
     communityTag: "Mapa de la comunidad",
@@ -94,7 +94,7 @@ const ES: typeof EN = {
     facts: "Datos",
     incomeNote: "Ingreso por minuto de los puntos de recursos del mapa si un bando los tiene todos.",
     kinds: { victory: "Punto de victoria", strategic: "Punto estratégico", fuel: "Combustible", munitions: "Munición", starting_position: "Salida" },
-    winrates: "Quién gana acá",
+    winrates: "Quién gana aquí",
     winratesLede: (n, mode) => `${n} partidas de automatch ${mode} de las últimas semanas.`,
     noStats: "No hay partidas suficientes de automatch en este mapa.",
     axis: "Eje",

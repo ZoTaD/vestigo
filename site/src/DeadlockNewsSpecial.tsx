@@ -31,7 +31,7 @@ const COPY = {
   },
   es: {
     candidates: "Los candidatos",
-    candidatesSub: "Seis héroes nuevos · el orden lo elegís vos",
+    candidatesSub: "Seis héroes nuevos · el orden lo eliges tú",
     releases: "Salidas",
     city: "La ciudad, rehecha",
     citySub: "Mapa y neutrales",

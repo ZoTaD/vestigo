@@ -422,16 +422,16 @@ describe("la hoja en la página", () => {
       ),
     );
 
-  it("/es/project-zomboid/servidor trae 'Pegá tu archivo' arriba del generador, con el texto de privacidad", () => {
+  it("/es/project-zomboid/servidor trae 'Pega tu archivo' arriba del generador, con el texto de privacidad", () => {
     const route = parseRoute("/es/project-zomboid/servidor");
     expect(route.pzSection).toBe("server");
     const html = render("/es/project-zomboid/servidor");
-    expect(html).toContain("Pegá tu archivo");
+    expect(html).toContain("Pega tu archivo");
     expect(html).toContain("Tu archivo no sale de tu navegador.");
     expect(html).toMatch(/<input[^>]*type="file"[^>]*accept="\.lua,\.ini,\.txt"/);
     expect(html).toContain("<textarea");
     // Arriba de los presets.
-    expect(html.indexOf("Pegá tu archivo")).toBeLessThan(html.indexOf("Empezá de un preset"));
+    expect(html.indexOf("Pega tu archivo")).toBeLessThan(html.indexOf("Empieza de un preset"));
     expect(html).not.toMatch(/archivos del juego|sacad[oa] de/i);
   });
 

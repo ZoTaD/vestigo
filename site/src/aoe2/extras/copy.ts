@@ -73,7 +73,7 @@ const es: typeof en = {
     change: "Cambio",
     dataH: "Qué cambió en unidades, tecnologías y civs",
     dataSub: (from: string) => `Comparado con la actualización ${from}.`,
-    noData: "Es la primera actualización que comparamos: la próxima va a mostrar acá qué cambió.",
+    noData: "Es la primera actualización que comparamos: la próxima va a mostrar aquí qué cambió.",
     noChanges: "Sin cambios en las cifras de unidades ni de tecnologías.",
     oldNotes: "Actualizaciones anteriores: sus notas oficiales.",
     newUnits: "Unidades nuevas",

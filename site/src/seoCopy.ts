@@ -303,18 +303,18 @@ const ES: typeof EN = {
         title: () => "Builds de Deadlock: las mejores de cada héroe por % de victoria | Vestigo",
         description: () =>
           "Todas las builds de Deadlock que se juegan, de cada héroe, con su % de victoria real y sus partidas del mes. " +
-          "Copiá el ID y pegalo en el juego, o subí la tuya con Steam.",
+          "Copia el ID y pégalo en el juego, o sube la tuya con Steam.",
       },
       builder: {
-        title: () => "Armador de builds de Deadlock — planeá tus objetos | Vestigo",
+        title: () => "Armador de builds de Deadlock — planea tus objetos | Vestigo",
         description: () =>
-          "Armá una build de Deadlock por etapas: objetos, orden de habilidades, almas, bonificación de inversión y stats, " +
-          "y cuánto se parece a las builds que ganan. Compartila con un link.",
+          "Arma una build de Deadlock por etapas: objetos, orden de habilidades, almas, bonificación de inversión y stats, " +
+          "y cuánto se parece a las builds que ganan. Compártela con un link.",
       },
       draft: {
         title: () => "Predictor de draft de Deadlock — Armador de equipo y chance de ganar | Vestigo",
         description: () =>
-          "Elegí los dos equipos de Deadlock y mirá la chance de ganar del draft: la fuerza de cada héroe " +
+          "Elige los dos equipos de Deadlock y mira la chance de ganar del draft: la fuerza de cada héroe " +
           "en tu rango, counters, sinergias y el mejor próximo héroe para cada lado.",
       },
       ranks: {
@@ -327,12 +327,12 @@ const ES: typeof EN = {
         title: () => "Mapa de Deadlock — Campamentos, tiempos y rutas de farmeo | Vestigo",
         description: () =>
           "Mapa interactivo de Deadlock: cada campamento de la jungla, Sacrificio del Pecador, caja y " +
-          "estatua dorada con su vida, sus almas y sus tiempos. Armá una ruta de farmeo y medila con cualquier héroe.",
+          "estatua dorada con su vida, sus almas y sus tiempos. Arma una ruta de farmeo y mídela con cualquier héroe.",
       },
       dle: {
         title: () => "Deadlockdle — el juego diario de Deadlock | Vestigo",
         description: () =>
-          "Adiviná el héroe, el objeto y la habilidad de Deadlock del día por sus stats, con un ranking diario " +
+          "Adivina el héroe, el objeto y la habilidad de Deadlock del día por sus stats, con un ranking diario " +
           "para cada uno. Nuevos todos los días a las 00:00 UTC.",
       },
       roulette: {
@@ -372,7 +372,7 @@ const ES: typeof EN = {
       comebacks: {
         title: () => "Remontadas en Deadlock — cuánto vale una ventaja de almas | Vestigo",
         description: () =>
-          "Si perdés la línea, ¿perdiste? El porcentaje de victorias según la ventaja o desventaja de " +
+          "Si pierdes la línea, ¿perdiste? El porcentaje de victorias según la ventaja o desventaja de " +
           "almas en cada minuto de una clasificatoria de Deadlock, por rango.",
       },
       ladder: {
@@ -458,21 +458,21 @@ const ES: typeof EN = {
           description: "El jugador de mejor rango con cada héroe de Deadlock, con sus partidas y victorias con él en los últimos 30 días.",
         },
         check: {
-          title: "¿Estoy en el ranking de Deadlock? Revisá tu puesto | Vestigo",
-          description: "Buscá tu nombre de Steam y mirá dónde estás en el ranking mundial y por héroe de Deadlock, y cuántas clasificatorias te faltan.",
+          title: "¿Estoy en el ranking de Deadlock? Revisa tu puesto | Vestigo",
+          description: "Busca tu nombre de Steam y mira dónde estás en el ranking mundial y por héroe de Deadlock, y cuántas clasificatorias te faltan.",
         },
       } as Record<string, { title: string; description: string }>,
       buildsHero: (hero: string) => ({
         title: `Códigos de builds de ${hero} – las mejores de la comunidad en Deadlock | Vestigo`,
         description:
           `Las builds de ${hero} más jugadas de Deadlock este mes, con su % de victoria real, partidas y objetos. ` +
-          "Copiá el ID y pegalo en el juego.",
+          "Copia el ID y pégalo en el juego.",
       }),
       buildsOne: (build: string, hero: string) => ({
         title: `${build} – build de ${hero} para Deadlock: objetos y % de victoria | Vestigo`,
         description:
           `${build}, una build de ${hero} para Deadlock: qué comprar y cuándo, el orden de habilidades, su % de victoria ` +
-          "y sus partidas del mes. Copiá el ID y pegalo en el juego.",
+          "y sus partidas del mes. Copia el ID y pégalo en el juego.",
       }),
     },
     privacy: {

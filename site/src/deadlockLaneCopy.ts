@@ -55,7 +55,7 @@ const es: typeof en = {
   indexTitle: "Cruces de línea",
   indexAccent: "héroe contra héroe",
   indexLead:
-    "Cómo le va a cada héroe de Deadlock contra cada rival de línea: la ventaja de almas al minuto 15, las kills y muertes de la línea y quién gana la partida. Elegí un héroe.",
+    "Cómo le va a cada héroe de Deadlock contra cada rival de línea: la ventaja de almas al minuto 15, las kills y muertes de la línea y quién gana la partida. Elige un héroe.",
   heroTitle: (x: string) => `Cruces de línea de ${x}`,
   heroLead: (x: string) =>
     `Todos los rivales de línea que enfrentó ${x} en rankeadas, del más difícil al más fácil. La columna de almas es la línea de ${x} (el dúo) contra la línea rival al minuto 15.`,
@@ -65,8 +65,8 @@ const es: typeof en = {
     `Qué pasa cuando ${x} y ${y} arrancan en la misma línea, cada uno de un lado. Los números de la línea son de los dos dúos al minuto 15 (cada héroe con su compañero); el % de victoria es de la partida entera.`,
   window: (from: string, to: string) => `Rankeadas, del ${from} al ${to}`,
   pickHero: "Héroe",
-  pickHint: "Elegí un héroe para ver todos sus rivales de línea, del más difícil al más fácil.",
-  pickRival: (x: string) => `Elegí un rival para ver cómo le va a ${x} contra él.`,
+  pickHint: "Elige un héroe para ver todos sus rivales de línea, del más difícil al más fácil.",
+  pickRival: (x: string) => `Elige un rival para ver cómo le va a ${x} contra él.`,
   allHeroes: "Todos los héroes",
   verdict: {
     wins: (x: string, y: string) => `${x} gana la línea contra ${y}`,
@@ -95,7 +95,7 @@ const es: typeof en = {
   colSouls: "Almas al min 15",
   colGames: "Partidas",
   hardest: "Del más difícil al más fácil",
-  noData: "No hay partidas suficientes de este cruce en este rango. Probá con todos los rangos.",
+  noData: "No hay partidas suficientes de este cruce en este rango. Prueba con todos los rangos.",
   seeHero: (h: string) => `Guía y counters de ${h}`,
   flip: (y: string, x: string) => `Verlo del lado de ${y}`,
   souls: (n: string) => `${n} almas`,

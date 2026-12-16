@@ -1,0 +1,147 @@
+/*
+ * "¿Y vos?" (2026-12-16): la caja que lleva al perfil. Tinte, nunca filos de
+ * color (regla de las tarjetas); el naranja va en el rótulo y en las cifras.
+ */
+.dl-you {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin: 1.25rem 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  background: rgba(221, 102, 56, 0.1);
+  /* El perfil la pone dentro de `.tool`, que centra y pone en cursiva: acá no. */
+  text-align: left;
+  font-style: normal;
+}
+.dl-you * { font-style: normal; }
+.dl-you.is-known { align-items: end; }
+.dl-you-text { min-width: 0; }
+.dl-you-kicker {
+  display: block;
+  color: var(--accent);
+  font: 700 0.75rem/1 var(--font-data-narrow, inherit);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dl-you-title {
+  margin: 0.35rem 0 0.4rem;
+  font: 700 1.35rem/1.1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.dl-you-lead, .dl-you-who { margin: 0; color: var(--text-dim); max-width: 46rem; }
+.dl-you-who { font-size: 0.9rem; }
+.dl-you-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0.35rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.dl-you-nums b { font-size: 1.15rem; }
+.dl-you-progress { margin-top: 0.6rem; }
+.dl-you-progress p { margin: 0.35rem 0 0; color: var(--text-dim); font-size: 0.88rem; }
+.dl-you-track {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.dl-you-progress .dl-you-track { max-width: 22rem; }
+.dl-you-track > span { display: block; height: 100%; background: var(--accent); }
+
+.dl-you-top {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  max-width: 34rem;
+}
+.dl-you-top li {
+  display: grid;
+  grid-template-columns: 28px minmax(6rem, 9rem) minmax(4rem, 1fr) 3rem 5.5rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+.dl-you-top img { border-radius: 50%; }
+.dl-you-top-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-you-top-n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.dl-you-tag { color: var(--text-dim); font-size: 0.8rem; white-space: nowrap; }
+.dl-you-tag.is-done { color: var(--accent); font-weight: 700; }
+
+.dl-you-search { display: flex; gap: 0.5rem; min-width: min(100%, 22rem); }
+.dl-you-search input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.18));
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font: inherit;
+}
+.dl-you-search button, .dl-you-open {
+  height: 40px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #160d08;
+  font: 700 0.85rem/40px var(--font-data-narrow, inherit);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dl-you-search button:hover, .dl-you-open:hover { filter: brightness(1.1); }
+.dl-you-foot { display: grid; justify-items: end; gap: 0.5rem; }
+.dl-you-other { color: var(--text-dim); font-size: 0.8rem; }
+
+@media (max-width: 640px) {
+  .dl-you { grid-template-columns: 1fr; }
+  .dl-you-foot { justify-items: start; }
+  .dl-you-top li { grid-template-columns: 28px minmax(5rem, 1fr) 2.6rem 5rem; }
+  .dl-you-top li .dl-you-track { display: none; }
+}
+
+/* "Desde tu última visita" (2026-12-16): la misma caja, arriba del perfil. */
+.dl-lastvisit { margin-top: 0; align-items: center; }
+.dl-lastvisit-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin: 0.35rem 0 0.2rem; }
+.dl-lastvisit-nums b { font: 700 1.6rem/1.1 var(--font-display); text-transform: uppercase; }
+.dl-lastvisit-nums span { color: var(--accent); font-weight: 700; font-size: 1.05rem; }
+.dl-lastvisit-best {
+  display: grid;
+  grid-template-columns: 40px auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dl-lastvisit-best:hover { background: rgba(0, 0, 0, 0.4); }
+.dl-lastvisit-best img { border-radius: 6px; }
+.dl-lastvisit-best > span:nth-child(2) { display: grid; }
+.dl-lastvisit-best-label { color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.dl-lastvisit-open { color: var(--accent); font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+
+/* Por qué la nota, debajo de la letra en la lista de partidas (2026-12-16). */
+.dl-rep-match-grade:has(.dl-grade-why) { flex-direction: column; align-items: center; gap: 0.15rem; }
+.dl-grade-why {
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+.dl-grade-why[data-tone="bad"] { color: #d4796a; }
+.dl-grade-why[data-tone="good"] { color: #8fbf7a; }

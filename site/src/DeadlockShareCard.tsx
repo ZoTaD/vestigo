@@ -1,3 +1,4 @@
+import { trackEvent } from "./analytics";
 import { useState } from "react";
 import { useLang } from "./i18n";
 import { useCopy } from "./deadlockCopy";
@@ -163,6 +164,7 @@ export default function DeadlockShareCard({ data }: { data: ShareData }) {
   const [copiado, setCopiado] = useState(false);
 
   async function armar() {
+    trackEvent("share", { what: "profile_card" });
     setHaciendo(true);
     let blob = await draw(data, c.labels, lang);
     // Si el avatar ensució el lienzo, se rehace sin él.
@@ -172,6 +174,7 @@ export default function DeadlockShareCard({ data }: { data: ShareData }) {
   }
 
   async function copiar() {
+    trackEvent("share", { what: "profile_link" });
     try {
       await navigator.clipboard.writeText(`https://vestigo.gg/${lang}/deadlock/player/${data.accountId}`);
       setCopiado(true);

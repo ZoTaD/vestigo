@@ -192,7 +192,7 @@ const ES: ZoneNames = {
     story: (what) => `Historia: ${what}`,
     loot: { rich: "Botín rico", poor: "Botín pobre" },
     floor: (label, floor) => `${label} · piso ${floor}`,
-    noVehicles: "acá no aparecen autos",
+    noVehicles: "aquí no aparecen autos",
   },
   vehicleTypes: {
     "": "cualquier auto",

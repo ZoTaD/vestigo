@@ -72,7 +72,7 @@ describe("sin partida (lo que sale en el prerender)", () => {
     expect(html).toContain("isn&#x27;t uploaded anywhere");
     expect(html).not.toContain("sd-loading");
     const es = inLang("es", createElement(StardewSave, { route: route("es"), navigate: nav }));
-    expect(es).toContain("Soltá acá el archivo de tu partida");
+    expect(es).toContain("Suelta aquí el archivo de tu partida");
     expect(es).toContain("no se sube a ningún lado");
   });
 
@@ -177,7 +177,7 @@ describe("la partida leída", () => {
     expect(html).toContain("× 1 · Gold");
   });
 
-  it("el tinte de \"ya lo tenés\" no sale si el paquete pide calidad (la granja no la guarda)", () => {
+  it("el tinte de \"ya lo tienes\" no sale si el paquete pide calidad (la granja no la guarda)", () => {
     const s = leer();
     s.bundles.defs = [{ room: "Pantry", index: 0, name: "Spring Crops", items: [["24", 5, 2], ["188", 1, 0]], need: 2 }];
     s.bundles.done = {};

@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trackEvent } from "../analytics";
+
+/** Un final por partida y por visita: volver a la pestaña no lo cuenta otra vez. */
+const contados = new Set<string>();
 import { useCopy } from "../deadlockCopy";
 import { useLang } from "../i18n";
 import type { Revealed, Row } from "./api";
@@ -26,7 +30,14 @@ export default function DleResult({
   const c = useCopy().deadlock.dle;
   const { lang } = useLang();
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const k = `${mode}:${number}`;
+    if (contados.has(k)) return;
+    contados.add(k);
+    trackEvent("dle_finish", { mode, solved, guesses: rows.length });
+  }, [mode, number, solved, rows.length]);
   const share = async () => {
+    trackEvent("share", { what: "dle", mode });
     try {
       await navigator.clipboard.writeText(shareText({ number: number ?? 0, mode, rows, max, solved }));
       setCopied(true);

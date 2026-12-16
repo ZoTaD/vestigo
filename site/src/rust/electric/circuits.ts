@@ -130,7 +130,7 @@ export const CIRCUITS: ReadyCircuit[] = [
     name: { en: "fuel generator smart switch", es: "generador con interruptor inteligente" },
     about: {
       en: "A smart switch starts the fuel generator through Force Start and, through a blocker that inverts it, stops it with Force Stop: turn it on from the app and the generator only burns fuel when you need it.",
-      es: "Un interruptor inteligente prende el generador por Force Start y, con un bloqueador que lo invierte, lo apaga por Force Stop: lo prendés desde la app y el generador sólo quema combustible cuando hace falta.",
+      es: "Un interruptor inteligente prende el generador por Force Start y, con un bloqueador que lo invierte, lo apaga por Force Stop: lo enciendes desde la app y el generador sólo quema combustible cuando hace falta.",
     },
     circuit: {
       parts: [
@@ -202,7 +202,7 @@ export const CIRCUITS: ReadyCircuit[] = [
     name: { en: "counter", es: "contador" },
     about: {
       en: "Each button press adds one to the counter; at 3 it lets power through and the light turns on. Press the second button to reset it.",
-      es: "Cada vez que apretás el botón el contador suma uno; al llegar a 3 deja pasar la energía y se prende la luz. El segundo botón lo vuelve a cero.",
+      es: "Cada vez que presionas el botón el contador suma uno; al llegar a 3 deja pasar la energía y se prende la luz. El segundo botón lo vuelve a cero.",
     },
     circuit: {
       parts: [
@@ -261,7 +261,7 @@ export const CIRCUITS: ReadyCircuit[] = [
     name: { en: "RF door", es: "puerta por RF" },
     about: {
       en: "A switch powers an RF broadcaster; a receiver on the same frequency lets power through to a door controller. Turn it off and the door closes within a second.",
-      es: "Un interruptor alimenta un emisor de RF; un receptor en la misma frecuencia deja pasar la energía a un controlador de puerta. Apagalo y la puerta se cierra en menos de un segundo.",
+      es: "Un interruptor alimenta un emisor de RF; un receptor en la misma frecuencia deja pasar la energía a un controlador de puerta. Apágalo y la puerta se cierra en menos de un segundo.",
     },
     circuit: {
       parts: [

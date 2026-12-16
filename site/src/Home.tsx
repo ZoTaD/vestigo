@@ -5,6 +5,7 @@ import { buildItems as buildDlItems } from "./deadlockItemsData";
 import { heroes as heroSlugs, items as dlItemSlugs } from "./deadlockSlugs";
 import { useCopy, useLang, useLocale } from "./i18n";
 import RouteLink from "./RouteLink";
+import HomeWelcome from "./HomeWelcome";
 import type { Route } from "./route";
 import type { Game } from "./Nav";
 import { AOE2_OCULTO, GAME_LOGOS, logoFile } from "./gameGroups";
@@ -76,6 +77,8 @@ export default function Home({
         <h1 className="home-title">{p.title}</h1>
         <p className="home-lead">{p.lead}</p>
       </section>
+
+      <HomeWelcome route={route} navigate={navigate} />
 
       <section className="home-grid" aria-label={copy.games.menu}>
         <Tile

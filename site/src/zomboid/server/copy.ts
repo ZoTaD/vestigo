@@ -393,13 +393,13 @@ const EN: PzServerCopy = {
 const ES: PzServerCopy = {
   title: "Generador de servidor de Project Zomboid",
   intro: (sandbox, ini, v) => [
-    `Armá acá tu servidor dedicado de Project Zomboid: las ${sandbox} opciones de sandbox y las ${ini} del servertest.ini de la Build ${v}, agrupadas como en la pantalla de configuración del juego y con la ayuda de cada opción.`,
-    "Empezá de uno de los presets del juego, cambiá lo que quieras y descargá los dos archivos: van en la carpeta Zomboid/Server de la compu que corre el servidor, y con el mismo nombre reemplazan a los de ese servidor (servertest es el nombre por defecto del juego). El link guarda tu configuración para compartirla; las contraseñas, los tokens, tu IP y los IDs del servidor nunca van en él.",
-    "Si ya tenés un servidor, antes de reemplazar su .ini copiá su ResetID y su ServerPlayerID en la hoja del .ini de acá abajo: si faltan, el servidor sortea otros y los jugadores van a tener que crear otro personaje.",
+    `Arma aquí tu servidor dedicado de Project Zomboid: las ${sandbox} opciones de sandbox y las ${ini} del servertest.ini de la Build ${v}, agrupadas como en la pantalla de configuración del juego y con la ayuda de cada opción.`,
+    "Empieza de uno de los presets del juego, cambia lo que quieras y descarga los dos archivos: van en la carpeta Zomboid/Server de la computadora que corre el servidor, y con el mismo nombre reemplazan a los de ese servidor (servertest es el nombre por defecto del juego). El link guarda tu configuración para compartirla; las contraseñas, los tokens, tu IP y los IDs del servidor nunca van en él.",
+    "Si ya tienes un servidor, antes de reemplazar su .ini copia su ResetID y su ServerPlayerID en la hoja del .ini de aquí abajo: si faltan, el servidor sortea otros y los jugadores van a tener que crear otro personaje.",
   ],
-  hand: "elegí un preset y cambiá lo que quieras",
-  notFound: "No encontramos esa página. Acá tenés el generador de servidor.",
-  presetsTitle: "Empezá de un preset",
+  hand: "elige un preset y cambia lo que quieras",
+  notFound: "No encontramos esa página. Aquí tienes el generador de servidor.",
+  presetsTitle: "Empieza de un preset",
   presetsNote: "los cinco del juego",
   confirmPreset: (name, n) =>
     `¿Empezar de ${name}? Se pierde${n === 1 ? "" : "n"} ${n} cambio${n === 1 ? "" : "s"} de sandbox (el .ini queda como está).`,
@@ -416,7 +416,7 @@ const ES: PzServerCopy = {
   linkWhat: "a esta configuración",
   linkNote: "sin contraseñas ni tokens",
   showing: (shown, total) => `Mostrando ${shown} de ${total} opciones`,
-  empty: "Ninguna opción con ese nombre. Probá con la clave (ZombieLore.Speed) o en inglés.",
+  empty: "Ninguna opción con ese nombre. Prueba con la clave (ZombieLore.Speed) o en inglés.",
   emptyChanged: "Todavía no cambiaste nada: todo está como en el preset.",
   changedCount: (n) => `${n} cambiada${n === 1 ? "" : "s"}`,
   changed: "cambiada",
@@ -432,7 +432,7 @@ const ES: PzServerCopy = {
     range: (min, max) => `Tiene que ir de ${min} a ${max}: el archivo se queda con el anterior.`,
     enum: "Ese valor no está en la lista: el archivo se queda con el anterior.",
     equals: "No puede llevar un \"=\": el servidor corta el texto en el primero. El archivo se queda con el anterior.",
-    equalsLoaded: (reads) => `Lleva un "=": el servidor corta el texto ahí y lee "${reads}". Sacalo.`,
+    equalsLoaded: (reads) => `Lleva un "=": el servidor corta el texto ahí y lee "${reads}". Sácalo.`,
   },
   iniTitle: (file) => file,
   iniIntro:
@@ -443,20 +443,20 @@ const ES: PzServerCopy = {
       water: "En un servidor, éste es el que manda: los días hasta que se corta el agua.",
       power: "En un servidor, éste es el que manda: los días hasta que se corta la luz.",
     },
-    spawnBefore: "Elegí el punto en el ",
+    spawnBefore: "Elige el punto en el ",
     spawnLink: "Mapa",
     spawnAfter: ".",
     secret: "Nunca va en el link.",
-    random: "El servidor la sortea la primera vez: sólo se escribe si la cambiás.",
+    random: "El servidor la sortea la primera vez: sólo se escribe si la cambias.",
     serverIds:
-      "El servidor la sortea la primera vez: sólo se escribe si la cambiás. Si ya tenés un servidor, copiá acá antes la de tu .ini: si falta, el servidor sortea otra y los jugadores van a tener que crear otro personaje. Nunca va en el link.",
-    noLink: "No es secreta, pero nunca va en el link: es de tu servidor o de tu compu.",
+      "El servidor la sortea la primera vez: sólo se escribe si la cambias. Si ya tienes un servidor, copia aquí antes la de tu .ini: si falta, el servidor sortea otra y los jugadores van a tener que crear otro personaje. Nunca va en el link.",
+    noLink: "No es secreta, pero nunca va en el link: es de tu servidor o de tu computadora.",
   },
   paste: {
-    title: "Pegá tu archivo",
-    hand: "¿ya tenés un servidor?",
+    title: "Pega tu archivo",
+    hand: "¿ya tienes un servidor?",
     intro:
-      "Pegá tu <nombre>_SandboxVars.lua o tu <nombre>.ini (de la carpeta Zomboid/Server), o elegí el archivo. Vas a ver a qué preset se parece, qué cambia y qué ignoraría el juego; después lo cargás en el generador y seguís editando.",
+      "Pega tu <nombre>_SandboxVars.lua o tu <nombre>.ini (de la carpeta Zomboid/Server), o elige el archivo. Vas a ver a qué preset se parece, qué cambia y qué ignoraría el juego; después lo cargas en el generador y sigues editando.",
     privacy: "Tu archivo no sale de tu navegador.",
     label: "Tu SandboxVars.lua o tu .ini",
     placeholder: "SandboxVars = {\n    VERSION = 6,\n    Zombies = 4,\n    …",
@@ -466,7 +466,7 @@ const ES: PzServerCopy = {
     tooBig: "Ese archivo pasa de 512 KB: no es el SandboxVars.lua ni el .ini de un servidor.",
     readError: "No pudimos leer ese archivo.",
     noTable:
-      "Acá no hay una tabla de opciones para leer. El archivo que va es el que escribe el servidor, Zomboid/Server/<nombre>_SandboxVars.lua, que arranca con \"SandboxVars = {\".",
+      "Aquí no hay una tabla de opciones para leer. El archivo que va es el que escribe el servidor, Zomboid/Server/<nombre>_SandboxVars.lua, que arranca con \"SandboxVars = {\".",
     like: (preset, n) => `Se parece a ${preset}: ${n === 0 ? "sin diferencias" : `${n} diferencia${n === 1 ? "" : "s"}`}`,
     iniLike: (n) => (n === 0 ? "Todo como por defecto" : `${n} opci${n === 1 ? "ón distinta" : "ones distintas"} de las por defecto`),
     diffTitle: "Qué cambia",
@@ -489,7 +489,7 @@ const ES: PzServerCopy = {
             ? "Un renglón sin \"=\": el servidor lo saltea."
             : fatal
               ? "Así como está, el juego no carga este archivo: no es Lua válido (un texto sin cerrar, una coma o una llave que falta). Leímos lo que se pudo, y el que descargues sale arreglado."
-              : "Eso no es un valor sino una llamada o una cuenta: acá no se ejecuta, así que se saltea y el archivo que descargues no la lleva.";
+              : "Eso no es un valor sino una llamada o una cuenta: aquí no se ejecuta, así que se saltea y el archivo que descargues no la lleva.";
         case "type":
           return key === "VERSION" || key === "Version"
             ? "VERSION no es un número."
@@ -501,7 +501,7 @@ const ES: PzServerCopy = {
         case "enum":
           return `${key} = ${got}: no está en la lista; el juego lo ignora y usa ${used}.`;
         case "equals":
-          return `${key}: el texto lleva un "=" y el servidor lo corta ahí: lee "${used}". Sacalo.`;
+          return `${key}: el texto lleva un "=" y el servidor lo corta ahí: lee "${used}". Sácalo.`;
         case "after":
           return "Lo que sigue a la tabla se ignora.";
         case "version":
@@ -513,8 +513,8 @@ const ES: PzServerCopy = {
       }
     },
     load: "Cargar en el generador",
-    confirmLoad: (n) => `¿Cargar tu archivo? Se pierde${n === 1 ? "" : "n"} ${n} cambio${n === 1 ? "" : "s"} hecho${n === 1 ? "" : "s"} acá.`,
-    loaded: "Cargado: podés seguir editando abajo y descargar tus archivos.",
+    confirmLoad: (n) => `¿Cargar tu archivo? Se pierde${n === 1 ? "" : "n"} ${n} cambio${n === 1 ? "" : "s"} hecho${n === 1 ? "" : "s"} aquí.`,
+    loaded: "Cargado: puedes seguir editando abajo y descargar tus archivos.",
   },
   presets: {
     crumbServer: "Servidor",
@@ -540,15 +540,15 @@ const ES: PzServerCopy = {
     hand: "la fecha y la hora exactas",
     intro: (v) => [
       `Cuándo se cortan el agua y la luz en tu partida de Project Zomboid Build ${v}: la fecha y la hora del juego, cuántos días después de empezar y cuánto es eso en tiempo real.`,
-      "Poné la fecha y la hora de inicio, los meses desde el apocalipsis y los valores de corte de tu servidor, o empezá de un preset. Si venís del generador, ya están tus valores.",
+      "Pon la fecha y la hora de inicio, los meses desde el apocalipsis y los valores de corte de tu servidor, o empieza de un preset. Si vienes del generador, ya están tus valores.",
     ],
-    modeLabel: "¿Dónde jugás?",
+    modeLabel: "¿Dónde juegas?",
     modeServer: "Servidor",
     modeSolo: "Partida de un jugador",
     modeServerNote: "Un servidor dedicado usa los días de WaterShutModifier y ElecShutModifier tal cual.",
     modeSoloNote: "Al crear la partida, el juego sortea el día dentro del rango que elegiste.",
     inputsTitle: "Tu partida",
-    presetsLabel: "Empezá de un preset",
+    presetsLabel: "Empieza de un preset",
     startDate: "Fecha de inicio",
     starts: (when) => `Arranca el ${when}`,
     modifierHint: "días · −1: cortada desde el principio · 2147483647: nunca",

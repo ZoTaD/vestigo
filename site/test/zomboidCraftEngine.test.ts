@@ -31,7 +31,7 @@ describe("tablas", () => {
   it("cambiando la receta a aserrar rama grande: 10 tandas de 1", () => {
     expect(raw(st({ q: [{ id: "plank", qty: 10 }], r: { plank: "saw-large-branch" } }))).toEqual({ "large-branch": 10 });
   });
-  it("con 4 tablas y 1 tronco en la mochila: faltan 6 → 2 tandas → 2 troncos, tenés 1 → juntás 1", () => {
+  it("con 4 tablas y 1 tronco en la mochila: faltan 6 → 2 tandas → 2 troncos, tienes 1 → juntas 1", () => {
     expect(raw(st({ q: [{ id: "plank", qty: 10 }], have: { plank: 4, log: 1 } }))).toEqual({ log: 1 });
   });
 });
@@ -67,7 +67,7 @@ describe("estante grande de secado (construcción)", () => {
     expect(t.stations).toContain("PrimitiveForge");
     expect(t.skills).toContainEqual(["blacksmithing", 1]);
   });
-  it("si te lo encontrás, el cordel no se fabrica", () => {
+  it("si te lo encuentras, el cordel no se fabrica", () => {
     const d2 = { ...D, items: { ...D.items, twine: { ...D.items.twine, f: 1 as const } } };
     const t = totals(d2, s, context(d2, s));
     expect(t.raw).toContainEqual({ id: "twine", units: 8, why: "found" });
@@ -97,7 +97,7 @@ describe("ciclos", () => {
   it("cuerda por desatar un cinturón: el cinturón se consigue (atarlo es deshacer)", () => {
     expect(tot(st({ q: [{ id: "rope", qty: 1 }], r: { rope: "untie-rope-belt" } })).raw).toEqual([{ id: "rope-belt", units: 1, why: "undo" }]);
   });
-  it("…y si lo querés fabricar, el árbol corta la vuelta a la cuerda", () => {
+  it("…y si lo quieres fabricar, el árbol corta la vuelta a la cuerda", () => {
     const s = st({ q: [{ id: "rope", qty: 1 }], r: { rope: "untie-rope-belt" }, make: ["rope-belt"] });
     const tr = tree(D, s, context(D, s), "rope", 1);
     const belt = tr.lines[0].child!;

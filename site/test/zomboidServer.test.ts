@@ -87,7 +87,7 @@ describe("el generador en el servidor", () => {
   it("las notas propias: los rangos de corte, el punto de aparición en el Mapa y lo que no viaja en el link", () => {
     expect(es).toContain("En un servidor, este rango no se usa: el día lo pone WaterShutModifier.");
     expect(es).toContain("En un servidor, este rango no se usa: el día lo pone ElecShutModifier.");
-    expect(es).toMatch(/Elegí el punto en el <a [^>]*href="\/es\/project-zomboid\/mapa"[^>]*>Mapa<\/a>/);
+    expect(es).toMatch(/Elige el punto en el <a [^>]*href="\/es\/project-zomboid\/mapa"[^>]*>Mapa<\/a>/);
     // Las 4 secretas, más ResetID y ServerPlayerID, que tampoco viajan.
     expect(es.match(/Nunca va en el link\./g)).toHaveLength(6);
     // La IP anunciada y las dos rutas de las listas de palabras: no son secretas, pero no viajan.
@@ -95,7 +95,7 @@ describe("el generador en el servidor", () => {
     expect(es.match(/El servidor la sortea la primera vez/g)).toHaveLength(3);
     // En un servidor que ya existe, faltar ResetID y ServerPlayerID reinicia los personajes: lo avisan la intro y sus
     // dos filas.
-    expect(es.match(/Si ya tenés un servidor/g)).toHaveLength(3);
+    expect(es.match(/Si ya tienes un servidor/g)).toHaveLength(3);
     expect(es).toContain("los jugadores van a tener que crear otro personaje");
   });
 

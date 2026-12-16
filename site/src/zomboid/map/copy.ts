@@ -227,12 +227,12 @@ const ES: MapCopy = {
   kicker: (version) => `Knox County · Build ${version}`,
   h1: "Mapa de Project Zomboid",
   lede: (buildings, streets, stashes) =>
-    `Knox County entero, del río Ohio a Irvington: ${buildings} edificios, ${streets} calles con nombre y ${stashes} escondites. Miralo desde arriba o como el mapa de papel, y compartí cualquier lugar con un link.`,
+    `Knox County entero, del río Ohio a Irvington: ${buildings} edificios, ${streets} calles con nombre y ${stashes} escondites. Míralo desde arriba o como el mapa de papel, y comparte cualquier lugar con un link.`,
   about:
-    "El mapa de papel usa los colores de los mapas que encontrás en una partida: viviendas, comercios, restaurantes, hoteles, salud, servicios comunitarios e industria, nítidos a cualquier zoom.",
-  hand: "arrastrá, acercá, compartí",
+    "El mapa de papel usa los colores de los mapas que encuentras en una partida: viviendas, comercios, restaurantes, hoteles, salud, servicios comunitarios e industria, nítidos a cualquier zoom.",
+  hand: "arrastra, acerca, comparte",
   overviewAlt: "Mapa de Project Zomboid: Knox County entero visto desde arriba",
-  mapLabel: "Mapa interactivo de Knox County. Arrastrá para moverte, usá la rueda o los botones + y − para acercar o alejar, y las flechas para desplazarte. Con Enter se abre el edificio del centro.",
+  mapLabel: "Mapa interactivo de Knox County. Arrastra para moverte, usa la rueda o los botones + y − para acercar o alejar, y las flechas para desplazarte. Con Enter se abre el edificio del centro.",
   loading: "Desplegando el mapa…",
   failed: "No se pudo abrir el mapa.",
   retry: "Reintentar",
@@ -259,7 +259,7 @@ const ES: MapCopy = {
     center: "centro",
     copy: "Copiar link de este lugar",
     copied: "Link copiado",
-    hint: "El link abre el mapa justo acá, con este zoom y esta base.",
+    hint: "El link abre el mapa justo aquí, con este zoom y esta base.",
   },
   panel: {
     open: "Opciones del mapa",
@@ -268,7 +268,7 @@ const ES: MapCopy = {
   coords: (x, y) => `x ${x} · y ${y}`,
   layers: {
     title: "Capas",
-    hint: "Pasá el mouse o tocá una zona para ver qué es. Las chicas aparecen cuando acercás.",
+    hint: "Pasa el mouse o toca una zona para ver qué es. Las chicas aparecen cuando acercas.",
     names: {
       vehiculos: "Vehículos",
       recoleccion: "Recolección",
@@ -284,7 +284,7 @@ const ES: MapCopy = {
     },
     about: {
       vehiculos: "Dónde aparecen autos, y de qué tipo.",
-      recoleccion: "Qué tipo de terreno es cada lugar cuando salís a recolectar (la habilidad Rebuscar).",
+      recoleccion: "Qué tipo de terreno es cada lugar cuando sales a recolectar (la habilidad Rebuscar).",
       animales: "Corrales y gallineros, con sus animales.",
       sotanos: "Cada partida elige algunos al azar: el sótano puede estar o no.",
       zombis: "De qué van vestidos los zombis de esa zona.",
@@ -293,8 +293,8 @@ const ES: MapCopy = {
       historias: "Escenas que arma el mundo: campamentos, fiestas, un partido de béisbol…",
       botin: "Lugares con mejor botín.",
       edificios: "Edificios con nombre propio.",
-      apariciones: "Dónde podés despertarte el primer día.",
-      escondites: "Los mapas anotados, dibujados como los encontrás. Tocá uno para ver qué esconde.",
+      apariciones: "Dónde puedes despertarte el primer día.",
+      escondites: "Los mapas anotados, dibujados como los encuentras. Toca uno para ver qué esconde.",
     },
     forage: {
       Forest: "bosque",
@@ -307,7 +307,7 @@ const ES: MapCopy = {
     },
     profession: "Profesión",
     allProfessions: "Todas las profesiones",
-    zoomIn: "Acercá para ver las zonas",
+    zoomIn: "Acerca para ver las zonas",
     heat: {
       less: "menos zombis",
       more: "más zombis",
@@ -376,7 +376,7 @@ const ES: MapCopy = {
     room: "Habitación",
     noRooms: "Este piso no tiene habitaciones.",
     close: "Cerrar",
-    hint: "Tocá un edificio para ver sus pisos y habitaciones.",
+    hint: "Toca un edificio para ver sus pisos y habitaciones.",
     loot: {
       show: "Qué hay",
       hide: "Ocultar",
@@ -405,7 +405,7 @@ const ES: MapCopy = {
     railroad: "Vía del tren",
     none: "No hay nada con ese nombre.",
     results: (n) => (n === 1 ? "1 resultado" : `${n} resultados`),
-    firstResults: (n) => `Los primeros ${n} resultados: escribí más para afinar`,
+    firstResults: (n) => `Los primeros ${n} resultados: escribe más para afinar`,
     loading: "Cargando el índice…",
   },
 };

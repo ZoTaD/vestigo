@@ -87,7 +87,7 @@ export default function Privacy() {
         <h3 className="legal-subheading">Stored on your device</h3>
         <p>
           Some features remember things in your browser&apos;s local storage: your language, your
-          analytics answer, the last Deadlock profile you opened, how you like the items page, your
+          analytics answer, the last Deadlock profile you opened (and when you last looked at it, to tell you what's new), how you like the items page, your
           Valheim Planner list, the Stardew Valley Community Center bundles you tick and, if you
           use the save reader, what the page shows of it (never the file itself), your Deadlockdle
           games when you play without signing in, and progress in the other game tools. None of

@@ -74,7 +74,7 @@ const COPY = {
   },
   es: {
     title: "El parche y tus héroes",
-    lead: "Qué cambió cada parche en los héroes que jugás, cómo te fue con ellos antes y después, y cómo le fue a todo el mundo en clasificatorias la semana antes y la semana después.",
+    lead: "Qué cambió cada parche en los héroes que juegas, cómo te fue con ellos antes y después, y cómo le fue a todo el mundo en clasificatorias la semana antes y la semana después.",
     patch: "Parche",
     none: "Ninguno de los héroes que jugaste alrededor de este parche cambió.",
     noHistory: "No hay partidas alrededor de este parche.",

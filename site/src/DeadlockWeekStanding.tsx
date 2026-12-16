@@ -1,3 +1,4 @@
+import { trackEvent } from "./analytics";
 import { useEffect, useState } from "react";
 import RouteLink from "./RouteLink";
 import type { Grade } from "./deadlockAdvice";
@@ -99,6 +100,7 @@ export default function DeadlockWeekStanding({
   const frase = standing && standing.total > 0 ? t.better(mejorQue(standing.better), bandName) : null;
 
   async function compartir() {
+    trackEvent("share", { what: "week_standing" });
     setArmando(true);
     try {
       const cv = await drawGradeCard({
