@@ -59,7 +59,7 @@ const COPY = {
     perMatch: "per match",
     inMatches: (n: number) => `in ${n} ${n === 1 ? "match" : "matches"}`,
     share: (p: string) => `${p} of your damage`,
-    note: "≈ = estimated. Level-up boons also add damage and aren't counted, so the real figure is a bit lower.",
+    note: "≈ = estimated. Level-up boons also add damage and aren't counted, so the real figure is a bit lower. Items whose bonus needs a condition (Close Quarters, Intensifying Magazine…) only count the damage they deal on their own.",
     none: "Nothing measured yet.",
   },
   es: {
@@ -75,7 +75,7 @@ const COPY = {
     perMatch: "por partida",
     inMatches: (n: number) => `en ${n} ${n === 1 ? "partida" : "partidas"}`,
     share: (p: string) => `${p} de tu daño`,
-    note: "≈ = estimado. Las mejoras por nivel también suman daño y no se cuentan, así que la cifra real es algo menor.",
+    note: "≈ = estimado. Las mejoras por nivel también suman daño y no se cuentan, así que la cifra real es algo menor. Los objetos cuyo bonus depende de una condición (Close Quarters, Intensifying Magazine…) sólo cuentan el daño que hacen por su cuenta.",
     none: "Todavía no hay nada medido.",
   },
 };
