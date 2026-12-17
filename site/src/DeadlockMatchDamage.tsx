@@ -3,9 +3,10 @@ import { controlTable } from "./deadlockControl";
 import type { Lang } from "./i18n";
 import { text } from "./localized";
 import { fetchMatrix, type MatchPlayer, type MatrixRow, type ParsedMatch, type SteamAccount } from "./deadlockMatch";
-import { heroImg, heroName, itemOf } from "./deadlockReportData";
+import { itemImpact } from "./deadlockItemImpact";
+import { damageModsOf, heroImg, heroName, itemOf } from "./deadlockReportData";
 import GameImg from "./GameImg";
-import sourcesJson from "@deadlock/damage-sources.json";
+import { resolve } from "./deadlockSources";
 
 /**
  * La pestaña "Daño" de una partida: de dónde salió el daño de cada jugador,
@@ -16,13 +17,6 @@ import sourcesJson from "@deadlock/damage-sources.json";
  * La matriz se pide al abrir la pestaña (ver `fetchMatrix`).
  */
 
-type Source =
-  | ["a", number, string, string, string, 0 | 1]
-  | ["g", number]
-  | ["h", number]
-  | ["m", number]
-  | ["i", number];
-const SOURCES = sourcesJson as unknown as Record<string, Source>;
 
 type Kind = "gun" | "head" | "ability" | "item" | "melee" | "other";
 const KINDS: Kind[] = ["gun", "head", "ability", "item", "melee", "other"];
@@ -43,6 +37,16 @@ const COPY = {
     pick: "Whose damage",
     total: "Damage to heroes",
     mixTitle: "Where the damage came from",
+    itemsTitle: "What each item added",
+    itemsLead:
+      "Damage each item dealt on its own, plus an estimate for weapon damage and spirit power items: the share of their bullets or abilities that came from that bonus while they owned it.",
+    itemOwn: "Its own damage",
+    itemWeapon: (n: string) => `≈ from +${n}% weapon damage`,
+    itemSpirit: (n: string) => `≈ from +${n} spirit power`,
+    itemBoth: "≈ from its weapon damage and spirit",
+    itemAssumed: "≈ weapon damage, assuming half stacks",
+    itemMix: (own: string, est: string) => `${own} own + ≈ ${est} from its stats`,
+    itemNote: "≈ = estimated. Level-up boons also add damage and aren't counted, so the real figure is a bit lower.",
     sourcesTitle: "Damage by ability and item",
     sourcesLead: "Everything this player did to enemy heroes, one row per source.",
     victimsTitle: "Who took it",
@@ -77,6 +81,16 @@ const COPY = {
     pick: "El daño de",
     total: "Daño a héroes",
     mixTitle: "De dónde salió el daño",
+    itemsTitle: "Lo que sumó cada objeto",
+    itemsLead:
+      "El daño que hizo cada objeto por su cuenta, más una estimación para los de daño de arma y poder espiritual: la parte de sus balas o habilidades que salió de ese bonus mientras lo tenía.",
+    itemOwn: "Daño propio",
+    itemWeapon: (n: string) => `≈ por +${n} % de daño de arma`,
+    itemSpirit: (n: string) => `≈ por +${n} de poder espiritual`,
+    itemBoth: "≈ por su daño de arma y su espíritu",
+    itemAssumed: "≈ daño de arma, con media carga",
+    itemMix: (own: string, est: string) => `${own} propio + ≈ ${est} por sus stats`,
+    itemNote: "≈ = estimado. Las mejoras por nivel también suman daño y no se cuentan, así que la cifra real es algo menor.",
     sourcesTitle: "Daño por habilidad y objeto",
     sourcesLead: "Todo lo que este jugador les hizo a los héroes rivales, una fila por fuente.",
     victimsTitle: "A quién se lo hizo",
@@ -150,17 +164,6 @@ const SLOT_COLOR: Record<string, string> = {
   spirit: "var(--dl-spirit)",
 };
 
-/** La fuente conocida: la misma, o la que queda al ir sacando `_algo` del final (`_dot`, `_crit`). */
-function resolve(source: string): Source | undefined {
-  if (SOURCES[source]) return SOURCES[source];
-  const partes = source.split("_");
-  for (let i = partes.length - 1; i > 1; i--) {
-    const s = SOURCES[partes.slice(0, i).join("_")];
-    if (s) return s[0] === "g" && source.endsWith("_crit") ? ["h", s[1]] : s;
-  }
-  return undefined;
-}
-
 function labelOf(source: string, lang: Lang, c: Copy): Label {
   const s = resolve(source);
   if (!s) return { kind: "other", name: c.other, img: null };
@@ -219,7 +222,10 @@ function BarRow({
   max,
   color,
   shown,
+  estimated = 0,
 }: {
+  /** La parte estimada de `value`: va rayada al final de la barra. */
+  estimated?: number;
   img: string | null;
   name: ReactNode;
   sub?: ReactNode;
@@ -239,8 +245,15 @@ function BarRow({
         <span className="dl-dmg-label">{name}</span>
         {sub && <span className="dl-dmg-sub">{sub}</span>}
       </span>
-      <span className="dl-dmg-bar" aria-hidden="true">
-        <span style={{ width: `${Math.max(1.5, (value / max) * 100)}%`, background: color }} />
+      <span className={`dl-dmg-bar${estimated > 0 ? " is-split" : ""}`} aria-hidden="true">
+        {estimated > 0 ? (
+          <>
+            {value > estimated && <span style={{ width: `${((value - estimated) / max) * 100}%`, background: color }} />}
+            <span className="is-est" style={{ width: `${Math.max(1.5, (estimated / max) * 100)}%`, color }} />
+          </>
+        ) : (
+          <span style={{ width: `${Math.max(1.5, (value / max) * 100)}%`, background: color }} />
+        )}
       </span>
       <span className="dl-dmg-val">{shown}</span>
     </li>
@@ -315,6 +328,40 @@ export default function DeadlockMatchDamage({
   const fuentes = agrupar(aHeroes, lang, c);
   const mezcla = KINDS.map((k) => ({ k, v: fuentes.filter((f) => f.l.kind === k).reduce((a, f) => a + f.v, 0) })).filter((x) => x.v > 0);
   const victimas = sumBy(aHeroes, (r) => String(r.to), (r) => r.value);
+
+  // Lo que sumó cada objeto: lo anotado a su nombre más lo estimado por sus stats.
+  const directo = new Map<number, number>();
+  for (const r of aHeroes) {
+    const s = resolve(r.source);
+    if (s?.[0] === "i") directo.set(s[1], (directo.get(s[1]) ?? 0) + r.value);
+  }
+  const deTipo = (...ks: Kind[]) => fuentes.filter((f) => ks.includes(f.l.kind)).reduce((a, f) => a + f.v, 0);
+  const aporte = p
+    ? itemImpact(
+        {
+          purchases: p.purchases,
+          samples: p.samples,
+          durationS: match.durationS,
+          gun: deTipo("gun", "head"),
+          ability: deTipo("ability"),
+          direct: directo,
+        },
+        damageModsOf
+      ).slice(0, 12)
+    : [];
+  const subDe = (a: (typeof aporte)[number]) => {
+    const n = (v?: number) => (v ?? 0).toLocaleString(lang);
+    const m = damageModsOf(a.itemId);
+    const est = a.assumed
+      ? c.itemAssumed
+      : a.via === "weapon"
+        ? c.itemWeapon(n(m?.weapon))
+        : a.via === "spirit"
+          ? c.itemSpirit(n(m?.spirit))
+          : c.itemBoth;
+    if (a.direct > 0 && a.bonus > 0) return c.itemMix(fmt(a.direct, lang), fmt(a.bonus, lang));
+    return a.bonus > 0 ? est : c.itemOwn;
+  };
 
   const recibido = rows.filter((r) => r.stat === "damage" && r.to === slot && enemigo(r.from, r.to));
   const quienes = porJugador(recibido, lang, c).slice(0, 8);
@@ -422,6 +469,32 @@ export default function DeadlockMatchDamage({
               <p className="box-empty">{c.none}</p>
             )}
           </div>
+
+          {aporte.length > 0 && (
+            <div className="box dl-dmg-box">
+              <h2 className="box-title">{c.itemsTitle}</h2>
+              <p className="detail-note">{c.itemsLead}</p>
+              <ol className="dl-dmg-list is-ranked">
+                {aporte.map((a) => {
+                  const it = itemOf(a.itemId) as { name: { en: string; es: string }; img: string; slot: string } | null;
+                  return (
+                    <BarRow
+                      key={a.itemId}
+                      img={it?.img ?? null}
+                      name={it ? text(it.name, lang, "") : c.other}
+                      sub={subDe(a)}
+                      value={a.total}
+                      estimated={a.bonus}
+                      max={aporte[0].total}
+                      color={(it && SLOT_COLOR[it.slot]) || KIND_COLOR.item}
+                      shown={`${a.bonus > a.direct ? "≈ " : ""}${fmt(a.total, lang)}`}
+                    />
+                  );
+                })}
+              </ol>
+              <p className="detail-note dl-dmg-foot">{c.itemNote}</p>
+            </div>
+          )}
 
           {/* Las seis cajas en dos columnas. Cada una va a la columna más corta según
               cuántas filas tiene, así una lista larga no deja un hueco al lado de

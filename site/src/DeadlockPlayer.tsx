@@ -70,6 +70,7 @@ import DeadlockTraits from "./DeadlockTraitList";
 
 /** El impacto partida a partida: en su pedazo, porque trae el cálculo de la Repetición. */
 const DeadlockImpactHistory = lazy(() => import("./DeadlockImpactHistory"));
+const DeadlockItemHistory = lazy(() => import("./DeadlockItemHistory"));
 /** El Recap 2026: su propio chunk, se baja recién al abrirlo. */
 const DeadlockYearRecap = lazy(() => import("./DeadlockYearRecap"));
 import { profileTraits } from "./deadlockTraits";
@@ -1296,6 +1297,7 @@ export default function DeadlockPlayer({
                       </button>
                     )}
                   />
+                  <DeadlockItemHistory accountId={id} history={historialTodo} lang={lang} />
                 </Suspense>
               )}
             </Piso>
