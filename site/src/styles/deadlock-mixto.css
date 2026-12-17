@@ -501,3 +501,20 @@
   color: var(--text-dim);
 }
 [data-theme="codex"][data-game="deadlock"] .dl-dmg-stack .dl-dmg-subtitle + .dl-dmg-list { margin-top: -0.5rem; }
+
+/* Lo que sumó cada objeto: la parte estimada va rayada al final de la barra. */
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-bar.is-split { display: flex; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-bar.is-split span { border-radius: 0; }
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-bar .is-est {
+  background: repeating-linear-gradient(-45deg, currentColor 0 3px, transparent 3px 6px);
+  opacity: 0.85;
+}
+[data-theme="codex"][data-game="deadlock"] .dl-dmg-foot { margin-top: 0.6rem; }
+[data-theme="codex"][data-game="deadlock"] .dl-itemh-over { margin: 0.4rem 0 0.2rem; color: var(--text-dim); font-size: 0.85rem; }
+[data-theme="codex"][data-game="deadlock"] .dl-itemh .dl-dmg-subtitle small { color: var(--text-faint); font-weight: 400; margin-left: 0.3rem; }
+/* La caja vive en una columna del perfil: las dos listas van lado a lado sólo si entran. */
+[data-theme="codex"][data-game="deadlock"] .dl-itemh { container-type: inline-size; }
+[data-theme="codex"][data-game="deadlock"] .dl-itemh .dl-dmg-flow { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 720px) {
+  [data-theme="codex"][data-game="deadlock"] .dl-itemh .dl-dmg-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

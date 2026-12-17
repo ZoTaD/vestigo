@@ -16,7 +16,7 @@ import { type Items, type ReportFile } from "./deadlockAdvice";
  */
 
 interface FullCatalog {
-  items: Record<string, { name: Localized; img: string; cost: number; slot: string; upgradesTo?: number[] }>;
+  items: Record<string, { name: Localized; img: string; cost: number; slot: string; upgradesTo?: number[]; mods?: Record<string, number> }>;
   heroes: Record<string, { name: Localized; img: string; card?: string }>;
   ranks: { tier: number; name: Localized; img: string; subranks: string[]; color: string }[];
 }
@@ -36,6 +36,13 @@ export const heroImg = (heroId: number): string | null => full.heroes[String(her
 export const heroCard = (heroId: number): string | null => full.heroes[String(heroId)]?.card ?? null;
 export const heroName = (heroId: number): Localized | null => full.heroes[String(heroId)]?.name ?? null;
 export const itemOf = (itemId: number) => full.items[String(itemId)] ?? null;
+
+/** El daño de arma (%) y el poder espiritual que un objeto da siempre, para `itemImpact`. */
+export const damageModsOf = (itemId: number): { weapon?: number; spirit?: number } | undefined => {
+  const m = full.items[String(itemId)]?.mods;
+  if (!m) return undefined;
+  return { weapon: m.WEAPON_DAMAGE_INCREASE, spirit: m.TECH_POWER };
+};
 
 /** El numeral de cada subnivel. Indexado por el subnivel, así que el 0 no se usa. */
 export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"] as const;
