@@ -15,6 +15,10 @@ def caja(*grupos, rare=(), kind="case"):
 
 
 class TestCalculo(unittest.TestCase):
+    def test_saca_las_entradas_sin_nombre_de_mercado(self):
+        buena = {"skin_id": "a", "market_hash_name": "P250 | X-Ray (Factory New)"}
+        self.assertEqual(prices.con_nombre([buena, {"skin_id": "a", "market_hash_name": None}, {"skin_id": "a"}]), [buena])
+
     def test_wear_avg_rango_parcial(self):
         # 0,00–0,08: 0,07 del rango es FN y 0,01 es MW.
         self.assertAlmostEqual(prices.wear_avg(0, 0.08, [10, 20, N, N, N]), (0.07 * 10 + 0.01 * 20) / 0.08)
@@ -104,6 +108,11 @@ class TestReal(unittest.TestCase):
         self.assertIn("ST FN", ak)
         self.assertEqual(len(ak["FT"]), 5)
         self.assertGreater(ak["FT"][4], 0)
+
+    def test_mercado_sin_filas_repetidas(self):
+        market, _ = prices.build_market()
+        nombres = [r[0] for r in market]
+        self.assertEqual(len(nombres), len(set(nombres)))
 
     def test_mercado_con_umbrales(self):
         market, _ = prices.build_market()

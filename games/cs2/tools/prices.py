@@ -25,6 +25,11 @@ KEY = 2.49  # la llave en la tienda de Steam; Skinport no vende llaves
 MIN_QTY = 3  # con menos publicaciones, el valor esperado usa el precio sugerido
 
 
+def con_nombre(entradas: list) -> list:
+    """Sin las que no tienen nombre de mercado (la P250 X-Ray "Genuine"): no se venden, y una sola cortaba todo."""
+    return [e for e in entradas if e.get("market_hash_name")]
+
+
 def cell(x: dict | None) -> tuple[float | None, bool]:
     """(precio a mostrar, ¿es el sugerido?)."""
     if not x:
@@ -114,7 +119,7 @@ def build() -> tuple[dict, dict]:
     # skin_id de ByMykel → (slug, fase) de las skins del sitio.
     skins = {s["id"]: s for s in load("skins") if s["category"]["id"] in CATS}
     filas = {}
-    for e in load("skins_not_grouped"):
+    for e in con_nombre(load("skins_not_grouped")):
         s = skins.get(e["skin_id"])
         if not s:
             continue
@@ -201,7 +206,8 @@ def build_market() -> tuple[list, dict]:
 
     def add(slug: str, variant: str, name: str, rar: str, x: dict | None) -> None:
         v30 = ((x or {}).get("last_30_days") or {}).get("volume") or 0
-        if not x or not v30:
+        # El catálogo trae algunos cuchillos dos veces (dos versiones del mismo acabado): una sola fila.
+        if not x or not v30 or variant in out.get(slug, {}):
             return
         m24, m7, m30, m90 = (_med(x, k) for k in ("last_24_hours", "last_7_days", "last_30_days", "last_90_days"))
         out.setdefault(slug, {})[variant] = [m24, m7, m30, m90, v30]
@@ -209,7 +215,7 @@ def build_market() -> tuple[list, dict]:
             v7 = (x.get("last_7_days") or {}).get("volume") or 0
             market.append([name, slug, rar, m24, m7, m30, m90, v7, v30])
 
-    for e in load("skins_not_grouped"):
+    for e in con_nombre(load("skins_not_grouped")):
         s = skins.get(e["skin_id"])
         if not s:
             continue
