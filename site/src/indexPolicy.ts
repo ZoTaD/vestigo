@@ -10,15 +10,19 @@ import { parseRoute, type Route } from "./route";
  * igual llega desde ellas a las páginas que sí importan.
  *
  * Sale lo fino o repetido: cada build suelta de Deadlock (cambian todos los días y le
- * pelean "<héroe> build" a la página del héroe), los dúos por héroe, y las fichas de
+ * pelean "<héroe> build" a la página del héroe), los dúos por héroe, los cruces de línea
+ * de a dos (la página de línea de cada héroe sigue), y las fichas de
  * cientos o miles de cosas de los otros juegos (objetos, recetas, skins, armas…). Para
  * que una vuelva, se saca de acá.
  *
  * Ver `docs/plans/2026-12-09-seo-indexacion.md`.
  */
 const NOINDEX_DETAIL: { [K in Route["view"]]?: (r: Route) => boolean } = {
-  // `/builds/<héroe>/<id>` (la de un héroe solo, `/builds/<héroe>`, sigue) y `/heroes/duos/<héroe>`.
-  deadlock: (r) => (r.dlSection === "builds" && !!r.detail?.includes("/")) || (r.dlSection === "heroes" && !!r.detail?.startsWith("duos/")),
+  // `/builds/<héroe>/<id>` (la de un héroe solo, `/builds/<héroe>`, sigue), `/heroes/duos/<héroe>` y
+  // `/heroes/lane/<a>-vs-<b>`.
+  deadlock: (r) =>
+    (r.dlSection === "builds" && !!r.detail?.includes("/")) ||
+    (r.dlSection === "heroes" && !!r.detail && (r.detail.startsWith("duos/") || /^lane\/.+-vs-/.test(r.detail))),
   valheim: (r) => r.vhSection === "materials" || r.vhSection === "building",
   zomboid: (r) => r.pzSection === "items" || r.pzSection === "recipes",
   stardew: (r) => r.sdSection === "items",
