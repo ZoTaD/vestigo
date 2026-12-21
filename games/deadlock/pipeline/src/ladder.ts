@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { retryDelay } from "./heroRecords";
 import { ladderSeason, seasonParams } from "./seasons";
 
 /**
@@ -152,9 +153,42 @@ async function topOf(heroId: number): Promise<number[]> {
     match_mode: RANKED,
     ...SEASON_Q,
   });
-  const res = await fetch(`${API}/analytics/scoreboards/players?${q}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status} en el héroe ${heroId}`);
-  return byProgress((await res.json()) as RawRow[]);
+  return byProgress(await scoreboard<RawRow[]>(q, `el héroe ${heroId}`, 2));
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Un pedido al scoreboard con reintentos: el 2026-12-14 un 503 suelto en el
+ * pool del mundo cortó la corrida entera y ese día no se publicó la tier list.
+ * Las esperas son las de `retryDelay` (respeta `Retry-After`). `maxReintentos`
+ * acota el héroe suelto: su error ya se perdona en `main`. Entre todos los
+ * héroes no se espera más de `MAX_ESPERA_HEROES_MS`: con la API en 429 seguido,
+ * 44 héroes × 2 esperas de 5 min pasarían el tope de la corrida.
+ */
+const MAX_ESPERA_HEROES_MS = 15 * 60_000;
+let esperadoHeroes = 0;
+
+async function scoreboard<T>(q: URLSearchParams, what: string, maxReintentos = Infinity): Promise<T> {
+  for (let intento = 0; ; intento++) {
+    let status = 0;
+    let retryAfter: string | null = null;
+    try {
+      const res = await fetch(`${API}/analytics/scoreboards/players?${q}`);
+      if (res.ok) return (await res.json()) as T;
+      status = res.status;
+      retryAfter = res.headers.get("retry-after");
+    } catch {
+      // Corte de red: se trata como un 5xx.
+    }
+    const suelto = maxReintentos !== Infinity;
+    const espera = intento < maxReintentos ? retryDelay(status, intento, retryAfter) : null;
+    if (suelto && espera != null && esperadoHeroes + espera > MAX_ESPERA_HEROES_MS) throw new Error(`HTTP ${status || "sin respuesta"} en ${what}`);
+    if (espera == null) throw new Error(`HTTP ${status || "sin respuesta"} en ${what}`);
+    console.log(`  HTTP ${status || "sin respuesta"} en ${what}; reintento en ${Math.round(espera / 1000)} s`);
+    if (suelto) esperadoHeroes += espera;
+    await sleep(espera);
+  }
 }
 
 /**
@@ -188,9 +222,7 @@ async function poolOf(minMatches: number): Promise<RawRow[]> {
       match_mode: RANKED,
       ...SEASON_Q,
     });
-    const res = await fetch(`${API}/analytics/scoreboards/players?${q}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status} en el pool del mundo`);
-    const page = (await res.json()) as RawRow[];
+    const page = await scoreboard<RawRow[]>(q, "el pool del mundo");
     out.push(...page);
     if (page.length < 10_000) break;
   }

@@ -613,7 +613,11 @@ jobs:
             } catch { console.log(9999); }
           ')
           if [ "$edad_h" -ge 20 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            timeout -k 1m 15m npm run build:community-builds --prefix games/deadlock/pipeline
+            # Si falla queda lo de antes, pero no en silencio: del 9/12 al 14/12 se cortó sin que nadie viera.
+            timeout -k 1m 15m npm run build:community-builds --prefix games/deadlock/pipeline || {
+              [ "$edad_h" -ge 48 ] && echo "::warning::las builds de la comunidad no se actualizan hace ${edad_h}h"
+              exit 1
+            }
           else
             echo "las builds de la comunidad tienen ${edad_h}h (< 20); esta corrida las saltea"
           fi
