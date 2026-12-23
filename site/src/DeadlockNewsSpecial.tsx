@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import type { Special, SpecialCard } from "./deadlockNewsData";
 import { headlineLines } from "./newsCopy";
+import RouteLink from "./RouteLink";
+import type { Route } from "./route";
 
 /**
  * Edición especial de Vestigo News: una actualización grande sin notas de
@@ -71,7 +73,7 @@ function Sec({ title, sub }: { title: string; sub: string }) {
 }
 
 /** La portada: titular, votación y cifras. */
-export function SpecialFront({ s, lang, locale }: { s: Special; lang: "en" | "es"; locale: string }) {
+export function SpecialFront({ s, lang, locale, route, navigate }: { s: Special; lang: "en" | "es"; locale: string } & Nav) {
   const headline = s.headline[lang];
   const lines = headlineLines(headline);
   const day = (iso: string) =>
@@ -102,6 +104,7 @@ export function SpecialFront({ s, lang, locale }: { s: Special; lang: "en" | "es
           </span>
         </h2>
         <p className="vn-deck">{s.deck[lang]}</p>
+        <Cta s={s} lang={lang} route={route} navigate={navigate} />
       </div>
       <div className="vn-score">
         {s.art && <img className="vn-x-art" src={s.art} alt="" width={900} height={512} />}
@@ -185,11 +188,48 @@ function Rules({ r, lang }: { r: NonNullable<Special["rules"]>; lang: "en" | "es
   );
 }
 
+type Nav = { route: Route; navigate: (r: Route) => void };
+const ctaTo = (route: Route, c: NonNullable<Special["cta"]>): Route => ({ ...route, view: "deadlock", dlSection: c.section, detail: c.detail });
+
+/** Lo destacado: cada tarjeta lleva a su ficha en la página completa. */
+function Showcase({ s, lang, route, navigate }: { s: Special; lang: "en" | "es" } & Nav) {
+  if (!s.showcase || !s.cta) return null;
+  const to = ctaTo(route, s.cta);
+  return (
+    <>
+      <Sec title={s.showcase.title[lang]} sub={s.showcase.sub[lang]} />
+      <div className="vn-x-show">
+        {s.showcase.cards.map((c) => (
+          <RouteLink key={c.name.en} className="vn-x-showcard" to={to} hash={c.anchor} onNavigate={navigate}>
+            <img src={c.img} alt="" width={104} height={104} loading="lazy" decoding="async" />
+            <span>
+              {c.where && <small className="vn-lbl">{c.where[lang]}</small>}
+              <b style={fit(c.name[lang])}>{c.name[lang]}</b>
+              <span>{c.text[lang]}</span>
+            </span>
+          </RouteLink>
+        ))}
+      </div>
+      <Cta s={s} lang={lang} route={route} navigate={navigate} />
+    </>
+  );
+}
+
+function Cta({ s, lang, route, navigate }: { s: Special; lang: "en" | "es" } & Nav) {
+  if (!s.cta) return null;
+  return (
+    <RouteLink className="vn-x-cta" to={ctaTo(route, s.cta)} onNavigate={navigate}>
+      {s.cta.text[lang]}
+    </RouteLink>
+  );
+}
+
 /** El cuerpo: lo que traiga la edición, en este orden. */
-export function SpecialBody({ s, lang }: { s: Special; lang: "en" | "es" }) {
+export function SpecialBody({ s, lang, route, navigate }: { s: Special; lang: "en" | "es" } & Nav) {
   const t = COPY[lang];
   return (
     <>
+      <Showcase s={s} lang={lang} route={route} navigate={navigate} />
       {s.rules && <Rules r={s.rules} lang={lang} />}
       {s.notes && (
         <>

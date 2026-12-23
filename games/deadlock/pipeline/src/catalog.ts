@@ -596,6 +596,13 @@ export function heroesEnPartidas(dir = OUT_DIR): Set<number> {
 const BRAWL_COST = 9999;
 
 /**
+ * Los objetos de un evento (el Broker navideño del 22/12/2026) la API los da como
+ * comprables y con precio, pero no están en la tienda: se eligen gratis en el
+ * puesto. Se reconocen por la carpeta de su ilustración.
+ */
+const DE_EVENTO = /\/items\/seasonal\//;
+
+/**
  * Los ítems que se compran de verdad en la tienda.
  *
  * **El filtro se validó igual que el de héroes: contra los datos.** La API lista
@@ -616,6 +623,7 @@ export const isShopItem = (i: RawItem): boolean =>
   i.cost !== BRAWL_COST &&
   typeof i.item_tier === "number" &&
   i.item_slot_type !== undefined &&
+  !DE_EVENTO.test(i.shop_image_webp ?? i.shop_image ?? "") &&
   // Sin imagen la fila se dibujaría rota; mejor que el ítem no esté, igual que
   // un héroe sin retrato.
   Boolean(i.shop_image_webp ?? i.shop_image);

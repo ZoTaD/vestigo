@@ -33,6 +33,10 @@ const item = (id: number, name: string, extra = {}) => ({
  * fuentes que nadie cruzó y que coinciden.
  */
 describe("qué ítems entran al catálogo", () => {
+  it("deja afuera los de un evento, que la API da como comprables", () => {
+    expect(isShopItem(item(1, "Yule Log", { shop_image_webp: "https://x/images/items/seasonal/christmas/yule_log.webp" }))).toBe(false);
+  });
+
   it("se queda con los de tienda", () => {
     expect(isShopItem(item(1, "Torment Pulse"))).toBe(true);
   });

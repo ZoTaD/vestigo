@@ -241,7 +241,7 @@ export default function DeadlockNews({
         {pending && <p className="vn-notice">{copy.pending}</p>}
 
         {sp ? (
-          <SpecialFront s={sp} lang={lang} locale={locale} />
+          <SpecialFront s={sp} lang={lang} locale={locale} route={route} navigate={navigate} />
         ) : (
           <section className="vn-front">
             <div>
@@ -306,7 +306,7 @@ export default function DeadlockNews({
           </section>
         )}
 
-        {sp && <SpecialBody s={sp} lang={lang} />}
+        {sp && <SpecialBody s={sp} lang={lang} route={route} navigate={navigate} />}
 
         {(hit.length > 0 || won.length > 0) && (
           <section className="vn-lineup">

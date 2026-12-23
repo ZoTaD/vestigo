@@ -1,7 +1,7 @@
 import { useContext, type ReactNode } from "react";
 import { useLang, useLocale } from "./i18n";
 import { useCopy } from "./deadlockCopy";
-import { useItemDetail, iconUrl, cardArt, soulIcon, catalogUpgrades, type Item } from "./deadlockItemsData";
+import { useItemDetail, iconUrl, cardArt, soulIcon, catalogUpgrades, type Item, type ItemDetail } from "./deadlockItemsData";
 import { ItemIcon } from "./DeadlockItemTip";
 import GameImg from "./GameImg";
 import { catalog } from "./deadlockData";
@@ -14,6 +14,149 @@ import { PopularHeroContext, usePopularOf } from "./deadlockPopularData";
  * hover de cada cuadrado: la tier list de objetos y la build muestran **la misma
  * ficha**, y tenerla dos veces sería garantizar que se separen.
  */
+
+/** El cuerpo de la ficha: qué hace y qué stats da. Aparte porque también lo usan los objetos navideños del Broker. */
+export function ItemSections({ sections }: { sections: ItemDetail["sections"] }) {
+  const copy = useCopy();
+  const c = copy.deadlock.itemsPage;
+  const locale = useLocale();
+  // El escalado espiritual se dice con las mismas palabras que en las habilidades.
+  const kit = copy.deadlock.hero.kit;
+  return (
+    <>
+      {sections.map((sec, i) => (
+        <section className="dl-detail-sec" key={`${sec.kind}-${i}`} data-kind={sec.kind}>
+          {sec.blocks.map((b, j) => (
+            <div className="dl-detail-block" key={j}>
+              {/* El encabezado de la sección y, a su derecha, la pastilla del
+                  tiempo de recarga: así lo reparte la tarjeta del juego. */}
+              {(c.detail.kinds[sec.kind as keyof typeof c.detail.kinds] || sec.kind === "" || hasCooldown(b)) && (
+                <div className="dl-card-secline">
+                  <h5 className="dl-detail-kind">
+                    {/* Una sección sin tipo que no es la innata el juego la
+                        rotula "Pasivo" (Disparo Reparador, entre 16). */}
+                    {c.detail.kinds[sec.kind as keyof typeof c.detail.kinds] ??
+                      (sec.kind === "" ? c.detail.kinds.passive : "")}
+                  </h5>
+                  {hasCooldown(b) && b.cooldown && (
+                    <span className="dl-card-pill">
+                      {b.cooldown.icon && iconUrl(b.cooldown.icon) && (
+                        <GameImg src={iconUrl(b.cooldown.icon)} alt="" width={14} height={14} />
+                      )}
+                      {b.cooldown.value}
+                      {b.cooldown.unit}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {b.text.length > 0 && (
+                <p className="dl-detail-text">
+                  {b.text.map((sp, k) => (
+                    <span
+                      key={k}
+                      className={sp.hi ? "dl-hi" : sp.dim ? "dl-dim" : sp.attr ? "dl-attr" : undefined}
+                      data-attr={sp.attr}
+                    >
+                      {/* El ícono que el juego incrusta en la frase. Viene por
+                          clave, no como markup: el SVG original se descartó en
+                          el build.
+
+                          **El ícono va pegado a su primera palabra.** Suelto,
+                          el renglón se cortaba justo después de él y quedaba
+                          una línea con un ícono solo, que es lo que hacía ver
+                          "rotas" las descripciones. Sólo se ata la primera
+                          palabra y no la frase entera: hay pedazos de hasta 37
+                          caracteres y prohibirles el corte los haría desbordar. */}
+                      {sp.icon && iconUrl(sp.icon) ? (
+                        (() => {
+                          const corte = sp.t.indexOf(" ");
+                          const primera = corte === -1 ? sp.t : sp.t.slice(0, corte);
+                          const resto = corte === -1 ? "" : sp.t.slice(corte);
+                          return (
+                            <>
+                              <span className="dl-icon-word">
+                                <GameImg
+                                  className="dl-inline-icon"
+                                  src={iconUrl(sp.icon)}
+                                  alt=""
+                                  width={14}
+                                  height={14}
+                                />
+                                {primera}
+                              </span>
+                              {resto}
+                            </>
+                          );
+                        })()
+                      ) : (
+                        sp.t
+                      )}
+                    </span>
+                  ))}
+                </p>
+              )}
+
+              {/* En la sección innata las stats son líneas corridas; en una
+                  activa o pasiva el juego las mete juntas en una caja ancha
+                  abajo de todo. Verificado sobre cinco tarjetas reales. */}
+              {b.stats.length > 0 && (
+                <ul className="dl-card-stats" data-boxed={sec.kind !== "innate"}>
+                  {/* La clave es el índice y no la etiqueta: Boundless Spirit
+                      da "Spirit Power" dos veces —30 plano y 15% destacado— y
+                      en español dos etiquetas distintas de Lifestrike caen en
+                      el mismo texto. */}
+                  {b.stats.map((st, k) => (
+                    <li key={k} data-big={st.big === true}>
+                      <span className="dl-card-stat-value">
+                        {signed(st)}
+                        {st.unit}
+                      </span>
+                      <span className="dl-card-stat-label">{st.label}</span>
+                      {st.spirit !== undefined && (
+                        <span
+                          className="dl-card-stat-spirit"
+                          title={kit.spiritTip(st.spirit.toLocaleString(locale))}
+                        >
+                          {kit.spirit(st.spirit.toLocaleString(locale))}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {b.boxed.length > 0 && (
+                <ul className="dl-card-boxes">
+                  {b.boxed.map((st, k) => (
+                    <li key={k} data-tone={toneOf(st.icon)}>
+                      {st.icon && iconUrl(st.icon) && (
+                        <GameImg className="dl-stat-icon" src={iconUrl(st.icon)} alt="" width={16} height={16} loading="lazy" decoding="async" />
+                      )}
+                      <span className="dl-card-stat-value">
+                        {signed(st)}
+                        {st.unit}
+                      </span>
+                      <span className="dl-card-stat-label">{st.label}</span>
+                      {st.spirit !== undefined && (
+                        <span
+                          className="dl-card-stat-spirit"
+                          title={kit.spiritTip(st.spirit.toLocaleString(locale))}
+                        >
+                          {kit.spirit(st.spirit.toLocaleString(locale))}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </section>
+      ))}
+    </>
+  );
+}
 
 /**
  * La ficha del ítem: qué hace y qué stats da, como lo dice el juego.
@@ -40,8 +183,6 @@ export function ItemDetailPanel({
   const c = copy.deadlock.itemsPage;
   const ficha = useItemDetail(item.itemId);
   const locale = useLocale();
-  // El escalado espiritual se dice con las mismas palabras que en las habilidades.
-  const kit = copy.deadlock.hero.kit;
   // "Adquirido durante la fase media en el 30 % de las partidas": el dato de la
   // tienda del juego para el héroe de la página, si la página tiene uno.
   const heroId = useContext(PopularHeroContext);
@@ -82,136 +223,7 @@ export function ItemDetailPanel({
       <div className="dl-card-body">
         {ficha.sections.length === 0 && <p className="detail-note">{c.detail.none}</p>}
 
-        {ficha.sections.map((sec, i) => (
-          <section className="dl-detail-sec" key={`${sec.kind}-${i}`} data-kind={sec.kind}>
-            {sec.blocks.map((b, j) => (
-              <div className="dl-detail-block" key={j}>
-                {/* El encabezado de la sección y, a su derecha, la pastilla del
-                    tiempo de recarga: así lo reparte la tarjeta del juego. */}
-                {(c.detail.kinds[sec.kind as keyof typeof c.detail.kinds] || sec.kind === "" || hasCooldown(b)) && (
-                  <div className="dl-card-secline">
-                    <h5 className="dl-detail-kind">
-                      {/* Una sección sin tipo que no es la innata el juego la
-                          rotula "Pasivo" (Disparo Reparador, entre 16). */}
-                      {c.detail.kinds[sec.kind as keyof typeof c.detail.kinds] ??
-                        (sec.kind === "" ? c.detail.kinds.passive : "")}
-                    </h5>
-                    {hasCooldown(b) && b.cooldown && (
-                      <span className="dl-card-pill">
-                        {b.cooldown.icon && iconUrl(b.cooldown.icon) && (
-                          <GameImg src={iconUrl(b.cooldown.icon)} alt="" width={14} height={14} />
-                        )}
-                        {b.cooldown.value}
-                        {b.cooldown.unit}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {b.text.length > 0 && (
-                  <p className="dl-detail-text">
-                    {b.text.map((sp, k) => (
-                      <span
-                        key={k}
-                        className={sp.hi ? "dl-hi" : sp.dim ? "dl-dim" : sp.attr ? "dl-attr" : undefined}
-                        data-attr={sp.attr}
-                      >
-                        {/* El ícono que el juego incrusta en la frase. Viene por
-                            clave, no como markup: el SVG original se descartó en
-                            el build.
-
-                            **El ícono va pegado a su primera palabra.** Suelto,
-                            el renglón se cortaba justo después de él y quedaba
-                            una línea con un ícono solo, que es lo que hacía ver
-                            "rotas" las descripciones. Sólo se ata la primera
-                            palabra y no la frase entera: hay pedazos de hasta 37
-                            caracteres y prohibirles el corte los haría desbordar. */}
-                        {sp.icon && iconUrl(sp.icon) ? (
-                          (() => {
-                            const corte = sp.t.indexOf(" ");
-                            const primera = corte === -1 ? sp.t : sp.t.slice(0, corte);
-                            const resto = corte === -1 ? "" : sp.t.slice(corte);
-                            return (
-                              <>
-                                <span className="dl-icon-word">
-                                  <GameImg
-                                    className="dl-inline-icon"
-                                    src={iconUrl(sp.icon)}
-                                    alt=""
-                                    width={14}
-                                    height={14}
-                                  />
-                                  {primera}
-                                </span>
-                                {resto}
-                              </>
-                            );
-                          })()
-                        ) : (
-                          sp.t
-                        )}
-                      </span>
-                    ))}
-                  </p>
-                )}
-
-                {/* En la sección innata las stats son líneas corridas; en una
-                    activa o pasiva el juego las mete juntas en una caja ancha
-                    abajo de todo. Verificado sobre cinco tarjetas reales. */}
-                {b.stats.length > 0 && (
-                  <ul className="dl-card-stats" data-boxed={sec.kind !== "innate"}>
-                    {/* La clave es el índice y no la etiqueta: Boundless Spirit
-                        da "Spirit Power" dos veces —30 plano y 15% destacado— y
-                        en español dos etiquetas distintas de Lifestrike caen en
-                        el mismo texto. */}
-                    {b.stats.map((st, k) => (
-                      <li key={k} data-big={st.big === true}>
-                        <span className="dl-card-stat-value">
-                          {signed(st)}
-                          {st.unit}
-                        </span>
-                        <span className="dl-card-stat-label">{st.label}</span>
-                        {st.spirit !== undefined && (
-                          <span
-                            className="dl-card-stat-spirit"
-                            title={kit.spiritTip(st.spirit.toLocaleString(locale))}
-                          >
-                            {kit.spirit(st.spirit.toLocaleString(locale))}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {b.boxed.length > 0 && (
-                  <ul className="dl-card-boxes">
-                    {b.boxed.map((st, k) => (
-                      <li key={k} data-tone={toneOf(st.icon)}>
-                        {st.icon && iconUrl(st.icon) && (
-                          <GameImg className="dl-stat-icon" src={iconUrl(st.icon)} alt="" width={16} height={16} loading="lazy" decoding="async" />
-                        )}
-                        <span className="dl-card-stat-value">
-                          {signed(st)}
-                          {st.unit}
-                        </span>
-                        <span className="dl-card-stat-label">{st.label}</span>
-                        {st.spirit !== undefined && (
-                          <span
-                            className="dl-card-stat-spirit"
-                            title={kit.spiritTip(st.spirit.toLocaleString(locale))}
-                          >
-                            {kit.spirit(st.spirit.toLocaleString(locale))}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </section>
-        ))}
+        <ItemSections sections={ficha.sections} />
 
         {/* #PopularityContainer: la cara del héroe y la frase en verde, como en la tienda nueva. */}
         {popular && (

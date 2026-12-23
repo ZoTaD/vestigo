@@ -23,6 +23,8 @@ import { ItemIcon } from "./DeadlockItemTip";
 import DeadlockItemsShop from "./DeadlockItemsShop";
 import DeadlockItemsTiers from "./DeadlockItemsTiers";
 import GameImg from "./GameImg";
+import BrokerBanner from "./DeadlockBrokerBanner";
+import type { Route } from "./route";
 import { ItemsEarlyLate, ItemsPatchChanges } from "./DeadlockItemsTrends";
 import { ItemsValue } from "./DeadlockItemsValue";
 
@@ -251,11 +253,15 @@ function CostGroup({
 }
 
 export default function DeadlockItems({
+  route,
+  navigate,
   band,
   picker,
   open,
   onOpen,
 }: {
+  route: Route;
+  navigate: (r: Route) => void;
   band: BandId;
   picker: React.ReactNode;
   /** El slug del ítem con la ficha abierta, si la URL trae uno. */
@@ -391,6 +397,8 @@ export default function DeadlockItems({
           )
         }
       />
+
+      {!open && <BrokerBanner route={route} navigate={navigate} />}
 
       {!meta ? (
         <p className="dl-loading-note">{c.loading}</p>

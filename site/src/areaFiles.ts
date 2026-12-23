@@ -212,6 +212,10 @@ export const isLaneDetail = (route: Route): boolean =>
 export const isDuosDetail = (route: Route): boolean =>
   route.view === "deadlock" && route.dlSection === "heroes" && (route.detail === "duos" || !!route.detail?.startsWith("duos/"));
 
+/** Los objetos navideños del Broker (2026-12-22), dentro de Objetos: `/items/christmas`. */
+export const isChristmasDetail = (route: Route): boolean =>
+  route.view === "deadlock" && route.dlSection === "items" && route.detail === "christmas";
+
 export function filesFor(route: Route): string[] {
   const area = AREA_FILES[route.view];
   if (!area) return [];
@@ -225,6 +229,8 @@ export function filesFor(route: Route): string[] {
             ? "src/DeadlockLane.tsx"
         : isDuosDetail(route)
           ? "src/DeadlockDuos.tsx"
+        : isChristmasDetail(route)
+          ? "src/DeadlockBroker.tsx"
           : DEADLOCK_TAB_FILES[route.dlSection]
       : route.view === "zomboid"
           ? PZ_TAB_FILES[route.pzSection ?? "home"]

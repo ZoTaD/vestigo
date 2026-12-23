@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Route } from "./route";
+import { isChristmasDetail } from "./areaFiles";
 import gameArt from "@deadlock/game-art.json";
 import { heroes as heroSlugs } from "./deadlockSlugs";
 
@@ -28,6 +29,8 @@ interface Imagen {
 const ESCENAS: Record<string, Imagen> = {
   gotica: { src: `${F}/gotica.webp`, ratio: 2560 / 1302 },
   cuadra: { src: `${F}/cuadra.webp`, ratio: 2560 / 1440 },
+  /** El puesto del Broker en Navidad (2026-12-22). */
+  broker: { src: `${F}/broker-xmas.webp`, ratio: 2000 / 1125 },
   deco: { src: `${F}/art-deco.webp`, ratio: 2560 / 1445, derecha: true },
 };
 
@@ -72,6 +75,7 @@ function heroeDe(route: Route): string | null {
 }
 
 export function fondoDe(route: Route): Imagen {
+  if (isChristmasDetail(route)) return ESCENAS.broker;
   const heroe = heroeDe(route);
   return (heroe && arteHeroe(heroe)) || ESCENAS[ESCENA_DE[route.dlSection] ?? "deco"];
 }

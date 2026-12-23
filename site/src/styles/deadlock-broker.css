@@ -1,0 +1,67 @@
+/* Los objetos navideños del Broker (`/deadlock/items/christmas`, 2026-12-22).
+   La ficha es la del juego (.dl-card, en deadlock-game.css); acá van la grilla,
+   el encabezado con la ilustración y las dos cajas de arriba. */
+.dl-brk { display: grid; gap: 1.5rem; }
+.dl-brk-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
+
+.dl-brk-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 14px 0 18px; padding: 0; list-style: none; }
+.dl-brk-times a { display: grid; gap: 4px; padding: 12px 6px 10px; border-radius: 4px; background: var(--surface-2); text-align: center; color: var(--text-dim); text-decoration: none; font-size: 15px; }
+.dl-brk-times a:hover { background: rgba(247, 233, 213, 0.15); }
+.dl-brk-times b { font: 400 26px/1 var(--font-display); text-transform: uppercase; color: var(--accent-lit); }
+.dl-brk-rules { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dl-brk-rules li { font-size: 16px; line-height: 1.45; color: var(--text); padding-left: 22px; position: relative; }
+.dl-brk-rules li::before { content: "❄"; position: absolute; left: 0; top: 0; color: #9fc4e8; font-size: 14px; }
+.dl-brk-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; }
+.dl-brk-links a { color: var(--accent-lit); font-weight: 700; }
+
+.dl-brk-how > p:not(.dl-brk-links), .dl-brk-catch > p { margin: 12px 0 8px; font-size: 16px; line-height: 1.45; }
+.dl-brk-catch table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dl-brk-catch th, .dl-brk-catch td { padding: 5px 4px; font-size: 15px; line-height: 1.25; text-align: right; white-space: nowrap; }
+.dl-brk-catch th:first-child { text-align: left; white-space: normal; font-weight: 400; color: var(--text); padding-left: 8px; }
+.dl-brk-catch thead th, .dl-brk-catch thead th:first-child { color: var(--text-dim); font-size: 14px; font-weight: 700; }
+.dl-brk-catch tbody tr:nth-child(odd) { background: var(--surface); }
+.dl-brk-catch td { color: #f4a08f; font-weight: 700; }
+.dl-brk-catch .dl-brk-note { margin: 10px 0 0; font-size: 14px; color: var(--text-dim); }
+
+.dl-brk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.dl-brk-search { flex: 1 1 230px; min-width: 0; height: 42px; padding: 0 14px; border: 1px solid rgba(247, 233, 213, 0.3); border-radius: 4px; background: #1a1714; color: #f7e9d5; font: 400 16px/1 var(--font-text); }
+.dl-brk-search::placeholder { color: #a99c85; }
+.dl-brk-search:focus-visible { outline: 2px solid #f59a6c; outline-offset: 1px; }
+.dl-brk-count { flex: 0 0 100%; margin: 0; font-size: 15px; color: var(--text-dim); }
+.dl-brk-count button { margin-left: 14px; padding: 0; border: 0; background: none; color: var(--accent-lit, #f59a6c); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.dl-brk-tier { scroll-margin-top: 90px; }
+.dl-brk-tier > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 14px; font: 400 40px/1 var(--font-display); text-transform: uppercase; }
+.dl-brk-tier > h2 small { font: 400 16px/1.3 var(--font-text); text-transform: none; color: var(--text-dim); }
+.dl-brk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+
+[data-theme="codex"][data-game="deadlock"] .dl-brk-card { display: flex; flex-direction: column; width: 100%; min-width: 0; scroll-margin-top: 90px; }
+[data-theme="codex"][data-game="deadlock"] .dl-brk-card .dl-card-head { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 14px; padding: 0 14px 0 0; }
+.dl-brk-card .dl-card-head img { display: block; width: 96px; height: 96px; object-fit: cover; }
+.dl-brk-card .dl-card-head > div { container-type: inline-size; min-width: 0; }
+[data-theme="codex"][data-game="deadlock"] .dl-brk-card .dl-card-name { font-size: min(25px, calc(100cqi / (var(--brk-w, 8) * 0.6))); line-height: 1.1; }
+.dl-brk-card .dl-card-head p { margin: 4px 0 0; font: 600 15px/1.2 "VN Radiance", var(--font-text); color: rgba(255, 255, 255, 0.88); }
+[data-theme="codex"][data-game="deadlock"] .dl-brk-card .dl-card-body { flex: 1; display: flex; flex-direction: column; font-size: 17px; }
+[data-theme="codex"][data-game="deadlock"] .dl-brk-card .dl-detail-text { font-size: 17px; white-space: pre-line; }
+
+.dl-brk-foot { margin-top: auto; padding: 6px 14px 14px; display: grid; gap: 10px; justify-items: start; }
+.dl-brk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dl-brk-tags li { padding: 4px 9px; border-radius: 3px; background: #ffe0a3; color: #2a1a08; font: 600 14px/1.25 "VN Radiance", var(--font-text); }
+.dl-brk-foot > button { padding: 0; border: 0; background: none; color: #ffe3d6; font: 600 16px/1.3 "VN Radiance", var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dl-brk-foot > button:hover { color: #fff; }
+.dl-brk-pens { width: 100%; margin: 0; padding: 0; list-style: none; }
+.dl-brk-pens li { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: 8px; padding: 4px 6px; font: 400 15px/1.3 "VN Radiance", var(--font-text); }
+.dl-brk-pens li:nth-child(odd) { background: rgba(255, 255, 255, 0.05); }
+.dl-brk-pens b { color: #f4a08f; white-space: nowrap; }
+.dl-brk-pens small { color: #a9a9a9; font-size: 14px; white-space: nowrap; }
+
+@media (max-width: 980px) {
+  .dl-brk-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .dl-brk-pens li { grid-template-columns: 74px minmax(0, 1fr); gap: 0 8px; }
+  .dl-brk-pens small { grid-column: 2; }
+  .dl-brk-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dl-brk-catch th, .dl-brk-catch td { font-size: 13.5px; padding: 5px 2px; }
+  .dl-brk-catch thead th, .dl-brk-catch thead th:first-child { font-size: 12.5px; }
+}

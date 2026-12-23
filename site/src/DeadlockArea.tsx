@@ -5,7 +5,7 @@
  * entraba a Valheim bajaba también el armador de Deadlock. Ahora `areas.ts`
  * carga este módulo aparte, con su CSS, y sólo cuando la ruta es de Deadlock.
  */
-import { isDuosDetail, isLaneDetail, isRecordsDetail, isWeekDetail } from "./areaFiles";
+import { isChristmasDetail, isDuosDetail, isLaneDetail, isRecordsDetail, isWeekDetail } from "./areaFiles";
 import { Suspense, useState } from "react";
 import { useCopy } from "./deadlockCopy";
 import RouteLink from "./RouteLink";
@@ -56,6 +56,7 @@ const DeadlockQuestions = lazyWithPreload(() => import("./DeadlockQuestions"));
 const DeadlockLive = lazyWithPreload(() => import("./DeadlockLive"));
 const DeadlockRecords = lazyWithPreload(() => import("./DeadlockRecords"));
 const DeadlockDuos = lazyWithPreload(() => import("./DeadlockDuos"));
+const DeadlockBroker = lazyWithPreload(() => import("./DeadlockBroker"));
 const DeadlockWeek = lazyWithPreload(() => import("./DeadlockWeek"));
 const DeadlockLane = lazyWithPreload(() => import("./DeadlockLane"));
 const DeadlockMap = lazyWithPreload(() => import("./DeadlockMap"));
@@ -86,7 +87,7 @@ const TABS: Partial<Record<DeadlockSection, { preload: () => Promise<void> }>> =
 
 /** Baja el chunk de la pestaña de una ruta de Deadlock (la tier list ya viene con el área). */
 export const preloadTab = (route: Route): Promise<void> =>
-  (isRecordsDetail(route) ? DeadlockRecords.preload() : isWeekDetail(route) ? DeadlockWeek.preload() : isLaneDetail(route) ? DeadlockLane.preload() : isDuosDetail(route) ? DeadlockDuos.preload() : TABS[route.dlSection]?.preload()) ?? Promise.resolve();
+  (isRecordsDetail(route) ? DeadlockRecords.preload() : isWeekDetail(route) ? DeadlockWeek.preload() : isLaneDetail(route) ? DeadlockLane.preload() : isDuosDetail(route) ? DeadlockDuos.preload() : isChristmasDetail(route) ? DeadlockBroker.preload() : TABS[route.dlSection]?.preload()) ?? Promise.resolve();
 
 export default function DeadlockArea({
   route,
@@ -176,8 +177,10 @@ export default function DeadlockArea({
           navigate={navigate}
           onBack={(accountId) => goDetail("player", accountId === null ? undefined : String(accountId))}
         />
+      ) : isChristmasDetail(route) ? (
+        <DeadlockBroker route={route} navigate={navigate} />
       ) : route.dlSection === "items" ? (
-        <DeadlockItems band={band} picker={picker} open={route.detail} onOpen={(slug) => goDetail("items", slug)} />
+        <DeadlockItems route={route} navigate={navigate} band={band} picker={picker} open={route.detail} onOpen={(slug) => goDetail("items", slug)} />
       ) : isRecordsDetail(route) ? (
         <DeadlockRecords route={route} navigate={navigate} />
       ) : isWeekDetail(route) ? (

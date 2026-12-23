@@ -98,6 +98,9 @@ export interface Special {
     sub: Bilingual;
     cards: { label: Bilingual; before: Bilingual; after: Bilingual; text: Bilingual; img?: string; dir?: "up" | "down" }[];
   };
+  /** Lo destacado, en tarjetas con foto, y el enlace a la página que lo trae completo (el Broker navideño, 22/12). */
+  showcase?: { title: Bilingual; sub: Bilingual; cards: (Omit<SpecialCard, "where"> & { where?: Bilingual; anchor?: string })[] };
+  cta?: { text: Bilingual; section: "items"; detail: string };
   /** Texto suelto con su título, para lo que no entra en tarjetas. */
   notes?: { title: Bilingual; sub: Bilingual; paragraphs: Bilingual[] };
   /** Dónde leer el anuncio original. Si falta, playdeadlock.com (City Never Sleeps). */
