@@ -107,6 +107,8 @@ export interface Bilingual {
 export interface Overrides {
   headline?: string;
   dirs?: Record<string, Dir>;
+  /** Veredicto a mano de un objeto (por id), para los que cambian una cosa por otra en la misma línea. */
+  itemVerdicts?: Record<string, Verdict>;
 }
 
 /** Una noticia de `ISteamNews/GetNewsForApp`, con lo que usamos. */
@@ -127,19 +129,24 @@ const DATE_TOKEN = /\b(\d{2})-(\d{2})-(\d{4})\b/;
  * "Minor Update - 09-16-2026" y "Gameplay Update - 05-22-2026" son parches;
  * las notas de PC Gamer que Steam mezcla en el mismo feed no. Los de evento
  * vienen sin fecha ("Halloween 2026 + Gameplay Update", 2026-10-30) y se
- * reconocen por "Gameplay Update".
+ * reconocen por "Gameplay Update". Los arreglos rápidos dicen "Hotfix"
+ * ("Street Brawl Hotfix - 12-19-2026").
  */
 export function isPatchPost(n: SteamNewsItem): boolean {
   return (
     n.feedname === "steam_community_announcements" &&
-    ((/update/i.test(n.title) && DATE_TOKEN.test(n.title)) || /gameplay update/i.test(n.title))
+    ((/update|hotfix/i.test(n.title) && DATE_TOKEN.test(n.title)) || /gameplay update/i.test(n.title))
   );
 }
+
+/** Un parche que sólo toca Street Brawl: no dice nada de las partidas normales, que son las que mide el sitio. */
+export const isBrawlOnly = (title: string): boolean => /street brawl hotfix/i.test(title);
 
 /** El nombre del parche como lo escribe el foro: "09-16-2026 Update". */
 export function patchTitle(steamTitle: string): string {
   const m = steamTitle.match(DATE_TOKEN);
-  return m ? `${m[0]} Update` : steamTitle;
+  if (!m) return steamTitle;
+  return isBrawlOnly(steamTitle) ? `${m[0]} Street Brawl Hotfix` : `${m[0]} Update`;
 }
 
 export const slugOf = (unixSeconds: number): string => new Date(unixSeconds * 1000).toISOString().slice(0, 10);
@@ -392,7 +399,7 @@ export function buildEdition(input: EditionInput): Edition {
     entry.lines.push(line(src, compact(m[2]), dirOf(src, m[2])));
     items.set(item.id, entry);
   }
-  const itemList = [...items.values()].map((i) => ({ ...i, verdict: verdictOf(i.lines) }));
+  const itemList = [...items.values()].map((i) => ({ ...i, verdict: overrides.itemVerdicts?.[i.itemId] ?? verdictOf(i.lines) }));
   itemList.sort((a, b) => ORDER[a.verdict] - ORDER[b.verdict] || b.lines.length - a.lines.length);
 
   // Todo lo que no es héroe ni objeto va a "sistema".

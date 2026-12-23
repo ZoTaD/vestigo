@@ -24,6 +24,7 @@ interface NewsCopy {
   price: string;
   kicker: (title: string) => string;
   deck: (s: Tally, i: Tally) => string;
+  brawlOnly: string;
   headlines: Record<"nerfs" | "buffs" | "even" | "quiet", string[]>;
   score: Record<Verdict, string>;
   verdict: Record<Verdict, string>;
@@ -74,6 +75,7 @@ const EN: NewsCopy = {
   issue: (n) => `Issue No. ${n}`,
   price: "Price: 1 soul",
   kicker: (title) => `${title} · Official notes`,
+  brawlOnly: "Street Brawl only: normal matches stay the same.",
   deck: (s, i) =>
     `${s.nerf} heroes nerfed, ${s.buff} buffed and ${s.mixed} with mixed changes. ` +
     `${i.nerf} items trimmed and ${i.buff} improved.`,
@@ -130,6 +132,7 @@ const ES: NewsCopy = {
   issue: (n) => `Edición Nº ${n}`,
   price: "Precio: 1 alma",
   kicker: (title) => `${title} · Notas oficiales`,
+  brawlOnly: "Solo cambia la Pelea callejera (Street Brawl); las partidas normales siguen igual.",
   deck: (s, i) =>
     `${s.nerf} héroes nerfeados, ${s.buff} buffeados y ${s.mixed} con cambios mixtos. ` +
     `${i.nerf} objetos recortados y ${i.buff} mejorados.`,

@@ -123,6 +123,9 @@ export interface IndexEntry {
   special?: { label: Bilingual; headline: Bilingual; ogCards?: string[] };
 }
 
+/** Un parche que sólo toca Street Brawl: las partidas normales, que son las que mide el sitio, siguen igual. */
+export const isBrawlOnly = (title: string): boolean => /street brawl hotfix/i.test(title);
+
 /** De la más nueva a la más vieja. */
 export const editions: IndexEntry[] = (indexJson as unknown as { editions: IndexEntry[] }).editions;
 

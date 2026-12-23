@@ -49,7 +49,7 @@ def al(o,a): return (o+a-1)//a*a
 def load(b,T):
     assert b[:4]==b'\x053VK'
     h=struct.unpack_from('<I HH iiii HH iiii ii iiii iiii iiii',b,20)
-    (cm,_,_,c1,c4,c8,ct,_,_,_,_,blocks,_,c2,_,u1,z1,u2,z2,b1,b2,b4,b8,_,nobj,_,_)=h
+    (cm,_,_,c1,c4,c8,ct,_,_,_,_,blocks,nb,c2,_,u1,z1,u2,z2,b1,b2,b4,b8,_,nobj,_,_)=h
     p=20+struct.calcsize('<I HH iiii HH iiii ii iiii iiii iiii')
     dec=(lambda x,u:x) if cm==0 else (lambda x,u:Z.decompress(x))
     if cm==1: dec=lambda x,u: lz4.block.decompress(x,uncompressed_size=u)
@@ -78,6 +78,7 @@ def load(b,T):
         if t in C: return C[t]
         if t in F: k,f=F[t]; return lane[k].r(f)
         if t=='STRING': return gs(buf[2].r('i'))
+        if t=='BINARY_BLOB': assert nb==0; return b''
         if t=='ARRAY': return [val(rt(),buf) for _ in range(buf[2].r('i'))]
         if t.startswith('ARRAY_TYPE'):
             c=buf[2].r('i') if t=='ARRAY_TYPED' else buf[0].r('B'); st=rt(); ln=aux if 'AUX' in t else buf

@@ -3,6 +3,7 @@ import {
   buildEdition,
   classify,
   compact,
+  isBrawlOnly,
   isPatchPost,
   parseNotes,
   patchTitle,
@@ -66,6 +67,14 @@ describe("qué noticia es un parche", () => {
     expect(isPatchPost({ ...POST, title: "Halloween 2026 + Gameplay Update" })).toBe(true);
     expect(isPatchPost({ ...POST, title: "Shh... This Won't Hurt a Bit." })).toBe(false);
     expect(patchTitle("Halloween 2026 + Gameplay Update")).toBe("Halloween 2026 + Gameplay Update");
+  });
+
+  it("toma los arreglos rápidos y separa los de Street Brawl", () => {
+    const title = "Street Brawl Hotfix - 12-19-2026";
+    expect(isPatchPost({ ...POST, title })).toBe(true);
+    expect(patchTitle(title)).toBe("12-19-2026 Street Brawl Hotfix");
+    expect(isBrawlOnly(patchTitle(title))).toBe(true);
+    expect(isBrawlOnly(patchTitle("Hotfix - 12-19-2026"))).toBe(false);
   });
 
   it("nombra el parche como el foro", () => {

@@ -208,15 +208,9 @@
 .dl-controls {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 0.5rem;
   min-width: 0;
-}
-
-@media (max-width: 760px) {
-  .dl-controls {
-    align-items: flex-start;
-  }
 }
 
 /* En el teléfono el de bandas ocupa el ancho entero; el de modo lo acompaña. */

@@ -8,6 +8,7 @@ import { heroes as heroSlugs } from "./deadlockSlugs";
 import { text } from "./localized";
 import {
   editions,
+  isBrawlOnly,
   lineText,
   resolveSlug,
   useEdition,
@@ -262,7 +263,10 @@ export default function DeadlockNews({
                   ))}
                 </span>
               </h2>
-              <p className="vn-deck">{copy.deck(e.score, e.itemScore)}</p>
+              <p className="vn-deck">
+                {isBrawlOnly(e.title) && `${copy.brawlOnly} `}
+                {copy.deck(e.score, e.itemScore)}
+              </p>
             </div>
             <div className="vn-score" aria-label={copy.glanceHint}>
               {(["nerf", "buff", "mixed", "fix"] as const).map((v) => {
