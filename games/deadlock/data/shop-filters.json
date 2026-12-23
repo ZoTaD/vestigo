@@ -1,6 +1,6 @@
 {
  "source": "https://api.deadlock-api.com/v1/assets/items",
- "generatedAt": "2026-12-22T14:30:43.112Z",
+ "generatedAt": "2026-12-23T06:27:27.607Z",
  "categories": [
   {
    "key": "Physical",
@@ -789,9 +789,22 @@
    "EShopFilterMelee",
    "EShopFilterPhysicalResist"
   ],
+  "40510815": [
+   "EShopFilterWeaponFireRate",
+   "EShopFilterPhysicalResist",
+   "EShopFilterSpiritResist",
+   "EShopFilterMoveSpeed",
+   "EShopFilterActive"
+  ],
   "64550694": [
    "EShopFilterMelee",
    "EShopFilterMeleeResist"
+  ],
+  "71008798": [
+   "EShopFilterSpiritCooldownAndCharges",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterDebuffResist",
+   "EShopFilterActive"
   ],
   "84321454": [
    "EShopFilterWeaponAmmo",
@@ -811,7 +824,19 @@
    "EShopFilterPhysicalResist",
    "EShopFilterSpiritResist"
   ],
+  "143512191": [
+   "EShopFilterSpiritRange",
+   "EShopFilterHealing"
+  ],
+  "155791679": [
+   "EShopFilterActive"
+  ],
   "230297145": [],
+  "323884032": [
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterHP",
+   "EShopFilterHealing"
+  ],
   "334300056": [
    "EShopFilterStamina",
    "EShopFilterJumpAndDash"
@@ -828,9 +853,20 @@
    "EShopFilterSpiritAdditionalDamage",
    "EShopFilterAntiHeal"
   ],
+  "350509971": [
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterHP",
+   "EShopFilterRegen"
+  ],
   "365620721": [
    "EShopFilterWeaponDamage",
    "EShopFilterWeaponFireRate"
+  ],
+  "380694629": [
+   "EShopFilterHP",
+   "EShopFilterHealing",
+   "EShopFilterActive"
   ],
   "380806748": [
    "EShopFilterSpiritCooldownAndCharges",
@@ -841,6 +877,9 @@
    "EShopFilterWeaponFireRate",
    "EShopFilterLifesteal",
    "EShopFilterMoveSpeed"
+  ],
+  "382309054": [
+   "EShopFilterSpiritAdditionalDamage"
   ],
   "393974127": [
    "EShopFilterMobilityReduction"
@@ -854,15 +893,31 @@
    "EShopFilterHP",
    "EShopFilterMeleeResist"
   ],
+  "401807582": [
+   "EShopFilterSpiritAdditionalDamagePct",
+   "EShopFilterOutOfCombatRegen",
+   "EShopFilterMoveSpeed",
+   "EShopFilterFireRateReduction",
+   "EShopFilterMobilityReduction"
+  ],
   "424779525": [
    "EShopFilterSpiritDamage",
    "EShopFilterSpiritCooldownAndCharges",
    "EShopFilterImbue"
   ],
+  "463867210": [
+   "EShopFilterPhysicalResist",
+   "EShopFilterSpiritResist",
+   "EShopFilterDebuffResist",
+   "EShopFilterActive"
+  ],
   "465043967": [
    "EShopFilterMelee",
    "EShopFilterSpiritAdditionalDamage",
    "EShopFilterSpiritVuln"
+  ],
+  "471745408": [
+   "EShopFilterPhysicalAdditionalDamage"
   ],
   "493591231": [
    "EShopFilterSpiritAdditionalDamage",
@@ -875,6 +930,20 @@
    "EShopFilterWeaponDamage",
    "EShopFilterHP",
    "EShopFilterLifesteal"
+  ],
+  "528063619": [
+   "EShopFilterSpiritDamage",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterHP",
+   "EShopFilterMobilityReduction",
+   "EShopFilterStatus_Immobilize",
+   "EShopFilterActive"
+  ],
+  "547493558": [
+   "EShopFilterWeaponDamage",
+   "EShopFilterWeaponBulletVelocity",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterMobilityReduction"
   ],
   "600033864": [
    "EShopFilterBarrier",
@@ -921,6 +990,16 @@
    "EShopFilterMobilityReduction",
    "EShopFilterActive"
   ],
+  "732324797": [
+   "EShopFilterHP",
+   "EShopFilterBarrier",
+   "EShopFilterActive"
+  ],
+  "743563447": [
+   "EShopFilterHP",
+   "EShopFilterRegen",
+   "EShopFilterHealing"
+  ],
   "754480263": [
    "EShopFilterSpiritRange",
    "EShopFilterImbue"
@@ -942,6 +1021,10 @@
   ],
   "811521119": [
    "EShopFilterSpiritAdditionalDamage"
+  ],
+  "829663967": [
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterHealing"
   ],
   "857669956": [
    "EShopFilterSpiritRange",
@@ -982,6 +1065,11 @@
   "968099481": [
    "EShopFilterSpiritDamage"
   ],
+  "984486224": [
+   "EShopFilterSpiritDuration",
+   "EShopFilterHP",
+   "EShopFilterActive"
+  ],
   "989206714": [
    "EShopFilterWeaponFireRate",
    "EShopFilterOutOfCombatRegen",
@@ -1006,6 +1094,9 @@
    "EShopFilterLifesteal",
    "EShopFilterPhysicalResist",
    "EShopFilterActive"
+  ],
+  "1084122747": [
+   "EShopFilterLifesteal"
   ],
   "1102081447": [
    "EShopFilterHP",
@@ -1039,6 +1130,11 @@
    "EShopFilterStatus_Immobilize",
    "EShopFilterActive"
   ],
+  "1162400897": [
+   "EShopFilterMelee",
+   "EShopFilterRegen",
+   "EShopFilterPhysicalResist"
+  ],
   "1193964439": [
    "EShopFilterSpiritRange",
    "EShopFilterSpiritResist"
@@ -1049,11 +1145,24 @@
    "EShopFilterSpiritDamageReduction",
    "EShopFilterActive"
   ],
+  "1234648014": [
+   "EShopFilterHP",
+   "EShopFilterRegen",
+   "EShopFilterHealing",
+   "EShopFilterActive"
+  ],
   "1235347618": [
    "EShopFilterWeaponDamage",
    "EShopFilterWeaponFireRate",
    "EShopFilterOutOfCombatRegen",
    "EShopFilterPhysicalResist"
+  ],
+  "1248317188": [
+   "EShopFilterWeaponDamage",
+   "EShopFilterWeaponBulletVelocity",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterHP",
+   "EShopFilterMobilityReduction"
   ],
   "1250307611": [
    "EShopFilterRegen",
@@ -1104,6 +1213,12 @@
   "1378931225": [
    "EShopFilterPhysicalResist",
    "EShopFilterActive"
+  ],
+  "1395618134": [
+   "EShopFilterWeaponAmmo",
+   "EShopFilterWeaponRange",
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterMobilityReduction"
   ],
   "1396247347": [
    "EShopFilterWeaponAmmo",
@@ -1158,6 +1273,11 @@
    "EShopFilterMoveSpeed",
    "EShopFilterActive"
   ],
+  "1621939436": [
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterHP",
+   "EShopFilterMobilityReduction"
+  ],
   "1644605047": [
    "EShopFilterOutOfCombatRegen",
    "EShopFilterBarrier",
@@ -1176,6 +1296,11 @@
    "EShopFilterBarrier",
    "EShopFilterActive"
   ],
+  "1708849286": [
+   "EShopFilterOutOfCombatRegen",
+   "EShopFilterSprint",
+   "EShopFilterActive"
+  ],
   "1710079648": [
    "EShopFilterRegen",
    "EShopFilterHealing",
@@ -1185,6 +1310,13 @@
   "1736094134": [
    "EShopFilterStamina",
    "EShopFilterJumpAndDash"
+  ],
+  "1761002877": [
+   "EShopFilterWeaponDamage",
+   "EShopFilterWeaponAmmo",
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterBulletVuln",
+   "EShopFilterActive"
   ],
   "1763073141": [
    "EShopFilterWeaponDamage",
@@ -1227,6 +1359,22 @@
    "EShopFilterStamina",
    "EShopFilterJumpAndDash"
   ],
+  "1868703531": [
+   "EShopFilterHP",
+   "EShopFilterRegen"
+  ],
+  "1883017096": [
+   "EShopFilterSpiritDamage",
+   "EShopFilterRegen",
+   "EShopFilterHealing",
+   "EShopFilterStamina",
+   "EShopFilterActive"
+  ],
+  "1897522810": [
+   "EShopFilterSpiritRange",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterActive"
+  ],
   "1925087134": [
    "EShopFilterSpiritDamage",
    "EShopFilterPhysicalResist",
@@ -1236,6 +1384,18 @@
    "EShopFilterSpiritDamage",
    "EShopFilterSpiritAdditionalDamage",
    "EShopFilterBulletVuln",
+   "EShopFilterActive"
+  ],
+  "1941450526": [
+   "EShopFilterWeaponAmmo",
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterHP"
+  ],
+  "1941842657": [
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterPhysicalResist",
+   "EShopFilterMoveSpeed",
+   "EShopFilterJumpAndDash",
    "EShopFilterActive"
   ],
   "1955841979": [
@@ -1295,12 +1455,30 @@
    "EShopFilterSpiritResist",
    "EShopFilterSpiritVuln"
   ],
+  "2090559952": [
+   "EShopFilterSpiritRange",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterHealing",
+   "EShopFilterDebuffResist",
+   "EShopFilterMobilityReduction",
+   "EShopFilterJumpAndDash",
+   "EShopFilterActive"
+  ],
   "2095565695": [
    "EShopFilterWeaponDamage",
    "EShopFilterWeaponRange",
    "EShopFilterHP",
    "EShopFilterMeleeResist",
    "EShopFilterMobilityReduction"
+  ],
+  "2096857420": [
+   "EShopFilterWeaponDamage",
+   "EShopFilterPhysicalResist",
+   "EShopFilterActive"
+  ],
+  "2102154635": [
+   "EShopFilterOutOfCombatRegen",
+   "EShopFilterSprint"
   ],
   "2108215830": [
    "EShopFilterWeaponFireRate",
@@ -1343,15 +1521,34 @@
    "EShopFilterHP",
    "EShopFilterLifesteal"
   ],
+  "2238059955": [
+   "EShopFilterDebuffResist",
+   "EShopFilterMoveSpeed",
+   "EShopFilterStamina"
+  ],
+  "2278225876": [
+   "EShopFilterRegen",
+   "EShopFilterDebuffResist",
+   "EShopFilterSlowResist"
+  ],
   "2319629810": [
    "EShopFilterSpiritAdditionalDamage",
    "EShopFilterHP",
    "EShopFilterSpiritResist",
    "EShopFilterStamina"
   ],
+  "2350313356": [
+   "EShopFilterMoveSpeed",
+   "EShopFilterSprint"
+  ],
   "2356412290": [
    "EShopFilterWeaponDamage",
    "EShopFilterWeaponAmmo"
+  ],
+  "2397995982": [
+   "EShopFilterRegen",
+   "EShopFilterHealing",
+   "EShopFilterSpiritResist"
   ],
   "2407033488": [
    "EShopFilterWeaponDamage",
@@ -1364,6 +1561,11 @@
    "EShopFilterPhysicalResist",
    "EShopFilterSpiritResist",
    "EShopFilterMobilityReduction",
+   "EShopFilterActive"
+  ],
+  "2414127321": [
+   "EShopFilterSpiritResist",
+   "EShopFilterJumpAndDash",
    "EShopFilterActive"
   ],
   "2417568017": [
@@ -1398,6 +1600,12 @@
    "EShopFilterBulletVuln",
    "EShopFilterFireRateReduction"
   ],
+  "2506409938": [
+   "EShopFilterSpiritDuration",
+   "EShopFilterPhysicalResist",
+   "EShopFilterBulletVuln",
+   "EShopFilterActive"
+  ],
   "2519598785": [
    "EShopFilterSpiritDamage",
    "EShopFilterHP",
@@ -1411,14 +1619,35 @@
    "EShopFilterMoveSpeed",
    "EShopFilterActive"
   ],
+  "2547577593": [
+   "EShopFilterHP",
+   "EShopFilterImbue"
+  ],
   "2566692615": [
    "EShopFilterOutOfCombatRegen",
    "EShopFilterHealing"
+  ],
+  "2579383466": [
+   "EShopFilterWeaponBulletVelocity",
+   "EShopFilterWeaponRange",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterPhysicalResist"
+  ],
+  "2581589262": [
+   "EShopFilterSpiritDamage",
+   "EShopFilterSpiritDuration",
+   "EShopFilterSpiritRange",
+   "EShopFilterHP",
+   "EShopFilterSprint"
   ],
   "2603935618": [
    "EShopFilterSpiritDamage",
    "EShopFilterHealing",
    "EShopFilterAntiHeal"
+  ],
+  "2606535388": [
+   "EShopFilterHP",
+   "EShopFilterActive"
   ],
   "2617435668": [
    "EShopFilterStatus_Disarm",
@@ -1435,6 +1664,12 @@
   "2717651715": [
    "EShopFilterSpiritDuration",
    "EShopFilterPhysicalResist"
+  ],
+  "2731697713": [
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterSpiritResist",
+   "EShopFilterMobilityReduction",
+   "EShopFilterActive"
   ],
   "2739107182": [
    "EShopFilterWeaponFireRate",
@@ -1459,6 +1694,12 @@
    "EShopFilterRegen",
    "EShopFilterOutOfCombatRegen"
   ],
+  "2868007498": [
+   "EShopFilterMelee",
+   "EShopFilterMeleeResist",
+   "EShopFilterMobilityReduction"
+  ],
+  "2873104323": [],
   "2922054143": [
    "EShopFilterHP",
    "EShopFilterSprint",
@@ -1482,6 +1723,11 @@
    "EShopFilterHealing",
    "EShopFilterActive"
   ],
+  "2970038317": [
+   "EShopFilterBarrier",
+   "EShopFilterMoveSpeed",
+   "EShopFilterActive"
+  ],
   "2971868509": [
    "EShopFilterWeaponDamage",
    "EShopFilterPhysicalResist",
@@ -1496,6 +1742,12 @@
    "EShopFilterSpiritAdditionalDamage",
    "EShopFilterSpiritResist"
   ],
+  "3071536463": [
+   "EShopFilterSpiritDamage",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterSpiritVuln",
+   "EShopFilterActive"
+  ],
   "3074274290": [
    "EShopFilterSpiritRange",
    "EShopFilterOutOfCombatRegen",
@@ -1504,6 +1756,20 @@
   "3077079169": [
    "EShopFilterWeaponDamage",
    "EShopFilterWeaponBulletVelocity"
+  ],
+  "3083953864": [
+   "EShopFilterWeaponDamage",
+   "EShopFilterWeaponFireRate",
+   "EShopFilterLifesteal",
+   "EShopFilterPhysicalResist",
+   "EShopFilterSlowResist",
+   "EShopFilterActive"
+  ],
+  "3091091464": [
+   "EShopFilterWeaponDamage",
+   "EShopFilterWeaponAmmo",
+   "EShopFilterWeaponFireRate",
+   "EShopFilterPhysicalAdditionalDamage"
   ],
   "3140772621": [
    "EShopFilterOutOfCombatRegen",
@@ -1516,6 +1782,9 @@
    "EShopFilterAntiHeal",
    "EShopFilterActive"
   ],
+  "3165371247": [
+   "EShopFilterStamina"
+  ],
   "3190916303": [
    "EShopFilterMelee",
    "EShopFilterSpiritDamage",
@@ -1524,6 +1793,12 @@
    "EShopFilterSpiritResist",
    "EShopFilterSpiritVuln",
    "EShopFilterSpiritDamageReduction"
+  ],
+  "3218191344": [
+   "EShopFilterMeleeResist"
+  ],
+  "3254119279": [
+   "EShopFilterHealing"
   ],
   "3261353684": [
    "EShopFilterSpiritCooldownAndCharges",
@@ -1548,6 +1823,12 @@
    "EShopFilterWeaponRange",
    "EShopFilterSprint"
   ],
+  "3339604099": [
+   "EShopFilterSpiritDuration",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterSpiritResist",
+   "EShopFilterImbue"
+  ],
   "3357231760": [
    "EShopFilterHP",
    "EShopFilterDebuffResist",
@@ -1563,6 +1844,12 @@
    "EShopFilterPhysicalResist",
    "EShopFilterDebuffResist",
    "EShopFilterInvulnerability"
+  ],
+  "3387869212": [
+   "EShopFilterWeaponDamage",
+   "EShopFilterWeaponFireRate",
+   "EShopFilterDebuffResist",
+   "EShopFilterMobilityReduction"
   ],
   "3399065363": [
    "EShopFilterOutOfCombatRegen",
@@ -1604,8 +1891,15 @@
    "EShopFilterOutOfCombatRegen",
    "EShopFilterMoveSpeed"
   ],
+  "3600916897": [
+   "EShopFilterWeaponFireRate"
+  ],
   "3633614685": [
    "EShopFilterHP"
+  ],
+  "3644184391": [
+   "EShopFilterOutOfCombatRegen",
+   "EShopFilterSprint"
   ],
   "3647584222": [
    "EShopFilterWeaponDamage",
@@ -1644,6 +1938,17 @@
    "EShopFilterStatus_Immobilize",
    "EShopFilterActive"
   ],
+  "3842681306": [
+   "EShopFilterHP",
+   "EShopFilterSprint",
+   "EShopFilterBulletVuln",
+   "EShopFilterActive"
+  ],
+  "3850116880": [
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterHP",
+   "EShopFilterRegen"
+  ],
   "3862866912": [
    "EShopFilterWeaponDamage",
    "EShopFilterHealing"
@@ -1660,6 +1965,12 @@
    "EShopFilterSpiritDamage",
    "EShopFilterSpiritAdditionalDamage",
    "EShopFilterImbue"
+  ],
+  "3923763717": [
+   "EShopFilterSpiritDamage",
+   "EShopFilterSpiritAdditionalDamage",
+   "EShopFilterSpiritResist",
+   "EShopFilterActive"
   ],
   "3949773228": [
    "EShopFilterSpiritAdditionalDamage",
@@ -1679,6 +1990,10 @@
    "EShopFilterStamina",
    "EShopFilterJumpAndDash"
   ],
+  "4022609210": [
+   "EShopFilterSpiritDamage",
+   "EShopFilterActive"
+  ],
   "4050602737": [
    "EShopFilterSpiritCooldownAndCharges",
    "EShopFilterSpiritRange",
@@ -1691,10 +2006,27 @@
    "EShopFilterHealing",
    "EShopFilterMoveSpeed"
   ],
+  "4054195768": [
+   "EShopFilterDebuffResist",
+   "EShopFilterBulletVuln",
+   "EShopFilterSpiritVuln",
+   "EShopFilterActive"
+  ],
+  "4064595550": [
+   "EShopFilterHP",
+   "EShopFilterPhysicalResist",
+   "EShopFilterSpiritResist",
+   "EShopFilterMobilityReduction",
+   "EShopFilterActive"
+  ],
   "4075861416": [
    "EShopFilterHP",
    "EShopFilterLifesteal",
    "EShopFilterSpiritVuln"
+  ],
+  "4100490041": [
+   "EShopFilterHP",
+   "EShopFilterActive"
   ],
   "4104549924": [
    "EShopFilterWeaponFireRate",
@@ -1705,13 +2037,41 @@
    "EShopFilterMoveSpeed",
    "EShopFilterActive"
   ],
+  "4134140617": [
+   "EShopFilterPhysicalResist",
+   "EShopFilterSpiritResist",
+   "EShopFilterDebuffResist",
+   "EShopFilterActive"
+  ],
   "4139877411": [
    "EShopFilterStamina"
+  ],
+  "4163013390": [
+   "EShopFilterPhysicalAdditionalDamage",
+   "EShopFilterImbue"
   ],
   "4204808176": [
    "EShopFilterHP",
    "EShopFilterHealing",
    "EShopFilterMeleeResist"
+  ],
+  "4236831017": [
+   "EShopFilterSpiritCooldownAndCharges",
+   "EShopFilterSpiritAdditionalDamage"
+  ],
+  "4278293532": [
+   "EShopFilterHP",
+   "EShopFilterRegen",
+   "EShopFilterHealing",
+   "EShopFilterPhysicalResist",
+   "EShopFilterSpiritResist",
+   "EShopFilterMoveSpeed",
+   "EShopFilterActive"
+  ],
+  "4279740251": [
+   "EShopFilterWeaponAmmo",
+   "EShopFilterPhysicalResist",
+   "EShopFilterBulletVuln"
   ]
  }
 }
