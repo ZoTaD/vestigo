@@ -59,6 +59,10 @@ export const PAGES = [
   "/es/deadlock/player/107253473/recap",
   // Récords (2026-11-18): el mundo y un héroe.
   "/en/deadlock/heroes/records",
+  // Los objetos navideños del Broker y su edición especial (2026-12-22).
+  "/en/deadlock/items/christmas",
+  "/es/deadlock/items/christmas",
+  "/en/deadlock/patches/2026-12-22",
   // Dúos de línea (2026-11-25): todos y los de un héroe.
   "/en/deadlock/heroes/duos",
   "/es/deadlock/heroes/duos/graves",

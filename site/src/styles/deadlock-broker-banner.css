@@ -1,0 +1,32 @@
+/* Objetos: el aviso de los objetos navideños del Broker (2026-12-22). */
+[data-theme="codex"][data-game="deadlock"] .dl-brk-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 1.25rem;
+  padding: 16px 20px;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, rgba(20, 14, 10, 0.55), rgba(20, 14, 10, 0.86) 55%, rgba(20, 14, 10, 0.7)),
+    url(/deadlock/game/news/2026-12-22/broker-open.webp) 20% 62% / cover no-repeat,
+    #1a1714;
+  color: #f7e9d5;
+  text-decoration: none;
+}
+.dl-brk-banner img { display: block; width: 165px; height: auto; }
+.dl-brk-banner-text { display: grid; gap: 2px; font-size: 16px; line-height: 1.4; }
+.dl-brk-banner-text b { font: 400 26px/1.05 var(--font-display); text-transform: uppercase; color: #fff4e2; }
+.dl-brk-banner-cta {
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #dd6638;
+  color: #120c08;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dl-brk-banner:hover .dl-brk-banner-cta { background: #f59a6c; }
+.dl-brk-banner:focus-visible { outline: 3px solid #f59a6c; outline-offset: 3px; }
+@media (max-width: 720px) {
+  [data-theme="codex"][data-game="deadlock"] .dl-brk-banner { grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }
+}

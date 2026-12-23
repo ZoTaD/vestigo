@@ -401,9 +401,23 @@ html:lang(es) .vn-x-tag { font-family: "Barlow Condensed", sans-serif; }
 .vn .vn-x-group h3 { margin: 0 0 10px; font: 700 22px/1 var(--vn-display); text-transform: uppercase; }
 .vn-x-group .vn-x-points li { font-size: 14px; }
 
+/* Lo destacado con foto (el Broker navideño, 22/12): cada tarjeta es un enlace a su ficha. */
+.vn-x-show { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.vn .vn-x-showcard { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px; border-radius: var(--radius, 4px); background: var(--vn-panel); color: inherit; text-decoration: none; transition: background 150ms ease; }
+.vn .vn-x-showcard:hover { background: color-mix(in srgb, var(--vn-panel) 86%, #fff); }
+.vn-x-showcard img { display: block; width: 104px; height: 104px; border-radius: 3px; }
+.vn-x-showcard > span { display: block; min-width: 0; container-type: inline-size; }
+.vn-x-showcard small { display: block; margin-bottom: 4px; color: #e0a13a; }
+.vn-x-showcard b { display: block; font: 700 min(21px, calc(100cqi / (var(--vn-w, 8) * 0.86)))/1.05 var(--vn-display); text-transform: uppercase; }
+.vn-x-showcard span span { display: block; margin-top: 6px; font-size: 14.5px; line-height: 1.4; color: var(--vn-ink-soft); }
+.vn .vn-x-cta { display: inline-block; margin-top: 18px; padding: 12px 20px; border-radius: 4px; background: #dd6638; color: #120c08; font: 700 17px/1.2 var(--vn-text); text-decoration: none; }
+.vn .vn-x-cta:hover { background: #f59a6c; }
+@media (max-width: 1040px) { .vn-x-show { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .vn-x-show { grid-template-columns: minmax(0, 1fr); } }
+
 /* Cambios de reglas (Season 2 de ranked, 5/11): una tarjeta por regla, el
    antes tachado y el ahora grande. Sin filos de color: el tono va en la cifra. */
-.vn-x-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.vn-x-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .vn-x-rule { margin: 0; padding: 16px 18px; border-radius: var(--radius, 4px); background: var(--vn-panel); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
 .vn-x-rule img { width: 56px; height: auto; }
 .vn-x-rule:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }

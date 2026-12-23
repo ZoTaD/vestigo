@@ -103,6 +103,16 @@ const EN = {
         description: () =>
           "Spin a random Deadlock hero and a random build with real rules: one weapon, vitality and spirit item per stage. A new daily challenge for everyone, and a picture to share.",
       },
+      christmasNews: {
+        title: () => "Deadlock Christmas Update: The Broker and His 67 Free Items | Vestigo News",
+        description: () =>
+          "The Broker is back in Deadlock with 67 free Christmas items: the wildest ones, when his booth opens, what changes in your match and the drawbacks.",
+      },
+      christmas: {
+        title: () => "Deadlock Christmas Items — All 67 Broker Items & Drawbacks | Vestigo",
+        description: () =>
+          "All 67 Deadlock Christmas items from The Broker: what each one does, stats, cooldowns, the minute each tier shows up and every drawback it can roll.",
+      },
       duos: {
         title: () => "Deadlock Lane Duos Tier List — Best & Worst Lane Partners | Vestigo",
         description: () =>
@@ -339,6 +349,16 @@ const ES: typeof EN = {
         title: () => "Ruleta de builds de Deadlock — héroe y build al azar | Vestigo",
         description: () =>
           "Girá un héroe y una build al azar de Deadlock con reglas de verdad: un objeto de arma, vitalidad y espíritu por etapa. Un desafío nuevo cada día, igual para todos, con imagen para compartir.",
+      },
+      christmasNews: {
+        title: () => "Actualización navideña de Deadlock: el Broker y sus 67 objetos gratis | Vestigo News",
+        description: () =>
+          "El Broker volvió a Deadlock con 67 objetos navideños gratis: los más locos, cuándo abre su puesto, qué cambia en tu partida y las desventajas.",
+      },
+      christmas: {
+        title: () => "Objetos navideños de Deadlock — los 67 del Broker y sus desventajas | Vestigo",
+        description: () =>
+          "Los 67 objetos navideños del Broker en Deadlock: qué hace cada uno, sus stats y recargas, en qué minuto aparece cada nivel y qué desventajas le pueden tocar.",
       },
       duos: {
         title: () => "Tier list de dúos de línea de Deadlock — mejores y peores parejas | Vestigo",

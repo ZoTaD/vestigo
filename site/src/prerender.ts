@@ -131,6 +131,14 @@ export function metaFor(
   if (detailName && route.view === "deadlock" && route.dlSection === "ladder") {
     return seo.deadlock.ladderTab[route.detail ?? ""] ?? seo.deadlock.ladderHero(detailName);
   }
+  // Los objetos navideños del Broker (2026-12-22), dentro de Objetos.
+  if (route.view === "deadlock" && route.dlSection === "items" && route.detail === "christmas") {
+    return { title: seo.deadlock.christmas.title(), description: seo.deadlock.christmas.description() };
+  }
+  // Su edición especial: no trae nerfs ni buffs, que es lo que promete el título común de una edición.
+  if (route.view === "deadlock" && route.dlSection === "patches" && route.detail === "2026-12-22") {
+    return { title: seo.deadlock.christmasNews.title(), description: seo.deadlock.christmasNews.description() };
+  }
   if (detailName && route.view === "deadlock") {
     return {
       title: seo.deadlock.detail.title(detailName, route.dlSection),
@@ -291,6 +299,7 @@ function detailNames(data: SitemapData, lang: Lang): Record<string, string> {
     out[`dl-heroes/week/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
     out[`dl-heroes/duos/${slug}`] = say(data.dlHeroes[data.dlHeroIds[i]]?.name as Localized, lang, slug);
   });
+  out["dl-items/christmas"] = lang === "es" ? "Objetos navideños" : "Christmas items";
   for (const e of data.dlNews ?? []) out[`dl-patches/${e.slug}`] = e.title;
   for (const e of data.vh?.entries ?? []) out[`vh-${e.tab}/${e.slug}`] = lang === "es" ? e.es || e.en : e.en;
   // En español, las fichas de una sección que el juego llama igual llevan el inglés entre paréntesis (ver `esHeadNames`).

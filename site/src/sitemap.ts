@@ -387,6 +387,8 @@ export function sitemapPaths(data: SitemapData): string[] {
     for (const slug of deadlockDetailSlugs(data).items) {
       paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "items", detail: slug }));
     }
+    // Los objetos navideños del Broker (2026-12-22).
+    paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "items", detail: "christmas" }));
     // El ranking (2026-11-17): sus sub-pestañas y el de cada héroe.
     for (const detail of ["stats", "one-tricks", "check"]) {
       paths.push(routePath({ ...base, lang, view: "deadlock", dlSection: "ladder", detail }));
