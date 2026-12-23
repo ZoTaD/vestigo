@@ -889,6 +889,18 @@
   }
 }
 
+/* El selector de rangos ocupa casi todo el ancho: al costado dejaba el título en una
+   columna angosta, de a una palabra por renglón (2026-12-22). Va siempre debajo. */
+.sechead:has(> .sechead-controls .seg.is-wrap) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sechead:has(> .sechead-controls .seg.is-wrap) > .sechead-controls {
+  grid-column: 1;
+  grid-row: auto;
+  justify-content: flex-start;
+}
+
 /* Pie ----------------------------------------------------------------------- */
 
 /* Lo que ocupa una vista mientras baja su chunk (ver `areas.ts`): el pie no

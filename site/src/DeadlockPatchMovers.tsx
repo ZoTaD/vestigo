@@ -5,7 +5,7 @@ import { text } from "./localized";
 import { catalog } from "./deadlockData";
 import { useItems } from "./deadlockItemsData";
 import { NEWS_COPY } from "./newsCopy";
-import { editions } from "./deadlockNewsData";
+import { editions, isBrawlOnly } from "./deadlockNewsData";
 
 /**
  * "Quién se movió" (2026-10-30), dentro de la edición de un parche: el winrate
@@ -161,7 +161,9 @@ export default function DeadlockPatchMovers({ slug }: { slug: string }) {
   const copy = NEWS_COPY[lang].movers;
   const datos = usePatchMovers();
   const items = useItems("phantom-above");
-  const fecha = editions.find((e) => e.slug === slug)?.date;
+  const edicion = editions.find((e) => e.slug === slug);
+  // Se mide en partidas normales: un parche de Street Brawl no las toca.
+  const fecha = edicion && !isBrawlOnly(edicion.title) ? edicion.date : undefined;
   const live = useLive(fecha);
   // En la primera semana manda lo en vivo; si todavía carga o falló, lo del pipeline.
   const ed = live?.ed ?? datos?.editions[slug];

@@ -1,0 +1,16 @@
+{
+  "headline": "Rats on a leash",
+  "dirs": {
+    "Celestial Blessing: Enhanced cooldown reduction reduced from -20s to -10s": "down",
+    "Shadow Strike: Now applies on melee abilities": "up",
+    "Shadow Strike: Now always empowers the next melee attack to deal the bonus, rather than only within the invisibility period": "up",
+    "Seraphim Wings: No longer grants damage reduction while in the air": "down",
+    "Electric Slippers: Can now slide uphill": "up",
+    "Echo Shard: Enhanced version also reduces the additional imbued ability cooldown by -50%": "up"
+  },
+  "itemVerdicts": {
+    "2617435668": "mixed",
+    "1804594021": "mixed",
+    "2061878743": "mixed"
+  }
+}

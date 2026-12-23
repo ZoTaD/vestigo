@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { badgeRange } from "./abilities";
 import { BANDS } from "./bands";
+import { isBrawlOnly } from "./news";
 
 /**
  * Quién se movió con cada parche (2026-10-30), para la edición de Vestigo News.
@@ -84,7 +85,7 @@ async function traer<T>(path: string): Promise<T> {
 }
 
 async function main() {
-  const news = JSON.parse(readFileSync(`${DATA_DIR}/news.json`, "utf8")) as { editions: { slug: string; date: string }[] };
+  const news = JSON.parse(readFileSync(`${DATA_DIR}/news.json`, "utf8")) as { editions: { slug: string; title: string; date: string }[] };
   const anterior: PatchMoversFile | null = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : null;
   const out: PatchMoversFile = { generatedAt: new Date().toISOString(), days: DAYS, editions: {} };
   const badge = badgeRange(BANDS.find((b) => b.id === BAND)!.tiers);
@@ -92,6 +93,8 @@ async function main() {
   const ahora = Date.now();
 
   for (const ed of news.editions.slice(0, EDITIONS)) {
+    // Se mide en partidas normales: un parche de Street Brawl no las toca.
+    if (isBrawlOnly(ed.title)) continue;
     const viejo = anterior?.editions[ed.slug];
     if (viejo?.complete) {
       out.editions[ed.slug] = viejo;

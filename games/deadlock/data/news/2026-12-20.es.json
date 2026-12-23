@@ -1,0 +1,32 @@
+{
+ "headline": "Ratas con correa",
+ "lines": {
+  "Rat King: Rat Swarm - Duration reduced from 6s to 4s": "Duración: 6s → 4s",
+  "Rat King: Rule, Ratannia! - Cooldown increased from 180s to 200s": "Recarga: 180s → 200s",
+  "Rat King: Rule, Ratannia! - Duration reduced from 9s to 7s": "Duración: 9s → 7s",
+  "Graves: Borrowed Decree - Ghoul health reduced from 180 (+8 per boon) to 135 (+6 per boon)": "Vida del necrófago: 180 (+8 por bendición) → 135 (+6 por bendición)",
+  "Graves: Borrowed Decree - Cooldown increased from 140s to 200s": "Recarga: 140s → 200s",
+  "Paige: Bookwyrm - Radius reduced from 4m to 3m": "Radio: 4m → 3m",
+  "Paige: Bookwyrm - Burn duration reduced from 3s to 1.5s": "Duración de la quemadura: 3s → 1,5s",
+  "Solomon: Setup Bishop - Move cooldown increased from 3s to 5s": "Recarga del movimiento: 3s → 5s",
+  "Solomon: Setup Bishop - Tile steps reduced from 2 to 1": "Casillas por movimiento: 2 → 1",
+  "McGinnis: Mini Turret - Lifetime reduced from 35s to 20s": "Tiempo de vida: 35s → 20s",
+  "Bebop: Sticky Bomb - Bonus damage on hit increased from 1% to 1.3%": "Daño adicional por impacto: 1% → 1,3%",
+  "Bebop: Sticky Bomb - Bonus damage on kill increased from 2.5% to 3.25%": "Daño adicional por asesinato: 2,5% → 3,25%",
+  "Mina: Rake - Heal per kill increased from 25 to 50": "Curación por asesinato: 25 → 50",
+  "Mina: Nox Nostra - Starting bat count increased from 75 to 100": "Murciélagos iniciales: 75 → 100",
+  "Doorman: Doorway - Cooldown reduced from 45s to 30s": "Recarga: 45s → 30s",
+  "Haunting Shot: Cooldown increased from 2.5s to 3s": "Recarga: 2,5s → 3s",
+  "Celestial Blessing: Cooldown increased from 30s to 40s": "Recarga: 30s → 40s",
+  "Celestial Blessing: Enhanced cooldown reduction reduced from -20s to -10s": "Mejorado · reducción de recarga: −20s → −10s",
+  "Shadow Strike: Fixed spirit resist reduction not applying at all": "Arreglo: la reducción de resistencia espiritual no se aplicaba",
+  "Shadow Strike: Now applies on melee abilities": "Ahora se aplica con las habilidades cuerpo a cuerpo",
+  "Shadow Strike: Now always empowers the next melee attack to deal the bonus, rather than only within the invisibility period": "Ahora potencia siempre el siguiente ataque cuerpo a cuerpo, no solo durante la invisibilidad",
+  "Seraphim Wings: No longer grants damage reduction while in the air": "Ya no reduce el daño recibido en el aire",
+  "Electric Slippers: Can now slide uphill": "Ahora permite deslizarse cuesta arriba",
+  "Cursed Relic: Enhanced changed from +0.25s duration and -40s cooldown to +0.75s duration and -20s cooldown": "Mejorado: de +0,25s de duración y −40s de recarga a +0,75s de duración y −20s de recarga",
+  "Rescue Beam: Enhanced changed from -45s cooldown and +15% healing to +30% max health healing": "Mejorado: de −45s de recarga y +15% de curación a +30% de curación según la vida máxima",
+  "Disarming Hex: Enhanced changed from -8s cooldown and -7% bullet resist to -15% bullet resist and +2s duration": "Mejorado: de −8s de recarga y −7% de resistencia balística a −15% de resistencia balística y +2s de duración",
+  "Echo Shard: Enhanced version also reduces the additional imbued ability cooldown by -50%": "Mejorado: ahora también reduce un 50% la recarga de la habilidad imbuida adicional"
+ }
+}

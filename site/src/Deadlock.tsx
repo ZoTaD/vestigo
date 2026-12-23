@@ -651,7 +651,7 @@ export default function Deadlock({
           brawl ? (
             modes
           ) : (
-            // Uno arriba del otro: en fila le comen el ancho al título.
+            // Uno arriba del otro, debajo del título.
             <div className="dl-controls">
               {modes}
               {picker}

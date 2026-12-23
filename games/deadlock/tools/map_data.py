@@ -14,6 +14,9 @@ cuánto da y a qué minuto aparece. Diseño: docs/design/2026-10-12-deadlock-map
 Uso (una vez por parche, en la PC que tiene el juego):
     python games/deadlock/tools/map_data.py --vrf <Source2Viewer-CLI.exe> [--cache <carpeta>]
 
+Sin `--vrf` lee el juego con el lector de `broker.py` y actualiza sólo los datos:
+la silueta, los íconos y los retratos quedan como están (2026-12-22).
+
 Source2Viewer-CLI: github.com/ValveResourceFormat/ValveResourceFormat/releases
 (cli-windows-x64.zip). Sólo LEE los paks del juego; no modifica nada.
 Para calcar el minimapa hacen falta `numpy`, `Pillow` y `potracer`.
@@ -35,6 +38,9 @@ GAME_VPK = GAME + "/pak01_dir.vpk"
 UNIT_BY_TYPE = {"1": "neutral_trooper_weak", "2": "neutral_trooper_normal", "3": "neutral_trooper_strong",
                 "5": "npc_super_neutral", "6": "neutral_sinners_sacrifice"}
 UNIT_SIZE = {"1": "weak", "2": "normal", "3": "strong", "5": "boss", "6": "vault"}
+# Desde diciembre de 2026 el punto trae -1 (o nada) y el tamaño lo dice la criatura.
+TYPE_BY_CLASS = {"NEUTRAL_NPC_WEAK": "1", "NEUTRAL_NPC_NORMAL": "2", "NEUTRAL_NPC_STRONG": "3",
+                 "NEUTRAL_SINNERS_SACRIFICE": "6"}
 CAMP_KIND = {"neutral_camp_weak": "camp-small", "neutral_camp_medium": "camp-medium",
              "neutral_camp_strong": "camp-large", "neutral_camp_vaults": "vault",
              "neutral_camp_midboss": "midboss"}
@@ -150,6 +156,9 @@ def build(ents, misc, units, generic_text):
     members = defaultdict(Counter)
     for sp in by["info_neutral_trooper_spawn"]:
         t = sp.get("eneutraltroopertype")
+        if t in (None, "-1"):
+            sub = sp.get("neutralsubclass")
+            t = "5" if sub == "npc_super_neutral" else TYPE_BY_CLASS.get(field(units, sub, "m_eNeutralType"))
         if t not in UNIT_BY_TYPE:
             continue
         i = by_name.get(base_name(sp.get("campname")))
@@ -334,6 +343,25 @@ def vpk_file(path, want):
     raise FileNotFoundError(want)
 
 
+def read_game():
+    """Entidades y tablas directo del juego, en la misma forma que los volcados de Source 2 Viewer."""
+    import broker as kv
+
+    types = dict(enumerate(kv.N))
+    text = lambda v: "true" if v is True else "false" if v is False else str(v)
+    lump = kv.load(kv.data(vpk_file(MAP_VPK, MAP_ENTS)), types)
+    ents = [{k.lower(): text(v) for k, v in e["keyValues3Data"]["values"].items()} for e in lump["m_entityKeyValues"]]
+    pak = kv.Vpk(GAME_VPK)
+    table = lambda n: kv.load(kv.data(pak.read(f"scripts/{n}.vdata_c")), types)
+    flat = lambda t: {k: {f: text(v) for f, v in b.items() if not isinstance(v, (dict, list))}
+                      for k, b in t.items() if isinstance(b, dict)}
+    times = table("generic_data")["m_BreakableSpawnTimeDesc"]
+    generic = "m_BreakableSpawnTimeDesc\n" + "\n".join(
+        f"m_flInitialSpawnTime = {t['m_flInitialSpawnTime']:.0f}\nm_flRespawnInterval = {t['m_flRespawnInterval']:.0f}"
+        for t in times) + "\nm_BreakablePowerupLootParams"
+    return [e for e in ents if "classname" in e], flat(table("misc")), flat(table("npc_units")), generic
+
+
 def extract(vrf, cache):
     os.makedirs(cache, exist_ok=True)
     ents_c = os.path.join(cache, "default_ents.vents_c")
@@ -444,22 +472,50 @@ def shape(cache):
     return {"ground": trace(ground), "silhouette": trace(~outside)}
 
 
+def keep_order(old, new, pos):
+    """
+    `new` en el orden de `old`. Las rutas compartidas guardan el número de cada
+    punto, así que lo que sigue en su lugar conserva el suyo; lo agregado toma el
+    hueco más cercano de lo que se quitó y el resto va al final.
+    """
+    far = lambda a, b: (pos(a)[0] - pos(b)[0]) ** 2 + (pos(a)[1] - pos(b)[1]) ** 2
+    slots, rest, limit = [None] * len(old), list(new), 0.004 ** 2
+    for tope in (limit, None):
+        pairs = sorted((far(o, p), i, j) for i, o in enumerate(old) if slots[i] is None for j, p in enumerate(rest))
+        used = set()
+        for d, i, j in pairs:
+            if (tope is None or d <= tope) and slots[i] is None and j not in used:
+                slots[i] = rest[j]
+                used.add(j)
+        rest = [p for j, p in enumerate(rest) if j not in used]
+    return [s for s in slots if s is not None] + rest
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vrf", required=True, help="ruta a Source2Viewer-CLI.exe")
+    ap.add_argument("--vrf", help="ruta a Source2Viewer-CLI.exe; sin esto se actualizan sólo los datos")
     ap.add_argument("--cache", default=os.path.join(ROOT, ".cache", "deadlock-map"))
     args = ap.parse_args()
 
-    ents_path = extract(args.vrf, args.cache)
-    read = lambda *p: open(os.path.join(args.cache, *p), encoding="utf-8", errors="replace").read()
-    data = build(parse_entities(open(ents_path, encoding="utf-8", errors="replace").read()),
-                 parse_vdata(read("scripts", "misc.vdata")),
-                 parse_vdata(read("scripts", "npc_units.vdata")),
-                 read("scripts", "generic_data.vdata"))
-    data = {"generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"), **data, "shape": shape(args.cache)}
+    if args.vrf:
+        ents_path = extract(args.vrf, args.cache)
+        read = lambda *p: open(os.path.join(args.cache, *p), encoding="utf-8", errors="replace").read()
+        data = build(parse_entities(open(ents_path, encoding="utf-8", errors="replace").read()),
+                     parse_vdata(read("scripts", "misc.vdata")),
+                     parse_vdata(read("scripts", "npc_units.vdata")),
+                     read("scripts", "generic_data.vdata"))
+        outline = shape(args.cache)
+        images(args.cache)
+    else:
+        data = build(*read_game())
+        with open(OUT_JSON, encoding="utf-8") as f:
+            before = json.load(f)
+        outline = before["shape"]
+        data["camps"] = keep_order(before["camps"], data["camps"], lambda c: (c["x"], c["y"]))
+        data["points"] = {k: keep_order(before["points"].get(k, []), v, lambda p: p) for k, v in data["points"].items()}
+    data = {"generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"), **data, "shape": outline}
     with open(OUT_JSON, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, separators=(",", ":"))
-    images(args.cache)
 
     for k, v in data["kinds"].items():
         print(f"  {k:14} {v}")
