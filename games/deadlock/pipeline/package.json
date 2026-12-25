@@ -11,6 +11,7 @@
     "build:report": "node --max-old-space-size=8192 node_modules/tsx/dist/cli.mjs src/report.ts",
     "build:mastery": "node --max-old-space-size=8192 node_modules/tsx/dist/cli.mjs src/mastery.ts",
     "catalog": "node node_modules/tsx/dist/cli.mjs src/catalog.ts",
+    "freshness": "node node_modules/tsx/dist/cli.mjs src/freshness.ts",
     "publish:guard": "node node_modules/tsx/dist/cli.mjs src/publish-guard.ts",
     "build:ladder": "node node_modules/tsx/dist/cli.mjs src/ladder.ts",
     "snapshot:season": "node node_modules/tsx/dist/cli.mjs src/seasonSnapshot-run.ts",
@@ -55,6 +56,6 @@
     "vitest": "^2.1.0"
   },
   "dependencies": {
-    "@duckdb/node-api": "^1.4.4-r.2"
+    "@duckdb/node-api": "^2.0.1-r.2"
   }
 }

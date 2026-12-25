@@ -250,7 +250,7 @@ async function main() {
   const local = process.env.IMPACT_PARQUET;
   let source: string;
   if (local) {
-    source = impactSourceSql([`read_parquet('${local.replace(/'/g, "''")}', union_by_name=true)`], "2000-01-01T00:00:00");
+    source = impactSourceSql([`${local.endsWith(".vortex") ? "read_vortex" : "read_parquet"}('${local.replace(/'/g, "''")}')`], "2000-01-01T00:00:00");
   } else {
     const parts = await listPartitions();
     const ranges = await partitionRanges(con, parts, 10);

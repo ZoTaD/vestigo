@@ -46,8 +46,17 @@ import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
  * el 2026-09-20 sobre un delta real, `average_badge`, `items.item_id`,
  * `stats.time_stamp_s` y compañía con los mismos tipos. `start_time` viene
  * como TIMESTAMP WITH TIME ZONE, por eso `connect` fija la zona en UTC.
+ *
+ * **Desde el 2026-12-20 el lake es Vortex y no Parquet**, en `/v2/`:
+ * deadlock-api borró el `/v1/` sin aviso (commit "drop the Parquet/DuckLake
+ * lake") y builds, ítems, rangos e informe quedaron congelados cinco días con
+ * las corridas en verde. Cambió el formato de los archivos y nada más: la misma
+ * tabla, las mismas columnas y la misma regla de bases y deltas. Lo lee la
+ * extensión `vortex` de DuckDB, que para este formato pide DuckDB 2 (el
+ * manifiesto dice con qué versión se escribió, en `duckdb_version`). Que no
+ * vuelva a pasar callado es trabajo de `freshness.ts`.
  */
-const MANIFEST_URL = "https://data.deadlock-api.com/v1/manifest.json";
+const MANIFEST_URL = "https://data.deadlock-api.com/v2/manifest.json";
 
 /** El número de partición con el que se nombran los deltas y residuales juntos. */
 export const EXTRAS = -1;
@@ -64,6 +73,11 @@ export interface ManifestFile {
   rows: number;
   bytes: number;
   built_at: string;
+  /** Cuántas columnas trae (v2). */
+  columns?: number;
+  /** Bases (v2): la primera y la última partida, unix en segundos. */
+  min_start_time?: number;
+  max_start_time?: number;
 }
 
 /** Un delta o residual, con las particiones cuyas filas ya están en su base. */
@@ -79,6 +93,8 @@ interface Lake {
   bases: Map<number, string[]>;
   /** Deltas y residuales que todavía aportan alguna fila. */
   extras: ExtraFile[];
+  /** Partición → fechas de su primera y su última partida, si el manifiesto las trae de todas. */
+  ranges: Map<number, { from: number; to: number }> | null;
 }
 
 let lake: Lake | null = null;
@@ -138,6 +154,15 @@ function trustedKey(key: unknown): string {
   return k;
 }
 
+/**
+ * La lectura de una lista de archivos del lake. `read_vortex` no tiene
+ * `union_by_name`: todos los archivos de una generación traen las mismas
+ * columnas (medido: 164 en los 2.640), y si algún día no, la consulta falla
+ * en vez de publicar columnas corridas.
+ */
+const lakeRead = (urls: string[], filename = false): string =>
+  `read_vortex([${urls.map(sqlString).join(", ")}]${filename ? ", filename=true" : ""})`;
+
 /** Un literal de texto de SQL: entre comillas simples, con las internas duplicadas. */
 export const sqlString = (s: string) => `'${s.replace(/'/g, "''")}'`;
 
@@ -156,9 +181,15 @@ export function lakeFrom(manifest: {
   const gen = table.generation ?? Math.max(...basesAll.map((f) => f.generation ?? 0));
   const bases = new Map<number, string[]>();
   const baseHi = new Map<number, number>();
+  const ranges = new Map<number, { from: number; to: number }>();
+  let conFechas = true;
   for (const f of basesAll.filter((f) => (f.generation ?? gen) === gen)) {
     bases.set(f.partition!, [...(bases.get(f.partition!) ?? []), url(f.key)]);
     if (f.hi !== undefined) baseHi.set(f.partition!, Math.max(f.hi, baseHi.get(f.partition!) ?? 0));
+    if (typeof f.min_start_time === "number" && typeof f.max_start_time === "number") {
+      const r = ranges.get(f.partition!);
+      ranges.set(f.partition!, { from: Math.min(f.min_start_time, r?.from ?? Infinity), to: Math.max(f.max_start_time, r?.to ?? -Infinity) });
+    } else conFechas = false;
   }
   if (bases.size === 0) throw new SnapshotUnavailable("el manifiesto del lake no trae ninguna base de match_player.");
   const extras: ExtraFile[] = [];
@@ -173,7 +204,7 @@ export function lakeFrom(manifest: {
     if (parts.length > 0 && covered.length === parts.length) continue;
     extras.push({ url: url(f.key), covered });
   }
-  return { publicUrl, bases, extras };
+  return { publicUrl, bases, extras, ranges: conFechas ? ranges : null };
 }
 
 /**
@@ -182,14 +213,13 @@ export function lakeFrom(manifest: {
  * deja saber de qué archivo vino cada fila; se saca antes de devolver.
  */
 export function extrasSource(extras: ExtraFile[]): string {
-  if (extras.length === 0) return `read_parquet('lake://match_player/vacio-${EXTRAS}')`;
+  if (extras.length === 0) return lakeRead([`lake://match_player/vacio-${EXTRAS}`]);
   const skip = coveredSkip(extras);
   const where = skip ? ` where not ${skip}` : "";
   return `(select * exclude (filename) from ${extrasRead(extras)}${where})`;
 }
 
-const extrasRead = (extras: ExtraFile[]): string =>
-  `read_parquet([${extras.map((f) => sqlString(f.url)).join(", ")}], union_by_name=true, filename=true)`;
+const extrasRead = (extras: ExtraFile[]): string => lakeRead(extras.map((f) => f.url), true);
 
 /** Las filas que su base ya consolidó, como condición sobre `filename`; `null` si no hay. */
 function coveredSkip(extras: ExtraFile[]): string | null {
@@ -340,8 +370,7 @@ export async function listPartitions(): Promise<number[]> {
 /**
  * De dónde lee una partición: sus archivos base, o —para `EXTRAS`— los deltas
  * y residuales sin lo ya consolidado (`extrasSource`). Es una expresión lista
- * para un `from`. `union_by_name` porque los deltas pueden tener columnas de más o de
- * menos entre sí, y `select *` sobre eso fallaría.
+ * para un `from`.
  *
  * Sin manifiesto cargado (los tests de forma del SQL) devuelve una lectura
  * simbólica: lo que se prueba ahí son los filtros, no la dirección.
@@ -355,8 +384,8 @@ export function partitionSource(n: number, opts: { allModes?: boolean } = {}): s
     return copia ? localExtrasSource(copia, lake.extras) : extrasSource(lake.extras);
   }
   const files = lake ? (lake.bases.get(n) ?? []) : [`lake://match_player/${n}`];
-  if (files.length === 0) return `read_parquet('lake://match_player/vacio-${n}')`;
-  return `read_parquet([${files.map(sqlString).join(", ")}], union_by_name=true)`;
+  if (files.length === 0) return lakeRead([`lake://match_player/vacio-${n}`]);
+  return lakeRead(files);
 }
 
 /**
@@ -400,13 +429,26 @@ export interface PartitionRange {
  * cubre unos cinco, así que ocho alcanzan con holgura. Preguntarle la fecha a las
  * 97 costaría 97 consultas para descartar 89.
  *
- * Es barato: la fecha sale de la metadata del Parquet, no de leer las filas.
+ * **Con el lake v2 las fechas ya vienen en el manifiesto** y no se consulta nada.
+ * Ahí se devuelven todas las particiones y no las `count` más nuevas: desde que
+ * se guardan también las partidas sin rankear cada una cubre menos de dos días,
+ * y diez no llegaban a los treinta que pide la ventana más larga.
  */
 export async function partitionRanges(
   con: { runAndReadAll: (sql: string) => Promise<{ getRowObjects: () => unknown[] }> },
   partitions: number[],
   count = 10
 ): Promise<PartitionRange[]> {
+  const extras: PartitionRange[] =
+    lake && lake.extras.length > 0 ? [{ n: EXTRAS, from: "0000-01-01T00:00:00Z", to: "9999-12-31T23:59:59Z" }] : [];
+  if (lake?.ranges) {
+    const iso = (s: number) => new Date(s * 1000).toISOString().slice(0, 19) + "Z";
+    const { ranges } = lake;
+    return [
+      ...partitions.filter((n) => ranges.has(n)).map((n) => ({ n, from: iso(ranges.get(n)!.from), to: iso(ranges.get(n)!.to) })),
+      ...extras,
+    ];
+  }
   const recientes = partitions.filter((n) => n !== EXTRAS).slice(-count);
   const sql = recientes
     .map(
@@ -420,8 +462,7 @@ export async function partitionRanges(
   // Los deltas traen filas de cualquier época (partidas que llegaron tarde), así
   // que se cuentan como que tocan cualquier ventana: el filtro por start_time de
   // cada consulta se queda con lo que corresponde.
-  if (lake && lake.extras.length > 0) filas.push({ n: EXTRAS, from: "0000-01-01T00:00:00Z", to: "9999-12-31T23:59:59Z" });
-  return filas;
+  return [...filas, ...extras];
 }
 
 /**
@@ -703,7 +744,7 @@ export async function windowEnd(
 export async function connect(path = ":memory:"): Promise<DuckDBConnection> {
   const db = await DuckDBInstance.create(path);
   const con = await db.connect();
-  await con.run("install httpfs; load httpfs;");
+  await con.run("install httpfs; load httpfs; install vortex; load vortex;");
   // `start_time` del lake es TIMESTAMPTZ y las ventanas se escriben como
   // TIMESTAMP en UTC: sin esto DuckDB compararía con la zona de la máquina
   // (UTC−3 acá, UTC en CI) y la ventana correría tres horas según dónde corra.
@@ -738,7 +779,7 @@ export class SnapshotUnavailable extends Error {
 export const isSnapshotUnavailable = (e: unknown): boolean =>
   e instanceof SnapshotUnavailable ||
   (e instanceof Error &&
-    /fetch failed|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|Could not establish connection|Connection error|Failed to (?:open|read) file.*deadlock-api|Unable to connect|HTTP GET error|Could not resolve/i.test(e.message));
+    /fetch failed|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|Could not establish connection|Connection error|Generic HTTP error|Object at location .* not found|Failed to (?:open|read) file.*deadlock-api|Unable to connect|HTTP GET error|Could not resolve/i.test(e.message));
 
 /**
  * Corre un build que lee del snapshot, con la política de salida de todos:
@@ -877,8 +918,8 @@ export const CORRUPTED_BIT = 0x800000;
  */
 export const uncorruptedItems = (col: string): string =>
   `list_transform(
-     [list_filter("items.item_id", (y, j) -> (coalesce("items.upgrade_info"[j], 0) & ${CORRUPTED_BIT}) <> 0)],
-     corruptos -> list_filter("items.${col}", (x, i) -> not list_contains(corruptos, "items.item_id"[i]))
+     [list_filter("items.item_id", lambda y, j: (coalesce("items.upgrade_info"[j], 0) & ${CORRUPTED_BIT}) <> 0)],
+     lambda corruptos: list_filter("items.${col}", lambda x, i: not list_contains(corruptos, "items.item_id"[i]))
    )[1]`;
 
 /**

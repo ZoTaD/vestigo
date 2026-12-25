@@ -207,6 +207,7 @@ describe("isSnapshotUnavailable", () => {
     expect(isSnapshotUnavailable(new TypeError("fetch failed"))).toBe(true);
     expect(isSnapshotUnavailable(new Error("getaddrinfo ENOTFOUND data.deadlock-api.com"))).toBe(true);
     expect(isSnapshotUnavailable(new Error("IO Error: Could not establish connection error for HTTP HEAD"))).toBe(true);
+    expect(isSnapshotUnavailable(new Error("IO Error: Generic HTTP error: Error performing HEAD https://data.deadlock-api.com/x after 10 retries"))).toBe(true);
     expect(isSnapshotUnavailable(new Error("Binder Error: column tier not found"))).toBe(false);
     expect(isSnapshotUnavailable(new Error("ETag on reading file changed"))).toBe(false);
   });
@@ -215,9 +216,8 @@ describe("isSnapshotUnavailable", () => {
 describe("el lake: la fuente de cada partición", () => {
   it("sin manifiesto, arma una lectura simbólica que los tests de forma pueden inspeccionar", async () => {
     const { partitionSource, EXTRAS } = await import("../src/snapshot");
-    expect(partitionSource(96)).toContain("read_parquet(");
-    expect(partitionSource(96)).toContain("union_by_name=true");
-    expect(partitionSource(EXTRAS)).toContain("read_parquet(");
+    expect(partitionSource(96)).toContain("read_vortex(");
+    expect(partitionSource(EXTRAS)).toContain("read_vortex(");
   });
 });
 
@@ -257,6 +257,26 @@ describe("el lake: lo que una base ya consolidó no se lee dos veces", () => {
     expect(sql).not.toContain("d1");
   });
 
+  it("las fechas de cada partición salen del manifiesto, juntando sus archivos", async () => {
+    const { lakeFrom } = await import("../src/snapshot");
+    const conFechas = (sinUna: boolean) => ({
+      ...manifest,
+      tables: {
+        match_player: {
+          generation: 1,
+          files: [
+            { ...files[0], min_start_time: 100, max_start_time: 200 },
+            { ...files[0], key: "b106b", min_start_time: 150, max_start_time: 260 },
+            sinUna ? files[1] : { ...files[1], min_start_time: 260, max_start_time: 300 },
+          ],
+        },
+      },
+    });
+    expect(lakeFrom(conFechas(false)).ranges).toEqual(new Map([[106, { from: 100, to: 260 }], [107, { from: 260, to: 300 }]]));
+    // Si a una le falta la fecha no se adivina: se consulta como antes.
+    expect(lakeFrom(conFechas(true)).ranges).toBeNull();
+  });
+
   it("sin nada consolidado no agrega filtro", async () => {
     const { extrasSource } = await import("../src/snapshot");
     expect(extrasSource([{ url: "u", covered: [] }])).not.toContain("where");
@@ -287,7 +307,7 @@ describe("el lake: la copia local de los deltas", () => {
     ]);
     expect(sql).toContain("filename in ('a')");
     expect(sql).toContain("union all by name");
-    expect(sql).toContain("read_parquet(['c'], union_by_name=true, filename=true)");
+    expect(sql).toContain("read_vortex(['c'], filename=true)");
   });
 
   it("sin nada de la copia en el manifiesto, todo del lake", async () => {

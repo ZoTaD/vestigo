@@ -142,10 +142,10 @@ describe("el héroe que lo compra", () => {
   const leer = async (): Promise<RawItemRow[]> => {
     const con = await (await DuckDBInstance.create(":memory:")).connect();
     await con.run(`create table t as
-      select *, list_transform(item_ids, x -> 600) as item_times from (
+      select *, list_transform(item_ids, lambda x: 600) as item_times from (
         select n as match_id, TIMESTAMP '2026-09-30 00:00:00' as start_time, 10 as tier, hero_id,
                case when hero_id = 1 then n % 10 < 7 else n % 10 < 3 end as won,
-               list_filter([10, 20]::UBIGINT[], x -> (x = 10 and hero_id = 1)
+               list_filter([10, 20]::UBIGINT[], lambda x: (x = 10 and hero_id = 1)
                  or (x = 20 and ((hero_id = 1 and n % 10 in (0, 1, 2, 3, 7))
                               or (hero_id = 2 and n % 10 in (0, 1, 5, 6, 7))))) as item_ids
         from (select n, case when n < 1000 then 1 else 2 end as hero_id from range(2000) r(n))

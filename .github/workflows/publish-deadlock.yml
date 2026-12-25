@@ -335,8 +335,28 @@ jobs:
       # el snapshot sabe de rangos (`windowEnd`), y que la tier list defina ese
       # techo primero mantiene el orden de siempre. No comparten archivo, así que
       # el orden es sólo de costo.
+      #
+      # **Una vez por día desde el 2026-12-25**: el gráfico acumula desde el 30/7 y
+      # ahora lee esa historia entera (antes sólo las 10 particiones más nuevas, y
+      # los días viejos salían con 50 partidas donde hubo 18.000). **Perdona
+      # fallar**: queda lo commiteado, y si se repite avisa `freshness`.
       - name: build ranks
-        run: npm run build:ranks --prefix games/deadlock/pipeline
+        continue-on-error: true
+        timeout-minutes: 35
+        run: |
+          edad_h=$(node -e '
+            const fs = require("fs");
+            try {
+              const f = JSON.parse(fs.readFileSync("games/deadlock/data/ranks.json", "utf8"));
+              console.log(Math.floor((Date.now() - Date.parse(f.generatedAt)) / 3600000));
+            } catch { console.log(9999); }
+          ')
+          if [ "$edad_h" -ge 20 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "los rangos tienen ${edad_h}h; se regeneran"
+            timeout -k 1m 32m npm run build:ranks --prefix games/deadlock/pipeline
+          else
+            echo "los rangos tienen ${edad_h}h (< 20); esta corrida los saltea"
+          fi
 
       # El top 100 de cada héroe, para que el perfil pueda decir "sos el #56 del
       # mundo con Abrams" sin pedir nada.
@@ -884,3 +904,11 @@ jobs:
         run: |
           echo "::error::builds=${{ steps.builds.outcome }} report=${{ steps.report.outcome }} mastery=${{ steps.mastery.outcome }}: lo demás se publicó, eso quedó como estaba"
           exit 1
+
+      # Lo que se congela sin fallar (2026-12-25): los pasos del lake salen con 0
+      # cuando el lake no está, y del 20 al 25/12 builds, ítems e informe no se
+      # movieron con todo en verde. Va último, después de publicar, por lo mismo
+      # que `heavy`: la corrida queda en rojo sin frenar lo que sí salió.
+      - name: freshness
+        if: always() && steps.guard.outcome == 'success'
+        run: npm run freshness --prefix games/deadlock/pipeline
