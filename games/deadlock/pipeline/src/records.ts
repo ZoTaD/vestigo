@@ -235,7 +235,7 @@ async function main() {
     const fuente = sueltos.length
       ? windowRowsSql([0], a, b).replace(
           /from \S+\(.*?\)\s*\n/s,
-          `from read_parquet([${sueltos.map((u) => `'${u.replace(/'/g, "")}'`).join(", ")}])\n`,
+          `from read_vortex([${sueltos.map((u) => `'${u.replace(/'/g, "")}'`).join(", ")}])\n`,
         )
       : windowRowsSql(partitionsCovering(ranges, iso(a), iso(b)), a, b);
     await con.run(`create or replace temp table rows as ${fuente}`);

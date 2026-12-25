@@ -118,11 +118,11 @@ export function buildsBranchSql(
     select match_id, account_id, hero_id, won, team, start_time,
            list_distinct(list_transform(
              list_filter(range(1, len("items.item_id") + 1),
-               i -> "items.item_id"[i] in (${w.ids}) and coalesce("items.sold_time_s"[i], 0) = 0
+               lambda i: "items.item_id"[i] in (${w.ids}) and coalesce("items.sold_time_s"[i], 0) = 0
                     and (coalesce("items.upgrade_info"[i], 0) & ${CORRUPTED_BIT}) = 0),
-             i -> "items.item_id"[i])) as kept,
+             lambda i: "items.item_id"[i])) as kept,
            ${uncorruptedItems("item_id")} as item_ids, ${uncorruptedItems("game_time_s")} as item_times,
-           list_filter("items.imbued_ability_id", x -> x is not null and x <> 0) as imbued,
+           list_filter("items.imbued_ability_id", lambda x: x is not null and x <> 0) as imbued,
            "stats.time_stamp_s" as ts, "stats.net_worth" as nw,
            "stats.player_damage" as dmg, "stats.deaths" as deaths
     from ${partitionSource(n)}
@@ -342,7 +342,7 @@ async function main() {
   await run(`create table ev as
     select pid,
            unnest(list_transform(range(1, len(item_ids) + 1),
-             i -> struct_pack(id := item_ids[i], t := item_times[i]))) as e
+             lambda i: struct_pack(id := item_ids[i], t := item_times[i]))) as e
     from player`);
   await run(`create table habev as
     select pid, e.id as ab, e.t as t from ev where e.id not in (${ids})`);

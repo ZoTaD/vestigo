@@ -884,3 +884,11 @@ jobs:
         run: |
           echo "::error::builds=${{ steps.builds.outcome }} report=${{ steps.report.outcome }} mastery=${{ steps.mastery.outcome }}: lo demás se publicó, eso quedó como estaba"
           exit 1
+
+      # Lo que se congela sin fallar (2026-12-25): los pasos del lake salen con 0
+      # cuando el lake no está, y del 20 al 25/12 builds, ítems e informe no se
+      # movieron con todo en verde. Va último, después de publicar, por lo mismo
+      # que `heavy`: la corrida queda en rojo sin frenar lo que sí salió.
+      - name: freshness
+        if: always() && steps.guard.outcome == 'success'
+        run: npm run freshness --prefix games/deadlock/pipeline

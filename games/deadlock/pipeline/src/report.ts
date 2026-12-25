@@ -218,15 +218,15 @@ export function reportBranchSql(
            list_extract("stats.boss_damage", len("stats.boss_damage")) as boss,
            list_distinct(list_transform(
              list_filter(range(1, len("items.item_id") + 1),
-               i -> "items.item_id"[i] in (${w.ids}) and coalesce("items.sold_time_s"[i], 0) = 0
+               lambda i: "items.item_id"[i] in (${w.ids}) and coalesce("items.sold_time_s"[i], 0) = 0
                     and (coalesce("items.upgrade_info"[i], 0) & ${CORRUPTED_BIT}) = 0),
-             i -> "items.item_id"[i])) as kept,
+             lambda i: "items.item_id"[i])) as kept,
            -- Sin los objetos corrompidos, original y corrupta (ver uncorruptedItems):
            -- si no, el original "vendido" al corromper contaba como venta de verdad.
            -- Las tres listas se filtran igual para que sigan alineadas compra por compra.
            ${uncorruptedItems("item_id")} as item_ids, ${uncorruptedItems("game_time_s")} as item_times,
            ${uncorruptedItems("sold_time_s")} as sold_times,
-           len(list_filter("items.imbued_ability_id", x -> x is not null and x <> 0)) as imbued
+           len(list_filter("items.imbued_ability_id", lambda x: x is not null and x <> 0)) as imbued
     from ${partitionSource(n)}
     where match_mode = '${PLAYED_MODE}' and game_mode = '${PLAYED_GAME_MODE}'
       and ${BADGE} > 0 and ${BADGE} // 10 in (${w.tiers})
