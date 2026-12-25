@@ -800,9 +800,17 @@ export async function runSnapshotBuild(nombre: string, main: () => Promise<void>
   }
 }
 
-/** La marca de que el snapshot cambió debajo de una consulta en curso. */
+/**
+ * La marca de que el snapshot cambió debajo de una consulta en curso.
+ *
+ * En el lake v2 un archivo no se reescribe: la compactación publica otros en su
+ * lugar y borra los viejos en el tick siguiente, así que una consulta larga con
+ * el manifiesto de antes encuentra un 404. Medido el 2026-12-25: `build:mastery`,
+ * que recorre toda la historia, perdió la partición 20 a mitad de camino.
+ * Reintentar pide el manifiesto nuevo, porque cada intento corre `main` entero.
+ */
 export const isEtagChange = (e: unknown): boolean =>
-  e instanceof Error && /ETag on reading file/i.test(e.message);
+  e instanceof Error && /ETag on reading file|Object at location \S+ not found/i.test(e.message);
 
 /**
  * Corre algo contra el snapshot y **lo reintenta si la partición se reescribió
