@@ -112,4 +112,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           node scripts/cloudflare.mjs
+          # Los archivos de `/assets/` de las publicaciones anteriores siguen publicados 14 días: Google vuelve por
+          # ellos después de bajar el HTML y encontraba un 404 (`scripts/keepAssets.mjs`).
+          node scripts/keep-assets.mjs
           npx --yes wrangler@4.170.0 deploy --message "${{ github.event_name }} $(git rev-parse --short HEAD)"
