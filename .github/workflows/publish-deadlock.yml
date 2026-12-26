@@ -94,6 +94,12 @@ jobs:
       # de la action puede mover: el comentario dice qué versión es cada una.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          # **La punta de la rama y no el commit del disparo** (2026-12-26). Por
+          # defecto el checkout usa el commit que había al lanzar la corrida; si
+          # esperó en la cola (`concurrency`), le falta lo que publicó la de
+          # adelante, y al empujar todo `data/` choca en el rebase. Pasó el 25/12:
+          # tres horas de corrida que no llegaron al sitio.
+          ref: ${{ github.ref_name }}
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
