@@ -50,3 +50,8 @@ producción. Antes de publicar un juego o una pestaña nueva:
    datos de un juego no cambia el HTML de los otros (antes cambiaban los 22 mil
    en cada publicación). Una pestaña nueva se suma a `areaFiles.ts` y el
    prerender la precarga sola.
+9. **Un archivo de `/assets/` no desaparece al publicar.** `scripts/keep-assets.mjs`
+   baja del sitio los de las publicaciones anteriores y los vuelve a publicar
+   14 días (la lista vive en `/deploy-assets.json`): Google pide el JS horas
+   después que el HTML, y un 404 ahí le gasta las visitas. Cuentan para el tope
+   de 100 mil archivos; si no entran, se conservan los más recientes.
