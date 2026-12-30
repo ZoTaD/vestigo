@@ -246,7 +246,13 @@ jobs:
       # cuánto cuestan— y ese paso SÍ perdona fallar. Está bien: si el catálogo
       # no se pudo bajar, el que ya está commiteado sigue siendo válido, y si
       # nunca existió este paso corta con un mensaje que lo dice.
+      #
+      # **Perdona fallar** (2026-12-30): sin memoria en la banda más grande,
+      # cortaba la corrida y los héroes, ya medidos, no se publicaban. Queda la
+      # lista anterior y `heavy` deja la corrida en rojo después de publicar.
       - name: build items
+        id: items
+        continue-on-error: true
         run: npm run build:items --prefix games/deadlock/pipeline
 
       # El winrate de cada objeto según el minuto de compra, en la misma ventana
@@ -906,9 +912,9 @@ jobs:
       # encimados con los pasos siguientes. `timeout` mata el grupo entero, así
       # que nada puede escribir en `data/` mientras se commitea.
       - name: heavy
-        if: steps.builds.outcome == 'failure' || steps.report.outcome == 'failure' || steps.mastery.outcome == 'failure'
+        if: steps.items.outcome == 'failure' || steps.builds.outcome == 'failure' || steps.report.outcome == 'failure' || steps.mastery.outcome == 'failure'
         run: |
-          echo "::error::builds=${{ steps.builds.outcome }} report=${{ steps.report.outcome }} mastery=${{ steps.mastery.outcome }}: lo demás se publicó, eso quedó como estaba"
+          echo "::error::items=${{ steps.items.outcome }} builds=${{ steps.builds.outcome }} report=${{ steps.report.outcome }} mastery=${{ steps.mastery.outcome }}: lo demás se publicó, eso quedó como estaba"
           exit 1
 
       # Lo que se congela sin fallar (2026-12-25): los pasos del lake salen con 0

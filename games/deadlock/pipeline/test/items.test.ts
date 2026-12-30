@@ -6,6 +6,7 @@ import {
   shrinkTo,
   itemsFileFrom,
   itemStatsSql,
+  loadItemsWindow,
   MIN_BUYS,
   type RawItemRow,
 } from "../src/items";
@@ -125,6 +126,21 @@ describe("el archivo de una banda", () => {
   it("normaliza el pickRate contra las filas jugador de la banda", () => {
     const item3 = file.items.find((i) => i.itemId === 3)!;
     expect(item3.pickRate).toBeCloseTo(70000 / totales.boards, 4);
+  });
+});
+
+describe("la ventana cargada una vez", () => {
+  it("junta todas las particiones, leyendo cada una una sola vez", async () => {
+    const con = await (await DuckDBInstance.create(":memory:")).connect();
+    const leidas: number[] = [];
+    await loadItemsWindow(con, [7, 8, -1], "2026-12-20T00:00:00Z", "2026-12-30T00:00:00Z", (parts, from, to) => {
+      expect([from, to]).toEqual(["2026-12-20T00:00:00Z", "2026-12-30T00:00:00Z"]);
+      leidas.push(...parts);
+      return parts.map((n) => `select ${n} as match_id, [${n + 1}] as item_ids`).join(" union all ");
+    });
+    const filas = (await con.runAndReadAll("select match_id, item_ids[1] as i from ventana order by 1")).getRows();
+    expect(filas).toEqual([[-1, 0], [7, 8], [8, 9]]);
+    expect(leidas).toEqual([7, 8, -1]);
   });
 });
 

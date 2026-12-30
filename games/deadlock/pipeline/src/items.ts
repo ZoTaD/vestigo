@@ -294,6 +294,26 @@ export function itemStatsSql(base: string, tiers: string, ids: string): string {
     group by c.item_id`;
 }
 
+/**
+ * Carga la ventana en la tabla `ventana`, una partición por vez.
+ *
+ * **Se lee el lake una sola vez para las cuatro bandas** (2026-12-30). Antes
+ * cada consulta de cada banda releía la ventana entera, y la memoria crecía con
+ * las partidas: con 151 mil en la banda más baja se pasaba de los 12,4 GB del
+ * runner y la corrida moría. Sobre la tabla, la misma consulta pide ~1 GB.
+ */
+export async function loadItemsWindow(
+  con: { run: (sql: string) => Promise<unknown> },
+  partitions: number[],
+  from: string,
+  to: string,
+  source: (partitions: number[], from: string, to: string) => string = itemsWindowSql
+): Promise<void> {
+  for (const [i, n] of partitions.entries()) {
+    await con.run(`${i === 0 ? "create or replace temp table ventana as" : "insert into ventana"} ${source([n], from, to)}`);
+  }
+}
+
 interface CatalogItem {
   cost: number;
 }
@@ -337,8 +357,11 @@ async function main() {
   const partsWide = await bandablePartitions(con, partitionsCovering(ranges, wideFrom, ahora.toISOString()));
   console.log(`  particiones: ${partsWide.join(", ")}`);
 
-  const baseAfter = itemsWindowSql(partsAfter, after.from, after.to);
-  const baseWide = itemsWindowSql(partsWide, wideFrom, ahora.toISOString());
+  const carga = Date.now();
+  await loadItemsWindow(con, partsWide, wideFrom, ahora.toISOString());
+  console.log(`  ventana cargada (${((Date.now() - carga) / 1000).toFixed(1)}s)`);
+  const baseWide = "select * from ventana";
+  const baseAfter = `${baseWide} where start_time >= TIMESTAMP '${after.from.slice(0, 19)}'`;
 
   const totalsSql = (base: string, tiers: string) => `
     select count(distinct match_id)::BIGINT as matches, count(*)::BIGINT as boards,
